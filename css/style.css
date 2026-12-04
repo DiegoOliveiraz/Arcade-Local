@@ -125,3 +125,14 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;ga
   .game-board,.sd-grid{zoom:1.3}
   .g2-title{font-size:38px}.g2-instr{max-width:460px;font-size:15px}
 }
+
+/* 2048 com animação de deslize */
+.g48{--bw:min(92vw,400px);--gap:8px;--cs:calc((var(--bw) - 5 * var(--gap)) / 4);position:relative;width:var(--bw);height:var(--bw);background:#34445e;border-radius:12px;margin:0 auto;user-select:none}
+.g48-bg{position:absolute;left:0;top:0;width:var(--cs);height:var(--cs);border-radius:9px;background:#26354d}
+.g48-tile{position:absolute;left:0;top:0;width:var(--cs);height:var(--cs);transition:transform .12s ease-in-out;will-change:transform}
+.g48-in{width:100%;height:100%;border-radius:9px;display:grid;place-items:center;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.g48-in.spawn{animation:g48spawn .18s ease-out .1s backwards}
+.g48-in.merge{animation:g48pop .2s ease-out}
+@keyframes g48spawn{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes g48pop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+@media (min-width:1000px) and (pointer:fine){.g48{--bw:min(540px,calc(100vh - 330px))}}

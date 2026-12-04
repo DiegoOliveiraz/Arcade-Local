@@ -177,15 +177,27 @@ const boliche = arcade({
 /* ═══════════ 2) MINI GOLF ═══════════ */
 /*GOLF-BEGIN*/
 const GOLF = [
-  { par: 2, poly: [[150, 90], [330, 90], [330, 610], [150, 610]], tee: [240, 560], cup: [240, 140] },
-  { par: 3, poly: [[60, 430], [290, 430], [290, 90], [420, 90], [420, 610], [60, 610]], tee: [110, 550], cup: [360, 140] },
-  { par: 3, poly: [[100, 90], [380, 90], [380, 610], [100, 610]], circ: [[190, 320, 22], [290, 320, 22], [240, 230, 22]], tee: [240, 560], cup: [240, 140] },
-  { par: 3, poly: [[120, 90], [360, 90], [360, 610], [120, 610]], sand: [[120, 300, 240, 110]], tee: [240, 570], cup: [240, 130] },
-  { par: 3, poly: [[100, 90], [380, 90], [380, 610], [100, 610]], water: [[100, 290, 200, 90]], tee: [160, 570], cup: [160, 130] },
-  { par: 3, poly: [[140, 90], [340, 90], [340, 610], [140, 610]], mill: [{ x: 240, y: 350, len: 92, w: 1.7 }], tee: [240, 570], cup: [240, 130] },
-  { par: 4, poly: [[80, 90], [400, 90], [400, 610], [80, 610]], rect: [[80, 420, 210, 14], [190, 280, 210, 14], [80, 150, 210, 14]], tee: [120, 570], cup: [350, 125] },
-  { par: 3, poly: [[120, 90], [360, 90], [360, 610], [120, 610]], boost: [{ x: 120, y: 300, w: 240, h: 70, ax: 520, ay: 0 }], tee: [160, 570], cup: [320, 130] },
-  { par: 4, poly: [[60, 90], [420, 90], [420, 610], [60, 610]], mill: [{ x: 240, y: 330, len: 80, w: -1.4 }], circ: [[130, 210, 20], [350, 210, 20]], sand: [[60, 470, 110, 60]], water: [[330, 470, 90, 60]], tee: [240, 570], cup: [240, 130] }
+  // dif 1 (muito fácil) ... 5 (muito difícil)
+  { dif: 1, par: 2, poly: [[150, 90], [330, 90], [330, 610], [150, 610]], tee: [240, 560], cup: [240, 140] },
+  { dif: 1, par: 3, poly: [[60, 430], [290, 430], [290, 90], [420, 90], [420, 610], [60, 610]], tee: [110, 550], cup: [360, 140] },
+  { dif: 1, par: 2, poly: [[170, 90], [310, 90], [310, 610], [170, 610]], circ: [[240, 350, 16]], tee: [240, 570], cup: [240, 140] },
+  { dif: 2, par: 3, poly: [[100, 90], [380, 90], [380, 610], [100, 610]], circ: [[190, 320, 22], [290, 320, 22], [240, 230, 22]], tee: [240, 560], cup: [240, 140] },
+  { dif: 2, par: 3, poly: [[120, 90], [360, 90], [360, 610], [120, 610]], sand: [[120, 300, 240, 110]], tee: [240, 570], cup: [240, 130] },
+  { dif: 2, par: 3, poly: [[120, 90], [360, 90], [360, 610], [120, 610]], boost: [{ x: 120, y: 300, w: 240, h: 70, ax: 520, ay: 0 }], tee: [160, 570], cup: [320, 130] },
+  { dif: 2, par: 3, poly: [[80, 90], [400, 90], [400, 610], [80, 610]], rect: [[80, 350, 240, 14]], tee: [150, 570], cup: [150, 140] },
+  { dif: 2, par: 3, poly: [[100, 90], [380, 90], [380, 610], [100, 610]], sand: [[100, 420, 280, 70]], circ: [[240, 250, 20]], tee: [240, 570], cup: [240, 130] },
+  { dif: 2, par: 3, poly: [[120, 90], [360, 90], [360, 610], [120, 610]], boost: [{ x: 120, y: 230, w: 240, h: 60, ax: -480, ay: 0 }, { x: 120, y: 400, w: 240, h: 60, ax: 480, ay: 0 }], tee: [240, 570], cup: [240, 130] },
+  { dif: 3, par: 3, poly: [[100, 90], [380, 90], [380, 610], [100, 610]], water: [[100, 290, 200, 90]], tee: [160, 570], cup: [160, 130] },
+  { dif: 3, par: 3, poly: [[140, 90], [340, 90], [340, 610], [140, 610]], mill: [{ x: 240, y: 350, len: 92, w: 1.7 }], tee: [240, 570], cup: [240, 130] },
+  { dif: 3, par: 3, poly: [[80, 90], [400, 90], [400, 610], [80, 610]], water: [[80, 300, 170, 80], [310, 300, 90, 80]], tee: [160, 570], cup: [240, 130] },
+  { dif: 3, par: 3, poly: [[110, 90], [370, 90], [370, 610], [110, 610]], mill: [{ x: 240, y: 300, len: 100, w: -1.5 }], sand: [[110, 470, 260, 60]], tee: [240, 570], cup: [240, 130] },
+  { dif: 4, par: 4, poly: [[80, 90], [400, 90], [400, 610], [80, 610]], rect: [[80, 420, 210, 14], [190, 280, 210, 14], [80, 150, 210, 14]], tee: [120, 570], cup: [350, 125] },
+  { dif: 4, par: 5, poly: [[60, 90], [420, 90], [420, 610], [60, 610]], rect: [[60, 500, 270, 14], [150, 390, 270, 14], [60, 280, 270, 14], [150, 170, 270, 14]], tee: [100, 570], cup: [100, 125] },
+  { dif: 4, par: 4, poly: [[110, 90], [370, 90], [370, 610], [110, 610]], mill: [{ x: 240, y: 230, len: 95, w: 1.6 }, { x: 240, y: 430, len: 95, w: -1.9 }], tee: [240, 570], cup: [240, 130] },
+  { dif: 5, par: 4, poly: [[60, 90], [420, 90], [420, 610], [60, 610]], mill: [{ x: 240, y: 330, len: 80, w: -1.4 }], circ: [[130, 210, 20], [350, 210, 20]], sand: [[60, 470, 110, 60]], water: [[330, 470, 90, 60]], tee: [240, 570], cup: [240, 130] },
+  { dif: 5, par: 4, poly: [[60, 90], [420, 90], [420, 610], [60, 610]], water: [[60, 260, 155, 150], [265, 260, 155, 150]], circ: [[240, 200, 18]], sand: [[60, 470, 120, 70], [300, 470, 120, 70]], tee: [240, 570], cup: [240, 125] },
+  { dif: 5, par: 4, poly: [[70, 90], [410, 90], [410, 610], [70, 610]], circ: [[150, 220, 20], [240, 170, 20], [330, 220, 20], [150, 400, 20], [330, 400, 20], [240, 330, 20]], boost: [{ x: 70, y: 490, w: 340, h: 50, ax: 300, ay: 0 }], tee: [150, 570], cup: [330, 130] },
+  { dif: 5, par: 5, poly: [[60, 90], [420, 90], [420, 610], [60, 610]], mill: [{ x: 240, y: 210, len: 90, w: 1.3 }], water: [[60, 330, 170, 70], [310, 330, 110, 70]], sand: [[60, 470, 360, 50]], circ: [[240, 420, 18]], tee: [240, 575], cup: [240, 125] }
 ];
 const GV = 560, GFR = 150; // velocidade máxima da tacada (px/s) e atrito da grama (px/s²)
 GOLF.forEach(H => {
@@ -211,26 +223,34 @@ const golfStep = (S, H, h) => {
 const NAMES = ["Eagle!", "Birdie!", "Par", "Bogey"];
 const golf = arcade({
   id: "minigolf", title: "Mini Golf", W: 480, H: 640, def: "Normal",
+  diffs: { "Fácil": { k: 0 }, "Normal": { k: 1 }, "Difícil": { k: 2 } },
   hud: [["BURACO", "1/9"], ["TACADAS", "0"], ["PONTOS", "0"]],
-  instr: ["9 buracos com paredes, obstáculos, areia (freia a bola), água (+1 tacada e volta ao ponto anterior), moinhos e rampas. Menos tacadas = mais pontos: (par + 3 − tacadas) × 100, e buraco em uma: +300.",
+  instr: ["São 20 mapas, e cada partida tem 9 buracos: no Fácil você joga os 9 mapas mais fáceis, no Normal uma mistura aleatória (fáceis, médios e difíceis) e no Difícil os mapas mais difíceis. Há paredes, obstáculos, areia (freia a bola), água (+1 tacada e volta ao ponto anterior), moinhos e rampas. Menos tacadas = mais pontos: (par + 3 − tacadas) × 100, e buraco em uma: +300.",
     "Mouse/toque: puxe para trás como num estilingue (em qualquer lugar da tela); a bola vai na direção contrária e a força é o tamanho da puxada. A bola só cai no buraco se chegar devagar.",
     "Teclado: ←/→ gira a mira, segure Espaço (ou ↑) para carregar a força e solte para tacar. Máximo de 7 tacadas por buraco. Termine com no máximo par + 3 no total para vencer."],
   create(api) {
-    const x = api.ctx, W = 480, TP = GOLF.reduce((s, h) => s + h.par, 0);
+    const x = api.ctx, W = 480, D = api.D;
+    let course = [], TP = 0;
+    const shuf = a => a.sort(() => Math.random() - .5), idx = GOLF.map((h, i) => i), byDif = d => shuf(idx.filter(i => GOLF[i].dif === d));
+    const makeCourse = k => { // 9 buracos conforme a dificuldade escolhida
+      let pk; if (k === 0) pk = [...byDif(1), ...byDif(2)].slice(0, 9); else if (k === 2) pk = [...byDif(5), ...byDif(4), ...byDif(3)].slice(0, 9);
+      else pk = [...shuf(idx.filter(i => GOLF[i].dif <= 2)).slice(0, 3), ...byDif(3).slice(0, 3), ...shuf(idx.filter(i => GOLF[i].dif >= 4)).slice(0, 3)];
+      return pk.sort((a, b) => GOLF[a].dif - GOLF[b].dif);
+    };
     let hi, S, st, strokes, last, tot, pts, drag, aimA, charge, chDir, kb, keys = {}, pops, tm, trail, sink, tt = 0, held;
     const hudAll = () => { api.hud(0, Math.min(hi + 1, 9) + "/9"); api.hud(1, strokes); api.hud(2, pts); };
-    const load = i => { hi = i; const H = GOLF[hi]; S = golfNew(H); last = { x: H.tee[0], y: H.tee[1] }; strokes = 0; st = "aim"; drag = null; trail = []; sink = 0; aimA = Math.atan2(H.cup[0] - H.tee[0], -(H.cup[1] - H.tee[1])); charge = 0; hudAll(); };
-    const init = () => { tot = 0; pts = 0; pops = []; kb = false; held = false; tm = 0; load(0); };
+    const load = i => { hi = i; const H = GOLF[course[hi]]; S = golfNew(H); last = { x: H.tee[0], y: H.tee[1] }; strokes = 0; st = "aim"; drag = null; trail = []; sink = 0; aimA = Math.atan2(H.cup[0] - H.tee[0], -(H.cup[1] - H.tee[1])); charge = 0; hudAll(); };
+    const init = () => { course = makeCourse(D.k === undefined ? 1 : D.k); TP = course.reduce((q, i) => q + GOLF[i].par, 0); tot = 0; pts = 0; pops = []; kb = false; held = false; tm = 0; load(0); };
     const shoot = (a, pw) => { S.b.vx = Math.sin(a) * pw * GV; S.b.vy = -Math.cos(a) * pw * GV; last = { x: S.b.x, y: S.b.y }; strokes++; st = "roll"; trail = []; sfx(260 + pw * 200, .08); hudAll(); api.msg(""); };
     const holeDone = (picked) => {
-      const H = GOLF[hi]; let add = picked ? 0 : Math.max(0, H.par + 3 - strokes) * 100 + (strokes === 1 ? 300 : 0); pts += add; tot += strokes;
+      const H = GOLF[course[hi]]; let add = picked ? 0 : Math.max(0, H.par + 3 - strokes) * 100 + (strokes === 1 ? 300 : 0); pts += add; tot += strokes;
       const d = strokes - H.par, txt = picked ? "Máximo de tacadas (0 pts)" : strokes === 1 ? "HOLE IN ONE! +" + add : (NAMES[d + 2] || "+" + d) + " +" + add; api.msg(txt);
       pops.push({ x: 240, y: 320, t: 0, text: txt, col: add >= 300 ? "#fde047" : "#e2e8f0" }); st = "done"; tm = 0; if (!picked) sfx(740, .2); hudAll();
     };
     init();
     return {
       start() { init(); api.msg(""); },
-      idle() { init(); }, dbg: () => ({ hi, st, strokes, S }),
+      idle() { init(); }, dbg: () => ({ hi, st, strokes, S, course, TP }),
       ptr(type, px, py) {
         if (st !== "aim") return;
         if (type === "down") { drag = { sx: px, sy: py, px, py }; kb = false; }
@@ -245,7 +265,7 @@ const golf = arcade({
       },
       update(dt) {
         tt += dt; tm += dt; pops.forEach(p => { p.t += dt; }); pops = pops.filter(p => p.t < 1.1);
-        const H = GOLF[hi];
+        const H = GOLF[course[hi]];
         if (st === "aim") { aimA += ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0)) * 1.5 * dt; if (held) { charge += chDir * 1.2 * dt; if (charge > 1) { charge = 1; chDir = -1; } if (charge < 0) { charge = 0; chDir = 1; } } }
         else if (st === "roll") {
           const n = Math.max(1, Math.ceil(dt * 240)); for (let i = 0; i < n && st === "roll"; i++) {
@@ -258,7 +278,7 @@ const golf = arcade({
         else if (st === "done") { if (tm > 1.3) { if (hi >= 8) { api.finish(pts, tot <= TP + 3 ? "win" : "loss", { title: tot <= TP ? "MESTRE DO GOLF!" : tot <= TP + 3 ? "BOA RODADA!" : "FIM DA RODADA", lines: [`Tacadas: ${tot}  (par ${TP})`, "Meta para vencer: par + 3"] }); } else load(hi + 1); } }
       },
       draw() {
-        const H = GOLF[hi]; x.clearRect(0, 0, W, 640); x.fillStyle = "#070b1a"; x.fillRect(0, 0, W, 640);
+        const H = GOLF[course[hi]]; x.clearRect(0, 0, W, 640); x.fillStyle = "#070b1a"; x.fillRect(0, 0, W, 640);
         x.fillStyle = "rgba(255,255,255,.04)"; for (let i = 0; i < 40; i++) x.fillRect((i * 97) % W, (i * 53) % 640, 2, 2);
         x.beginPath(); H.poly.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath();
         const g = x.createLinearGradient(0, 80, 0, 620); g.addColorStop(0, "#15803d"); g.addColorStop(1, "#166534"); x.fillStyle = g; x.fill();
@@ -284,7 +304,7 @@ const golf = arcade({
           if (show || !drag) { const len = 40 + pw * 140, dx = Math.sin(a), dy = -Math.cos(a); x.strokeStyle = `hsl(${120 - pw * 120},90%,60%)`; x.lineWidth = 3; x.setLineDash([2, 9]); x.lineCap = "round"; x.beginPath(); x.moveTo(S.b.x + dx * 12, S.b.y + dy * 12); x.lineTo(S.b.x + dx * len, S.b.y + dy * len); x.stroke(); x.setLineDash([]); }
         }
         // cabeçalho do buraco
-        x.fillStyle = "rgba(2,6,23,.75)"; x.fillRect(0, 0, W, 54); x.fillStyle = "#e2e8f0"; x.font = "800 16px sans-serif"; x.textAlign = "left"; x.fillText("BURACO " + (hi + 1), 16, 24); x.fillStyle = "#94a3b8"; x.font = "700 13px sans-serif"; x.fillText("PAR " + H.par + "  •  TACADA " + (st === "aim" || st === "roll" ? strokes + (st === "aim" ? 1 : 0) : strokes), 16, 44);
+        x.fillStyle = "rgba(2,6,23,.75)"; x.fillRect(0, 0, W, 54); x.fillStyle = "#e2e8f0"; x.font = "800 16px sans-serif"; x.textAlign = "left"; x.fillText("BURACO " + (hi + 1) + "/9", 16, 24); x.fillStyle = "#fbbf24"; x.font = "700 12px sans-serif"; x.fillText("★".repeat(H.dif) + "☆".repeat(5 - H.dif), 120, 24); x.fillStyle = "#e2e8f0"; x.font = "800 16px sans-serif"; x.fillStyle = "#94a3b8"; x.font = "700 13px sans-serif"; x.fillText("PAR " + H.par + "  •  TACADA " + (st === "aim" || st === "roll" ? strokes + (st === "aim" ? 1 : 0) : strokes), 16, 44);
         x.textAlign = "right"; x.fillStyle = "#67e8f9"; x.fillText("Total: " + tot + " tacadas  (par " + TP + ")", W - 16, 24); x.textAlign = "left";
         pops.forEach(p => pop(x, p, true));
       }

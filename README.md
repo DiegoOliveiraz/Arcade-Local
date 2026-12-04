@@ -1,6 +1,6 @@
 # Arcade Local
 
-Portal arcade offline com 26 jogos (14 clássicos + 12 novos com física real), desenvolvido em HTML5, CSS3 e JavaScript puro.
+Portal arcade offline com 30 jogos (14 clássicos + 16 novos com física real), desenvolvido em HTML5, CSS3 e JavaScript puro.
 
 ## Como executar
 1. Extraia `Arcade_Local.zip` para uma pasta.
@@ -59,6 +59,7 @@ Arcade_Local/
 ├── js/games2.js      (framework padrão + Lote 1)
 ├── js/games3.js      (Lote 2)
 ├── js/games4.js      (Lote 3)
+├── js/games5.js      (Lote 4)
 ├── js/physics.js     (física da bola)
 ├── js/pwa.js         (registro do Service Worker)
 ├── js/storage.js
@@ -72,3 +73,16 @@ Arcade_Local/
 - Todos os jogos têm os botões **Iniciar** e **Reiniciar**; ao sair de um jogo ele é encerrado por completo.
 - Novos jogos: Quebra-blocos, Space Invaders, Forca e Sudoku (12 no total) e visual renovado.
 - Também: Xadrez e Damas contra a IA; Pong, Flappy, Quebra-blocos, Space Invaders, Forca, Sudoku, Xadrez e Damas têm níveis de dificuldade.
+
+## Ajustes 2
+- **Sudoku:** erros ilimitados, −3 pontos por erro.
+- **Mini Golf:** 20 mapas; Fácil = 9 mais fáceis, Normal = mistura aleatória, Difícil = 9 mais difíceis.
+- **2048:** peças deslizam e as fusões dão um "pulso"; também aceita deslizar o dedo.
+- **Quebra-blocos:** power-ups caem dos blocos (+3 bolas e bola gigante, mais lenta e que atravessa blocos).
+- **Space Invaders:** inimigos mais lentos e power-ups (tiro rápido, triplo e perfurante).
+
+## Novos jogos — Lote 4
+- **Geometry Dash:** cubo que corre sozinho, pula espinhos, buracos e blocos, trampolins, 3 vidas e pontos de retorno; fase fixa por dificuldade (verificada como possível por um planejador automático).
+- **Helicopter:** segure para subir, gravidade real, caverna gerada com passagem cada vez mais estreita, blocos e moedas.
+- **Tower Stack:** empilhe blocos que deslizam; a sobra cai com gravidade, perfeitos dão combo e o bloco volta a crescer.
+- **Labirinto:** 3 fases com labirintos novos, bolinha com inércia e colisão, joystick por arrasto, moedas e relógio; no Difícil o labirinto fica no escuro.
