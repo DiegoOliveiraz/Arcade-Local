@@ -1,6 +1,6 @@
 # Arcade Local
 
-Portal arcade offline com 30 jogos (14 clássicos + 16 novos com física real), desenvolvido em HTML5, CSS3 e JavaScript puro.
+Portal arcade offline com 34 jogos (14 clássicos + 20 novos com física real), desenvolvido em HTML5, CSS3 e JavaScript puro.
 
 ## Como executar
 1. Extraia `Arcade_Local.zip` para uma pasta.
@@ -60,6 +60,7 @@ Arcade_Local/
 ├── js/games3.js      (Lote 2)
 ├── js/games4.js      (Lote 3)
 ├── js/games5.js      (Lote 4)
+├── js/games6.js      (Lote 5)
 ├── js/physics.js     (física da bola)
 ├── js/pwa.js         (registro do Service Worker)
 ├── js/storage.js
@@ -86,3 +87,9 @@ Arcade_Local/
 - **Helicopter:** segure para subir, gravidade real, caverna gerada com passagem cada vez mais estreita, blocos e moedas.
 - **Tower Stack:** empilhe blocos que deslizam; a sobra cai com gravidade, perfeitos dão combo e o bloco volta a crescer.
 - **Labirinto:** 3 fases com labirintos novos, bolinha com inércia e colisão, joystick por arrasto, moedas e relógio; no Difícil o labirinto fica no escuro.
+
+## Novos jogos — Lote 5 (Reflexo)
+- **Toupeira:** 60 s, grade 3×3, combo, toupeira dourada, bombas (Normal e Difícil), martelo animado e atalhos de teclado numérico.
+- **Simon Says:** 4 cores com sons, sequência crescente, mais rápida a cada rodada; vidas e meta por dificuldade.
+- **Teste de Reação:** 5 rodadas medidas em ms, penalidade por clique antecipado e sinais falsos azuis (Normal e Difícil).
+- **Pesca:** barco, linha e anzol com física (pêndulo, gravidade e arrasto na água), peixes de valores diferentes, águas-vivas com choque e bota velha.
