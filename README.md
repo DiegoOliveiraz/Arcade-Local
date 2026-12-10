@@ -1,6 +1,6 @@
 # Arcade Local
 
-Portal arcade offline com 34 jogos (14 clássicos + 20 novos com física real), desenvolvido em HTML5, CSS3 e JavaScript puro.
+Portal arcade offline com 37 jogos (14 clássicos + 23 novos com física real), desenvolvido em HTML5, CSS3 e JavaScript puro.
 
 ## Como executar
 1. Extraia `Arcade_Local.zip` para uma pasta.
@@ -61,6 +61,7 @@ Arcade_Local/
 ├── js/games4.js      (Lote 3)
 ├── js/games5.js      (Lote 4)
 ├── js/games6.js      (Lote 5)
+├── js/games7.js      (Lote 6)
 ├── js/physics.js     (física da bola)
 ├── js/pwa.js         (registro do Service Worker)
 ├── js/storage.js
@@ -93,3 +94,8 @@ Arcade_Local/
 - **Simon Says:** 4 cores com sons, sequência crescente, mais rápida a cada rodada; vidas e meta por dificuldade.
 - **Teste de Reação:** 5 rodadas medidas em ms, penalidade por clique antecipado e sinais falsos azuis (Normal e Difícil).
 - **Pesca:** barco, linha e anzol com física (pêndulo, gravidade e arrasto na água), peixes de valores diferentes, águas-vivas com choque e bota velha.
+
+## Novos jogos — Lote 6
+- **Asteroids:** nave com inércia (sem atrito), tela que dá a volta, asteroides que se partem em 3 tamanhos, disco voador que atira, ondas crescentes.
+- **Sobrevivência:** arena com hordas, tiro automático no mais próximo, cristais de XP, 8 melhorias à escolha a cada nível (incl. lâminas orbitais) e joystick por arrasto.
+- **Tango (Sol e Lua):** grade 6×6 gerada na hora com solução única garantida (gerador + solucionador), sinais = e ×, destaque de erros e pontuação por tempo/erros.
