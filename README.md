@@ -1,6 +1,6 @@
 # Arcade Local
 
-Portal arcade offline com 37 jogos (14 clássicos + 23 novos com física real), desenvolvido em HTML5, CSS3 e JavaScript puro.
+Portal arcade offline com 38 jogos (14 clássicos + 24 novos com física real), desenvolvido em HTML5, CSS3 e JavaScript puro.
 
 ## Como executar
 1. Extraia `Arcade_Local.zip` para uma pasta.
@@ -62,6 +62,7 @@ Arcade_Local/
 ├── js/games5.js      (Lote 4)
 ├── js/games6.js      (Lote 5)
 ├── js/games7.js      (Lote 6)
+├── js/games6b.js     (Lote 6.1 — Ritmo)
 ├── js/physics.js     (física da bola)
 ├── js/pwa.js         (registro do Service Worker)
 ├── js/storage.js
@@ -99,3 +100,8 @@ Arcade_Local/
 - **Asteroids:** nave com inércia (sem atrito), tela que dá a volta, asteroides que se partem em 3 tamanhos, disco voador que atira, ondas crescentes.
 - **Sobrevivência:** arena com hordas, tiro automático no mais próximo, cristais de XP, 8 melhorias à escolha a cada nível (incl. lâminas orbitais) e joystick por arrasto.
 - **Tango (Sol e Lua):** grade 6×6 gerada na hora com solução única garantida (gerador + solucionador), sinais = e ×, destaque de erros e pontuação por tempo/erros.
+
+## Lote 6.1 — Ritmo
+- **Ritmo** (estilo Friday Night Funkin' / piano de teclas): 4 pistas, setas que caem, notas longas, combos (×4), barra de vida, julgamento Perfeito/Ótimo/Bom/Erro e nota final (S–D).
+- A música (bateria, baixo e melodia) é **sintetizada pelo navegador**, então não há arquivos de áudio e funciona 100% offline. As fases são geradas por código: Aurora (Fácil, 96 BPM), Neon Rush (Normal, 120 BPM) e Overdrive (Difícil, 132 BPM).
+- Teclas: D F J K ou setas. No celular, toque direto nas pistas (multitoque).
