@@ -20,27 +20,77 @@ const button=(txt,fn)=>{const b=$("button","game-btn",txt);b.onclick=fn;return b
 let disposers=[];
 const stopAll=()=>{disposers.forEach(f=>{try{f()}catch(e){}});disposers=[]};
 const listen=(t,ev,fn)=>{t.addEventListener(ev,fn);disposers.push(()=>t.removeEventListener(ev,fn))};
-const every=(fn,ms)=>{const id=setInterval(fn,ms);disposers.push(()=>clearInterval(id))};
-const loop=fn=>{let id;const step=t=>{fn(t);id=requestAnimationFrame(step)};id=requestAnimationFrame(step);disposers.push(()=>cancelAnimationFrame(id))};
+let classicPaused=false;
+const every=(fn,ms)=>{const id=setInterval(()=>{if(!classicPaused)fn()},ms);disposers.push(()=>clearInterval(id))};
+const loop=fn=>{let id;const step=t=>{if(!classicPaused)fn(t);id=requestAnimationFrame(step)};id=requestAnimationFrame(step);disposers.push(()=>cancelAnimationFrame(id))};
 function setup(root,id,onEnd){
- stopAll();root.innerHTML="";const shell=$("div","game-shell");root.append(shell);
- let ended=false,t0=Date.now(),started=false,endAt=0;
- const finish=(score,result="win")=>{if(ended)return;ended=true;started=false;endAt=performance.now();onEnd(Math.max(0,Math.floor(score)),result,Math.floor((Date.now()-t0)/1000))};
- const rearm=()=>{ended=false;t0=Date.now()};
- const hud=(items)=>{const h=$("div","game-hud");items.forEach(([k,v])=>{const b=$("div","hud-box");b.append($("small","",k));b.append($("strong","",v));h.append(b)});shell.append(h);return items.map((_,i)=>h.children[i].lastChild)};
+ stopAll();classicPaused=false;root.innerHTML="";const shell=$("div","game-shell");root.append(shell);
+ let ended=false,t0=Date.now(),started=false,endAt=0,playing=false,pauseAt=0,resultTimer=0,diffPicker=null;
  const msg=$("div","game-message");shell.append(msg);
  const controls=$("div","game-toolbar");shell.append(controls);
- controls.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;const t=b.textContent;if(t.includes("Reiniciar"))started=false;else if(t.includes("Iniciar"))started=true});
+ const overlay=$("div","g2-overlay classic-overlay");shell.append(overlay);
+ const findBtn=txt=>[...controls.querySelectorAll("button")].find(x=>x.textContent.includes(txt));
+ const hideOverlay=()=>{overlay.classList.remove("show");overlay.innerHTML=""};
+ const showOverlay=(title,lines,btns,extra)=>{overlay.innerHTML="";overlay.append($("div","g2-title",title));
+  lines.forEach(l=>overlay.append($("div",l.cls||"g2-line",l.txt)));
+  if(extra)overlay.append(extra);
+  const row=$("div","game-toolbar");btns.forEach(([txt,fn])=>row.append(button(txt,fn)));overlay.append(row);
+  overlay.classList.add("show")};
+ const diffRow=()=>{if(!diffPicker)return null;
+  const wrap=$("div");wrap.append($("div","g2-sub","DIFICULDADE — TROCAR REINICIA O JOGO"));
+  const row=$("div","game-toolbar pick");row.style.marginTop="8px";
+  diffPicker.keys.forEach(k=>{const b=button(k,()=>{if(k===diffPicker.cur())return;
+    diffPicker.set(k);togglePause(false);findBtn("↻ Reiniciar")?.click()});
+   if(k===diffPicker.cur()){b.classList.add("on");b.disabled=true}
+   row.append(b)});
+  wrap.append(row);return wrap};
+ const pauseBtn=button("Ⅱ Pausar",()=>togglePause());
+ const syncPause=()=>{pauseBtn.disabled=!playing||ended;pauseBtn.textContent=classicPaused?"▶ Continuar":"Ⅱ Pausar"};
+ function togglePause(force){
+  if(id==="tetris"||!playing||ended)return; // Tetris já tem pausa própria
+  const next=force!==undefined?force:!classicPaused;
+  if(next===classicPaused)return;classicPaused=next;
+  if(classicPaused){pauseAt=Date.now();showOverlay("PAUSADO",[],[["▶ Continuar",()=>togglePause(false)],["↻ Reiniciar",()=>{togglePause(false);findBtn("Reiniciar")?.click()}]],diffRow())}
+  else{t0+=Date.now()-pauseAt;hideOverlay()}
+  syncPause();
+ }
+ const finish=(score,result="win")=>{if(ended)return;ended=true;started=false;playing=false;endAt=performance.now();
+  score=Math.max(0,Math.floor(score));
+  const prev=(window.ArcadeStore?.get().scores[id])||0;
+  onEnd(score,result,Math.floor((Date.now()-t0)/1000));syncPause();
+  const title=result==="win"?"VITÓRIA!":result==="draw"?"EMPATE":"FIM DE JOGO";
+  const again=()=>{hideOverlay();(findBtn(id==="tictactoe"||id==="hangman"?"▶ Iniciar":"↻ Reiniciar")||findBtn("▶ Iniciar"))?.click()};
+  resultTimer=setTimeout(()=>{if(ended)showOverlay(title,
+   [{txt:score.toLocaleString("pt-BR")+" pts",cls:"g2-big"},
+    {txt:score>prev&&score>0?"★ NOVO RECORDE! ★":"Recorde: "+Math.max(prev,score).toLocaleString("pt-BR")+" pts",cls:"g2-record"}],
+   [["↻ Jogar Novamente",again],["Ver o jogo",hideOverlay]])},900)};
+ const rearm=()=>{ended=false;t0=Date.now();clearTimeout(resultTimer);classicPaused=false;hideOverlay();syncPause()};
+ const hud=(items)=>{const h=$("div","game-hud");items.forEach(([k,v])=>{const b=$("div","hud-box");b.append($("small","",k));b.append($("strong","",v));h.append(b)});shell.append(h);return items.map((_,i)=>h.children[i].lastChild)};
+ controls.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b||b===pauseBtn)return;const t=b.textContent;
+  if(t.includes("Reiniciar")||t.includes("Iniciar")){started=t.includes("Iniciar");playing=true;clearTimeout(resultTimer);hideOverlay();syncPause()}});
+ queueMicrotask(()=>{ // entra depois do Iniciar; Tetris mantém o botão próprio
+  if(id!=="tetris"&&controls.children.length)controls.insertBefore(pauseBtn,controls.children[1]||null);
+  syncPause()});
+ const keyGuard=e=>{
+  if(classicPaused){e.preventDefault();e.stopImmediatePropagation();
+   if(["p","P","Escape"," "].includes(e.key)&&!e.repeat)togglePause(false);return}
+  if(id!=="tetris"&&playing&&!ended&&(e.key==="p"||e.key==="P"||e.key==="Escape")&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+   e.preventDefault();e.stopImmediatePropagation();togglePause(true)}};
+ document.addEventListener("keydown",keyGuard,true);
+ disposers.push(()=>document.removeEventListener("keydown",keyGuard,true));
+ listen(document,"visibilitychange",()=>{if(document.hidden)togglePause(true)});
  listen(document,"keydown",e=>{ // Espaço: aperta o botão "Iniciar" quando o jogo ainda não começou
   if(e.key!==" "||e.repeat||e.ctrlKey||e.metaKey||e.altKey||started||performance.now()-endAt<700)return;
   if(/^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||""))return;
   const b=[...controls.querySelectorAll("button")].find(x=>x.textContent.includes("Iniciar")&&!x.textContent.includes("Reiniciar"));
   if(!b||b.disabled)return;
   e.preventDefault();e.stopImmediatePropagation();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();b.click()});
- return {shell,finish,rearm,hud,msg,controls};
+ return {shell,finish,rearm,hud,msg,controls,setDiffPicker:dp=>{diffPicker=dp}};
 }
 const loopDt=fn=>{let p=0;loop(t=>{const d=p?Math.min((t-p)/16.667,2):1;p=t;fn(d)})};
-const picker=(g,opts,def)=>{let cur=def;const row=$("div","game-toolbar pick");g.shell.insertBefore(row,g.msg);const bs=Object.keys(opts).map(k=>{const b=button(k,()=>{cur=k;paint()});row.append(b);return b});const paint=()=>bs.forEach(b=>b.classList.toggle("on",b.textContent===cur));paint();return ()=>opts[cur]};
+const picker=(g,opts,def)=>{let cur=def;const row=$("div","game-toolbar pick");g.shell.insertBefore(row,g.msg);const bs=Object.keys(opts).map(k=>{const b=button(k,()=>{cur=k;paint()});row.append(b);return b});const paint=()=>bs.forEach(b=>b.classList.toggle("on",b.textContent===cur));paint();
+ if(["Fácil","Normal","Difícil"].every(k=>k in opts))g.setDiffPicker?.({keys:Object.keys(opts),cur:()=>cur,set:k=>{cur=k;paint()}});
+ return ()=>opts[cur]};
 function canvasGame(shell,w,h){const c=$("canvas","game-canvas fit");c.width=w;c.height=h;c.style.setProperty("--w",w);c.style.setProperty("--h",h);shell.append(c);return [c,c.getContext("2d")]}
 function snake(root,end){
  const g=setup(root,"snake",end),[scoreEl,sizeEl]=g.hud([["PONTOS","0"],["TAMANHO","3"]]);

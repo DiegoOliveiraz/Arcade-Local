@@ -56,9 +56,12 @@ function arcade(cfg) {
     const showOv = () => { ov.innerHTML = ""; ov.classList.add("show"); return ov; };
     const hideOv = () => { ov.classList.remove("show"); ov.innerHTML = ""; };
     const instr = () => { const d = $("div", "g2-instr"); cfg.instr.forEach(t => d.append($("p", "", t))); return d; };
-    const diffPick = () => {
+    const diffPick = (restart) => {
       if (!cfg.diffs) return null;
-      const row = $("div", "game-toolbar pick"), bs = Object.keys(cfg.diffs).map(k => { const b = btn(k, () => { api.diff = k; paint(); }); row.append(b); return b; });
+      const row = $("div", "game-toolbar pick"), bs = Object.keys(cfg.diffs).map(k => {
+        const b = btn(k, () => { if (k === api.diff) return; api.diff = k; paint(); if (restart) begin(); });
+        if (restart && k === api.diff) b.disabled = true; // atual marcada e sem clique
+        row.append(b); return b; });
       const paint = () => bs.forEach(b => b.classList.toggle("on", b.textContent === api.diff)); paint(); return row;
     };
     const sync = () => {
@@ -80,6 +83,8 @@ function arcade(cfg) {
       if (api.state !== "run") return;
       api.state = "pause"; const o = showOv();
       o.append($("div", "g2-title", "PAUSADO"), instr());
+      const dp = diffPick(true);
+      if (dp) o.append($("div", "g2-sub", "DIFICULDADE — TROCAR REINICIA O JOGO"), dp);
       const t = $("div", "game-toolbar"); t.append(btn("▶ Continuar", resume), btn("↻ Reiniciar", begin)); o.append(t); sync();
     }
     function resume() { if (api.state !== "pause") return; api.state = "run"; hideOv(); sync(); }

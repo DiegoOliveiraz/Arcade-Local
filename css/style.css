@@ -36,6 +36,7 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:34px cla
 .tile-one{top:14px;right:36px}.tile-two{bottom:22px;left:30px;color:#f472b6;animation-delay:-2s}.tile-three{top:40%;left:-4px;color:#fbbf24;animation-delay:-3.5s}
 @keyframes float{50%{transform:translateY(-12px)}}
 .section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px;gap:12px}.section-head h2{font-size:30px;margin-top:8px;font-weight:800}
+.cat-filter{display:flex;flex-wrap:wrap;gap:10px;margin:-6px 0 22px}.cat-chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13.5px;transition:.2s}.cat-chip small{opacity:.75;font-weight:700;margin-left:4px}.cat-chip:hover{color:var(--text);border-color:var(--cyan);transform:translateY(-1px)}.cat-chip.active{color:#fff;background:var(--grad);border-color:transparent;box-shadow:0 4px 18px #8b5cf655}.game-card>.game-cat{position:absolute;top:22px;right:22px;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--game-color);border:1px solid var(--game-color);background:var(--tint);padding:4px 9px;border-radius:999px}
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
 .game-card{position:relative;cursor:pointer;padding:22px;border-radius:var(--r);background:linear-gradient(160deg,var(--tint),transparent 65%),var(--panel);border:1px solid var(--line);overflow:hidden;transition:.25s}
 .game-card::after{content:"";position:absolute;inset:auto -30% -60% -30%;height:70%;background:radial-gradient(closest-side,var(--game-color),transparent);opacity:0;transition:.3s}
@@ -49,7 +50,7 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:34px cla
 .back-btn{border:1px solid var(--line);background:var(--panel);padding:10px 16px;border-radius:12px;cursor:pointer;font-weight:600;transition:.2s}.back-btn:hover{border-color:var(--cyan);color:var(--cyan)}
 .game-best{font-size:10px;letter-spacing:2px;color:var(--muted);padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}.game-best strong{color:var(--cyan);font-size:20px;margin-left:8px}
 .game-mount{padding:clamp(14px,3vw,30px);border-radius:26px;border:1px solid var(--line);background:linear-gradient(180deg,#22d3ee0d,transparent 40%),var(--panel);box-shadow:0 30px 70px -30px #000a,inset 0 1px 0 #ffffff12;backdrop-filter:blur(10px)}
-.game-shell{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.game-shell{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
 .game-hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .hud-box{min-width:104px;padding:9px 16px;border-radius:12px;background:#00000026;border:1px solid var(--line);text-align:center}body.light .hud-box{background:#ffffff99}
 .hud-box small{display:block;font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:3px}
@@ -136,3 +137,4 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;ga
 @keyframes g48spawn{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes g48pop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
 @media (min-width:1000px) and (pointer:fine){.g48{--bw:min(540px,calc(100vh - 330px))}}
+.classic-overlay{z-index:30;border-radius:18px}

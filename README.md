@@ -1,6 +1,6 @@
 # Arcade Local
 
-Portal arcade offline com 38 jogos (14 clássicos + 24 novos com física real), desenvolvido em HTML5, CSS3 e JavaScript puro.
+Portal arcade offline com 40 jogos (14 clássicos + 26 novos com física real), desenvolvido em HTML5, CSS3 e JavaScript puro.
 
 ## Como executar
 1. Extraia `Arcade_Local.zip` para uma pasta.
@@ -63,6 +63,7 @@ Arcade_Local/
 ├── js/games6.js      (Lote 5)
 ├── js/games7.js      (Lote 6)
 ├── js/games6b.js     (Lote 6.1 — Ritmo)
+├── js/games8.js      (Lote 7 — Batalha Naval e Paciência)
 ├── js/physics.js     (física da bola)
 ├── js/pwa.js         (registro do Service Worker)
 ├── js/storage.js
@@ -105,3 +106,17 @@ Arcade_Local/
 - **Ritmo** (estilo Friday Night Funkin' / piano de teclas): 4 pistas, setas que caem, notas longas, combos (×4), barra de vida, julgamento Perfeito/Ótimo/Bom/Erro e nota final (S–D).
 - A música (bateria, baixo e melodia) é **sintetizada pelo navegador**, então não há arquivos de áudio e funciona 100% offline. As fases são geradas por código: Aurora (Fácil, 96 BPM), Neon Rush (Normal, 120 BPM) e Overdrive (Difícil, 132 BPM).
 - Teclas: D F J K ou setas. No celular, toque direto nas pistas (multitoque).
+
+## Trocar dificuldade no PAUSADO (2026-12-16)
+- Nos jogos com dificuldade, a tela **PAUSADO** (ESC ou botão Pausar) mostra Fácil/Normal/Difícil com a atual marcada e desabilitada; clicar em outra reinicia o jogo na nova dificuldade.
+
+## Clássicos com Pausar e resultado (2026-12-16)
+- Os 14 clássicos ganharam botão **Pausar** (tecla P ou Esc; pausa sozinho ao trocar de aba) e **tela de resultado** com pontos, recorde e **Jogar Novamente**, no mesmo visual dos jogos novos.
+
+## Filtro por categoria (2026-12-16)
+- Chips na tela inicial: Todos, Futebol, Arcade, Ação, Esportes, Estratégia, Lógica, Reflexo e Ritmo, cada um com a contagem de jogos. A escolha fica salva e cada card mostra a etiqueta da categoria.
+
+## Lote 7
+- **Batalha Naval:** posicionar a frota (manual ou sorteio), turnos contra a IA (Fácil: quase aleatória; Normal: caça e mira; Difícil: cálculo de probabilidade).
+- **Paciência (Klondike):** toque para mover automático ou arraste; Fácil compra 1 carta, Normal compra 3, Difícil compra 3 com 2 reciclagens; desfazer, fim automático.
+- Testados com partidas completas simuladas (lógica, IA, arrastar, desfazer, reciclagem e término automático). Veja `RELATORIO.md`.
