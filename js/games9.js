@@ -839,6 +839,8 @@ const pool = arcade({
           for (const b of balls) {
             if (!b.alive) continue;
             b.x += b.vx * sdt; b.y += b.vy * sdt;
+            const spd = Math.hypot(b.vx, b.vy);
+            if (spd > 1) { b.rot = (b.rot || 0) + spd * sdt / R; b.dir = Math.atan2(b.vy, b.vx); }
             const fr = Math.pow(.32, sdt); b.vx *= fr; b.vy *= fr;
             if (Math.hypot(b.vx, b.vy) < 6) { b.vx = 0; b.vy = 0; }
             for (const [px, py] of POCKETS) if (Math.hypot(b.x - px, b.y - py) < 17) {
@@ -874,11 +876,43 @@ const pool = arcade({
         const bgg = x.createLinearGradient(0, 0, 0, 480); bgg.addColorStop(0, "#111827"); bgg.addColorStop(1, "#030712");
         x.fillStyle = bgg; x.fillRect(0, 0, 640, 480);
         x.fillStyle = "#f8fafc"; x.font = "900 26px sans-serif"; x.textAlign = "center"; x.fillText("🎱 8 Ball Pool", 320, 40);
-        x.fillStyle = "#7c2d12"; x.beginPath(); x.roundRect(TX - 22, TY - 22, TW + 44, TH + 44, 26); x.fill();
-        const g = x.createRadialGradient(320, CY, 60, 320, CY, 420); g.addColorStop(0, "#15803d"); g.addColorStop(1, "#14532d");
-        x.fillStyle = g; x.beginPath(); x.roundRect(TX - 8, TY - 8, TW + 16, TH + 16, 18); x.fill();
-        x.strokeStyle = "rgba(255,255,255,.25)"; x.lineWidth = 2; x.beginPath(); x.moveTo(TX + 120, TY); x.lineTo(TX + 120, TY + TH); x.stroke();
-        POCKETS.forEach(([px, py]) => { x.fillStyle = "#020617"; x.beginPath(); x.arc(px, py, 17, 0, 7); x.fill(); x.strokeStyle = "#d6d3d1"; x.lineWidth = 2; x.stroke(); });
+        const wood = x.createLinearGradient(TX - 26, TY - 26, TX + TW + 26, TY + TH + 26);
+        wood.addColorStop(0, "#9a3412"); wood.addColorStop(.5, "#7c2d12"); wood.addColorStop(1, "#431407");
+        x.fillStyle = wood; x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 18; x.shadowOffsetY = 6;
+        x.beginPath(); x.roundRect(TX - 26, TY - 26, TW + 52, TH + 52, 30); x.fill();
+        x.shadowBlur = 0; x.shadowOffsetY = 0;
+        x.strokeStyle = "rgba(253,224,171,.35)"; x.lineWidth = 2;
+        x.beginPath(); x.roundRect(TX - 20, TY - 20, TW + 40, TH + 40, 26); x.stroke();
+        x.fillStyle = "#166534"; x.beginPath(); x.roundRect(TX - 12, TY - 12, TW + 24, TH + 24, 20); x.fill();
+        const g = x.createRadialGradient(320, CY, 60, 320, CY, 460);
+        g.addColorStop(0, "#22c55e"); g.addColorStop(.55, "#16a34a"); g.addColorStop(1, "#14532d");
+        x.fillStyle = g; x.beginPath(); x.roundRect(TX, TY, TW, TH, 12); x.fill();
+        x.save(); x.beginPath(); x.roundRect(TX, TY, TW, TH, 12); x.clip();
+        x.fillStyle = "rgba(255,255,255,.05)";
+        for (let i = 0; i < 260; i++) x.fillRect(TX + ((i * 173) % TW), TY + ((i * 97) % TH), 2, 1);
+        x.strokeStyle = "rgba(255,255,255,.28)"; x.lineWidth = 2;
+        x.beginPath(); x.moveTo(TX + 120, TY); x.lineTo(TX + 120, TY + TH); x.stroke();
+        x.beginPath(); x.arc(TX + 120, CY, 52, -Math.PI / 2, Math.PI / 2); x.stroke();
+        x.fillStyle = "rgba(255,255,255,.5)"; x.beginPath(); x.arc(TX + TW - 150, CY, 3, 0, 7); x.fill();
+        x.restore();
+        x.fillStyle = "#fde68a";
+        for (let i = 1; i < 8; i++) { if (i === 4) continue;
+          [[TX + TW * i / 8, TY - 19], [TX + TW * i / 8, TY + TH + 19]].forEach(([px, py]) => {
+            x.save(); x.translate(px, py); x.rotate(Math.PI / 4); x.fillRect(-3.5, -3.5, 7, 7); x.restore(); }); }
+        for (let i = 1; i < 4; i++) [[TX - 19, TY + TH * i / 4], [TX + TW + 19, TY + TH * i / 4]].forEach(([px, py]) => {
+          x.save(); x.translate(px, py); x.rotate(Math.PI / 4); x.fillRect(-3.5, -3.5, 7, 7); x.restore(); });
+        POCKETS.forEach(([px, py]) => {
+          const leather = x.createRadialGradient(px - 5, py - 5, 4, px, py, 24);
+          leather.addColorStop(0, "#b45309"); leather.addColorStop(.7, "#78350f"); leather.addColorStop(1, "#451a03");
+          x.fillStyle = leather; x.beginPath(); x.arc(px, py, 23, 0, 7); x.fill();
+          x.strokeStyle = "rgba(253,224,171,.5)"; x.lineWidth = 1.5; x.stroke();
+          const hole = x.createRadialGradient(px - 4, py - 5, 2, px, py, 17);
+          hole.addColorStop(0, "#1f2937"); hole.addColorStop(.65, "#030712"); hole.addColorStop(1, "#000");
+          x.fillStyle = hole; x.beginPath(); x.arc(px, py, 16.5, 0, 7); x.fill();
+          x.strokeStyle = "rgba(0,0,0,.8)"; x.lineWidth = 2; x.stroke();
+          x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 2;
+          x.beginPath(); x.arc(px, py, 15, Math.PI * .15, Math.PI * .75); x.stroke();
+        });
         if (turn === "player" && phase === "place" && !over) {
           x.strokeStyle = "#fde047"; x.lineWidth = 2.5; x.setLineDash([6, 6]);
           x.beginPath(); x.arc(cue().x, cue().y, R + 9 + Math.sin(performance.now() / 220) * 3, 0, 7); x.stroke(); x.setLineDash([]);
@@ -954,16 +988,33 @@ const pool = arcade({
         x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA", 396, 422);
         for (const b of balls) {
           if (!b.alive) continue;
-          x.save(); x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 4; x.shadowOffsetY = 2;
-          x.beginPath(); x.arc(b.x, b.y, R, 0, 7);
-          x.fillStyle = b.num === 0 ? "#f8fafc" : b.num > 8 ? "#f8fafc" : PCOL[b.num]; x.fill();
-          x.shadowBlur = 0; x.shadowOffsetY = 0;
-          if (b.num > 8) { x.save(); x.beginPath(); x.arc(b.x, b.y, R, 0, 7); x.clip();
-            x.fillStyle = PCOL[b.num - 8]; x.fillRect(b.x - R, b.y - R * .55, R * 2, R * 1.1); x.restore(); }
-          if (b.num > 0) { x.fillStyle = "#fff"; x.beginPath(); x.arc(b.x, b.y, R * .52, 0, 7); x.fill();
-            x.fillStyle = "#111827"; x.font = "900 " + (b.num > 9 ? 8 : 10) + "px sans-serif"; x.textAlign = "center"; x.fillText(b.num, b.x, b.y + 3.5); }
-          x.strokeStyle = "rgba(15,23,42,.5)"; x.lineWidth = 1; x.beginPath(); x.arc(b.x, b.y, R, 0, 7); x.stroke();
+          const base = b.num === 0 ? "#f8fafc" : b.num > 8 ? "#f8fafc" : PCOL[b.num];
+          x.fillStyle = "rgba(0,0,0,.35)"; x.beginPath(); x.ellipse(b.x + 2, b.y + 4, R * .95, R * .8, 0, 0, 7); x.fill();
+          x.save(); x.beginPath(); x.arc(b.x, b.y, R, 0, 7); x.clip();
+          x.fillStyle = base; x.fillRect(b.x - R, b.y - R, R * 2, R * 2);
+          const rot = b.rot || 0, dir = b.dir || 0;
+          if (b.num > 8) {
+            x.save(); x.translate(b.x, b.y); x.rotate(dir);
+            x.fillStyle = PCOL[b.num - 8];
+            const band = Math.max(R * .18, Math.abs(Math.cos(rot)) * R * 1.1);
+            x.fillRect(-R, -band / 2, R * 2, band); x.restore();
+          }
+          const bgd = x.createRadialGradient(b.x - R * .4, b.y - R * .45, R * .15, b.x, b.y, R * 1.15);
+          bgd.addColorStop(0, "rgba(255,255,255,.75)"); bgd.addColorStop(.4, "rgba(255,255,255,0)"); bgd.addColorStop(1, "rgba(0,0,0,.4)");
+          x.fillStyle = bgd; x.fillRect(b.x - R, b.y - R, R * 2, R * 2);
+          if (b.num > 0) {
+            const ox = Math.cos(dir) * Math.sin(rot) * R * .42, oy = Math.sin(dir) * Math.sin(rot) * R * .42;
+            const squash = Math.max(.45, Math.abs(Math.cos(rot)));
+            x.save(); x.translate(b.x + ox, b.y + oy); x.scale(squash, 1);
+            x.fillStyle = "#fff"; x.beginPath(); x.arc(0, 0, R * .52, 0, 7); x.fill();
+            x.fillStyle = "#111827"; x.font = "900 " + (b.num > 9 ? 8 : 10) + "px sans-serif";
+            x.textAlign = "center"; x.fillText(b.num, 0, 3.5); x.restore();
+          }
           x.restore();
+          x.strokeStyle = "rgba(15,23,42,.45)"; x.lineWidth = 1;
+          x.beginPath(); x.arc(b.x, b.y, R, 0, 7); x.stroke();
+          x.fillStyle = "rgba(255,255,255,.85)";
+          x.beginPath(); x.ellipse(b.x - R * .38, b.y - R * .45, R * .22, R * .14, -.6, 0, 7); x.fill();
         }
         x.fillStyle = "#e2e8f0"; x.font = "700 14px sans-serif"; x.textAlign = "center";
         const info = groups.player
