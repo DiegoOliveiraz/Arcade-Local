@@ -843,10 +843,15 @@ const pool = arcade({
             if (spd > 1) { b.rot = (b.rot || 0) + spd * sdt / R; b.dir = Math.atan2(b.vy, b.vx); }
             const fr = Math.pow(.32, sdt); b.vx *= fr; b.vy *= fr;
             if (Math.hypot(b.vx, b.vy) < 6) { b.vx = 0; b.vy = 0; }
-            for (const [px, py] of POCKETS) if (Math.hypot(b.x - px, b.y - py) < 17) {
-              b.alive = false; b.vx = b.vy = 0; sinkAnims.push({ x: px, y: py, num: b.num, t: 0 });
-              if (b.num === 0) scratch = true; else pottedThisTurn.push(b.num);
-              sfx(520, .12, "triangle", .25);
+            for (const [px, py] of POCKETS) {
+              const pd = Math.hypot(b.x - px, b.y - py);
+              if (pd < 23) {
+                b.alive = false; b.vx = b.vy = 0; sinkAnims.push({ x: px, y: py, num: b.num, t: 0 });
+                if (b.num === 0) scratch = true; else pottedThisTurn.push(b.num);
+                sfx(520, .12, "triangle", .25);
+              } else if (pd < 40 && spd > 4) { // boca da caçapa puxa a bola que passa perto
+                b.vx += (px - b.x) / pd * 650 * sdt; b.vy += (py - b.y) / pd * 650 * sdt;
+              }
             }
             if (!b.alive) continue;
             if (b.x < TX + R) { b.x = TX + R; b.vx = Math.abs(b.vx) * .82; }
