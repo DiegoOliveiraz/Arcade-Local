@@ -677,11 +677,11 @@ const pool = arcade({
   hud: [["VOCÊ", "—"], ["VEZ", "Sua"], ["PONTOS", "0"]],
   diffs: { "Fácil": { err: .055 }, "Normal": { err: .03 }, "Difícil": { err: .014 } },
   instr: ["Sinuca 8 Ball contra a IA: a primeira bola encaçapada define seu grupo (lisas 1–7 ou listras 9–15). Encaçape todas as suas e só depois a bola 8 para vencer. Encaçapar a 8 antes da hora perde o jogo!",
-    "Para tacar: aperte perto da bola branca, arraste para trás mirando (a linha mostra a direção e a força) e solte. Encaçapou a sua? Continua jogando. Caiu a branca? O adversário recoloca onde quiser."],
+    "Para mirar: setinhas ← → giram a mira (Shift = ajuste fino) ou arraste o mouse/dedo. Para tacar: segure o Espaço (ou o botão FORÇA) — a força sobe e desce — e solte na força certa. Encaçapou a sua? Continua jogando. Caiu a branca? O adversário recoloca onde quiser."],
   create(api) {
     const x = api.ctx, R = 10.5, TX = 52, TY = 92, TW = 376, TH = 468;
     const POCKETS = [[TX, TY], [TX + TW, TY], [TX, TY + TH / 2], [TX + TW, TY + TH / 2], [TX, TY + TH], [TX + TW, TY + TH]];
-    let balls, turn, groups, phase, aim, drag, aiT, over, endT, result, pottedThisTurn, scratch, score;
+    let balls, turn, groups, phase, aimAng, charge, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score;
     const cue = () => balls[0];
     const groupOf = num => num === 8 ? "8" : num < 8 ? "lisas" : "listras";
     const remaining = g => balls.filter(b => b.alive && groupOf(b.num) === g).length;
@@ -698,13 +698,13 @@ const pool = arcade({
         const num = row === 2 && i === 1 ? 8 : order[idx++];
         balls.push({ num, x: 240 + (i - row / 2) * (R * 2 + 1), y: TY + 105 + row * (R * 1.78), vx: 0, vy: 0, alive: true });
       }
-      turn = "player"; groups = { player: null, ai: null }; phase = "aim"; aim = null; drag = null;
+      turn = "player"; groups = { player: null, ai: null }; phase = "aim"; aimAng = -Math.PI / 2; charge = null; keysHeld = {}; sinkAnims = []; stickT = 0;
       aiT = 0; over = false; endT = 0; result = null; pottedThisTurn = []; scratch = false; score = 0;
       hudAll();
     };
     const shoot = (ang, power) => {
       cue().vx = Math.cos(ang) * power; cue().vy = Math.sin(ang) * power;
-      phase = "rolling"; pottedThisTurn = []; scratch = false; aim = null; drag = null;
+      phase = "rolling"; pottedThisTurn = []; scratch = false; charge = null; stickT = .18;
       sfx(300, .08, "triangle", .25);
     };
     const endGame = (playerWon, why) => {
@@ -757,20 +757,40 @@ const pool = arcade({
     };
     init();
     return {
-      start() { init(); api.msg("Sua vez: arraste a partir da branca"); }, idle() { init(); },
-      dbg: () => ({ balls, turn, groups, phase, over, score }),
+      start() { init(); api.msg("Sua vez: setinhas miram, segure o Espaço para a força"); }, idle() { init(); },
+      dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, charge: charge ? charge.power : null, sink: sinkAnims.length }),
       ptr(type, px, py) {
         if (over || turn !== "player" || phase !== "aim") return;
-        if (type === "down") drag = { x: px, y: py };
-        else if (type === "move" && drag) {
-          const dx = cue().x - px, dy = cue().y - py, d = Math.hypot(dx, dy);
-          aim = d > 14 ? { ang: Math.atan2(dy, dx), power: clamp(d * 3.2, 120, 820) } : null;
-        } else if (type === "up") {
-          if (aim) shoot(aim.ang, aim.power);
-          drag = null;
+        if (type === "down" && inBtn(px, py, 24, 586, 150)) { if (!charge) charge = { power: 120, dir: 1 }; return; }
+        if (type === "up" && charge) { shoot(aimAng, charge.power); return; }
+        if (type === "down" || type === "move") {
+          const dx = px - cue().x, dy = py - cue().y;
+          if (Math.hypot(dx, dy) > 24) aimAng = Math.atan2(dy, dx);
         }
       },
+      key(e, down) {
+        if (over || turn !== "player" || phase !== "aim") return false;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") { keysHeld[e.key] = down; keysHeld.shift = e.shiftKey; return true; }
+        if (e.key === " ") {
+          if (down && !e.repeat && !charge) charge = { power: 120, dir: 1 };
+          if (!down && charge) shoot(aimAng, charge.power);
+          return true;
+        }
+        return false;
+      },
       update(dt) {
+        sinkAnims.forEach(a => { a.t += dt; }); sinkAnims = sinkAnims.filter(a => a.t < .45);
+        stickT = Math.max(0, stickT - dt);
+        if (!over && phase === "aim" && turn === "player") {
+          const sp = (keysHeld.shift ? .35 : 1.5) * dt;
+          if (keysHeld.ArrowLeft) aimAng -= sp;
+          if (keysHeld.ArrowRight) aimAng += sp;
+          if (charge) {
+            charge.power += charge.dir * 950 * dt;
+            if (charge.power >= 820) { charge.power = 820; charge.dir = -1; }
+            if (charge.power <= 120) { charge.power = 120; charge.dir = 1; }
+          }
+        }
         if (over) { endT += dt; if (endT > 1.5) api.finish(result.score, result.win ? "win" : "loss", { title: result.win ? "VOCÊ VENCEU! 🎱" : "A IA VENCEU 🎱", lines: [result.why, "Suas bolas restantes: " + (groups.player ? remaining(groups.player) : 7)] }); return; }
         if (phase === "aim" && turn === "ai") { aiT -= dt; if (aiT <= 0) aiShoot(); return; }
         if (phase !== "rolling") return;
@@ -782,7 +802,7 @@ const pool = arcade({
             const fr = Math.pow(.32, sdt); b.vx *= fr; b.vy *= fr;
             if (Math.hypot(b.vx, b.vy) < 6) { b.vx = 0; b.vy = 0; }
             for (const [px, py] of POCKETS) if (Math.hypot(b.x - px, b.y - py) < 17) {
-              b.alive = false; b.vx = b.vy = 0;
+              b.alive = false; b.vx = b.vy = 0; sinkAnims.push({ x: px, y: py, num: b.num, t: 0 });
               if (b.num === 0) scratch = true; else pottedThisTurn.push(b.num);
               sfx(520, .12, "triangle", .25);
             }
@@ -816,14 +836,37 @@ const pool = arcade({
         x.fillStyle = g; x.beginPath(); x.roundRect(TX - 8, TY - 8, TW + 16, TH + 16, 18); x.fill();
         x.strokeStyle = "rgba(255,255,255,.25)"; x.lineWidth = 2; x.beginPath(); x.moveTo(TX, TY + TH - 110); x.lineTo(TX + TW, TY + TH - 110); x.stroke();
         POCKETS.forEach(([px, py]) => { x.fillStyle = "#020617"; x.beginPath(); x.arc(px, py, 17, 0, 7); x.fill(); x.strokeStyle = "#d6d3d1"; x.lineWidth = 2; x.stroke(); });
-        if (aim && turn === "player" && phase === "aim") {
+        if (turn === "player" && phase === "aim" && !over) {
+          const dx = Math.cos(aimAng), dy = Math.sin(aimAng);
           x.strokeStyle = "rgba(253,224,71,.9)"; x.lineWidth = 2.5; x.setLineDash([7, 7]); x.beginPath();
-          x.moveTo(cue().x, cue().y); x.lineTo(cue().x + Math.cos(aim.ang) * 190, cue().y + Math.sin(aim.ang) * 190); x.stroke(); x.setLineDash([]);
-          x.fillStyle = "rgba(2,6,23,.7)"; x.fillRect(90, 596, 300, 14);
-          const pg = x.createLinearGradient(90, 0, 390, 0); pg.addColorStop(0, "#4ade80"); pg.addColorStop(.6, "#facc15"); pg.addColorStop(1, "#ef4444");
-          x.fillStyle = pg; x.fillRect(90, 596, 300 * (aim.power - 120) / 700, 14);
-          x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA", 240, 590);
+          x.moveTo(cue().x + dx * (R + 4), cue().y + dy * (R + 4));
+          x.lineTo(cue().x + dx * 200, cue().y + dy * 200); x.stroke(); x.setLineDash([]);
+          x.fillStyle = "rgba(253,224,71,.35)"; x.beginPath(); x.arc(cue().x + dx * 200, cue().y + dy * 200, R, 0, 7); x.fill();
+          const pull = charge ? 10 + (charge.power - 120) / 700 * 46 : 10 + Math.sin(performance.now() / 500) * 3;
+          const tx0 = cue().x - dx * (R + 6 + pull), ty0 = cue().y - dy * (R + 6 + pull);
+          const tx1 = cue().x - dx * (R + 150 + pull), ty1 = cue().y - dy * (R + 150 + pull);
+          x.strokeStyle = "#d6a35c"; x.lineWidth = 7; x.lineCap = "round"; x.beginPath(); x.moveTo(tx0, ty0); x.lineTo(tx1, ty1); x.stroke();
+          x.strokeStyle = "#8a5a2b"; x.lineWidth = 4; x.beginPath();
+          x.moveTo(cue().x - dx * (R + 95 + pull), cue().y - dy * (R + 95 + pull)); x.lineTo(tx1, ty1); x.stroke();
+          x.fillStyle = "#38bdf8"; x.beginPath(); x.arc(tx0, ty0, 4, 0, 7); x.fill();
         }
+        if (stickT > 0 && cue().alive) {
+          const dx = Math.cos(aimAng), dy = Math.sin(aimAng), k = stickT / .18;
+          x.strokeStyle = "rgba(214,163,92," + k + ")"; x.lineWidth = 7; x.lineCap = "round"; x.beginPath();
+          x.moveTo(cue().x - dx * (R + 4 + k * 30), cue().y - dy * (R + 4 + k * 30));
+          x.lineTo(cue().x - dx * (R + 140 + k * 30), cue().y - dy * (R + 140 + k * 30)); x.stroke();
+        }
+        sinkAnims.forEach(a => { const k = a.t / .45, rr = R * (1 - k);
+          x.fillStyle = a.num === 0 ? "#f8fafc" : a.num > 8 ? "#f8fafc" : PCOL[a.num];
+          x.beginPath(); x.arc(a.x, a.y, Math.max(0, rr), 0, 7); x.fill();
+          x.strokeStyle = "rgba(253,224,71," + (1 - k) + ")"; x.lineWidth = 2;
+          x.beginPath(); x.arc(a.x, a.y, 17 + k * 14, 0, 7); x.stroke(); });
+        btnDraw(x, 24, 586, 150, charge ? "💪 SOLTA!" : "💪 FORÇA (segure)", "#facc15", over || turn !== "player" || phase !== "aim");
+        x.fillStyle = "rgba(2,6,23,.7)"; x.fillRect(196, 598, 250, 16);
+        if (charge) { const pg = x.createLinearGradient(196, 0, 446, 0); pg.addColorStop(0, "#4ade80"); pg.addColorStop(.6, "#facc15"); pg.addColorStop(1, "#ef4444");
+          x.fillStyle = pg; x.fillRect(196, 598, 250 * (charge.power - 120) / 700, 16); }
+        x.strokeStyle = "#475569"; x.lineWidth = 1.5; x.strokeRect(196, 598, 250, 16);
+        x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA", 321, 592);
         for (const b of balls) {
           if (!b.alive) continue;
           x.save(); x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 4; x.shadowOffsetY = 2;
@@ -841,7 +884,7 @@ const pool = arcade({
         const info = groups.player
           ? "Você: " + groups.player + " (" + remaining(groups.player) + " restantes)  •  IA: " + groups.ai + " (" + remaining(groups.ai) + ")"
           : "Mesa aberta: encaçape uma para definir os grupos";
-        x.fillText(info, 240, 626);
+        x.font = "700 11px sans-serif"; x.fillText(info, 321, 638);
       }
     };
   }

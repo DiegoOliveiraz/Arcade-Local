@@ -186,17 +186,31 @@ const solitaire = arcade({
     "Toque numa carta para movê-la automaticamente (primeiro tenta a pilha de cima, depois uma coluna) ou arraste e solte onde quiser, inclusive várias cartas de uma vez. Desfazer custa 10 pontos. Travou? Toque em Dica (ou tecla H) que o jogo destaca um movimento possível. Quando todas as cartas estiverem viradas para cima o jogo termina sozinho. Teclado: Espaço ou D compra, Enter move a carta do descarte, U desfaz, H dica."],
   create(api) {
     const x = api.ctx, W = 480, H = 640, D = api.D, CW = SG.CW, CH = SG.CH;
-    let S, hist, drag, tm, over, autoRun, autoT, pops, endT, result, shk, hint;
+    let S, hist, drag, tm, over, autoRun, autoT, pops, endT, result, shk, hint, fly;
     const ser = () => JSON.stringify(S);
     const hudAll = () => { api.hud(0, S.moves); api.hud(2, S.score); };
-    const init = () => { S = sNew(D.draw, D.pass); hist = []; drag = null; tm = 0; over = false; autoRun = false; autoT = 0; pops = []; endT = 0; result = null; shk = 0; hint = null; hudAll(); };
+    const init = () => { S = sNew(D.draw, D.pass); hist = []; drag = null; tm = 0; over = false; autoRun = false; autoT = 0; pops = []; endT = 0; result = null; shk = 0; hint = null; fly = []; hudAll(); };
     const tabYs = c => { const col = S.tab[c], n = col.length, offs = []; let total = 0; for (let i = 0; i < n - 1; i++) { const o = col[i].up ? 26 : 14; offs.push(o); total += o; } const avail = 596 - SG.TAB - CH, k = total > avail ? avail / total : 1, ys = []; let y = SG.TAB; for (let i = 0; i < n; i++) { ys.push(y); if (i < n - 1) y += offs[i] * k; } return ys; };
     const wasteN = () => Math.min(S.draw === 3 ? 3 : 1, S.waste.length), wasteX = () => scx(1) + (wasteN() - 1) * 14;
     const say = (t, col, px, py) => pops.push({ x: px, y: py, t: 0, text: t, col });
     const win = () => { over = true; endT = 0; const sec = Math.floor(tm), bonus = 500 + Math.max(0, 600 - sec); result = { score: S.score + bonus, sec, bonus }; sfx(880, .5, "triangle", .3); say("VITÓRIA!", "#fde047", 240, 340); };
     const after = () => { hudAll(); if (sWon(S)) { win(); return; } if (sAutoOK(S) && !autoRun) { autoRun = true; autoT = .35; api.msg("Todas as cartas viradas: terminando sozinho..."); } };
     const commit = fn => { const snap = ser(); if (fn()) { hist.push(snap); if (hist.length > 300) hist.shift(); after(); return true; } return false; };
-    const doDraw = () => { if (!commit(() => sDraw(S))) { say("Monte vazio", "#fb923c", scx(1) + 30, 120); sfx(130, .1, "sine", .2); } else sfx(420, .05, "triangle", .2); };
+    const doDraw = () => {
+      const wasStock = S.stock.length, wasWaste = S.waste.slice();
+      if (!commit(() => sDraw(S))) { say("Monte vazio", "#fb923c", scx(1) + 30, 120); sfx(130, .1, "sine", .2); return; }
+      sfx(420, .05, "triangle", .2);
+      if (wasStock) { // cartas voando do monte para o descarte, virando no caminho
+        const drawn = S.waste.slice(wasWaste.length), n = wasteN();
+        drawn.forEach((c, i) => {
+          const slot = n - drawn.length + i;
+          fly.push({ c, x0: scx(0), y0: SG.TOP, x1: scx(1) + Math.max(0, slot) * 14, y1: SG.TOP, t: -i * .09, hideWaste: true });
+        });
+      } else if (wasWaste.length) { // embaralhando: descarte volta voando para o monte
+        wasWaste.slice(-6).forEach((c, i) => fly.push({ c: { ...c, up: false }, x0: wasteX(), y0: SG.TOP, x1: scx(0), y1: SG.TOP, t: -i * .05, hideWaste: false }));
+        say("Embaralhando...", "#fde047", scx(1) + 30, 120);
+      }
+    };
     const autoMove = from => {
       const cards = sCards(S, from); if (!cards.length) return false; const c0 = cards[0];
       if (cards.length === 1 && commit(() => sMove(S, from, { t: "f", f: c0.s }))) { sfx(780, .08, "triangle", .25); return true; }
@@ -231,7 +245,7 @@ const solitaire = arcade({
     return {
       start() { init(); api.msg(""); },
       idle() { init(); },
-      dbg: () => ({ S, hist: hist.length, over, autoRun, hint, showHint, load(st) { S = st; hist = []; drag = null; over = false; autoRun = false; hint = null; hudAll(); }, pos: { tab: (c, i) => ({ x: scx(c) + CW / 2, y: tabYs(c)[i] + CH / 2 }), waste: () => ({ x: wasteX() + CW / 2, y: SG.TOP + CH / 2 }), stock: () => ({ x: scx(0) + CW / 2, y: SG.TOP + CH / 2 }), found: f => ({ x: scx(3 + f) + CW / 2, y: SG.TOP + CH / 2 }) } }),
+      dbg: () => ({ S, hist: hist.length, over, autoRun, hint, showHint, fly: fly.length, doDraw, load(st) { S = st; hist = []; drag = null; over = false; autoRun = false; hint = null; hudAll(); }, pos: { tab: (c, i) => ({ x: scx(c) + CW / 2, y: tabYs(c)[i] + CH / 2 }), waste: () => ({ x: wasteX() + CW / 2, y: SG.TOP + CH / 2 }), stock: () => ({ x: scx(0) + CW / 2, y: SG.TOP + CH / 2 }), found: f => ({ x: scx(3 + f) + CW / 2, y: SG.TOP + CH / 2 }) } }),
       ptr(type, px, py) {
         if (over || autoRun) return;
         if (type === "down") {
@@ -254,7 +268,7 @@ const solitaire = arcade({
         if (k === " " || k === "d") { doDraw(); return true; } if (k === "Enter") { autoMove({ t: "w" }); return true; } if (k === "u" || k === "Backspace") { undo(); return true; } if (k === "h") { showHint(); return true; } return false;
       },
       update(dt) {
-        pops.forEach(p => { p.t += dt; }); pops = pops.filter(p => p.t < 1.3); shk = Math.max(0, shk - dt); if (hint) { hint.t -= dt; if (hint.t <= 0) hint = null; }
+        pops.forEach(p => { p.t += dt; }); pops = pops.filter(p => p.t < 1.3); shk = Math.max(0, shk - dt); if (hint) { hint.t -= dt; if (hint.t <= 0) hint = null; } fly.forEach(f => { f.t += dt / .32; }); fly = fly.filter(f => f.t < 1);
         if (!over) { tm += dt; api.hud(1, fmtT(tm)); }
         if (autoRun && !over) { autoT -= dt; if (autoT <= 0) { const L = sLegal(S).filter(m => m.to.t === "f"); if (L.length) { sMove(S, L[0].from, L[0].to); sfx(700 + S.found.flat().length * 6, .05, "triangle", .2); autoT = .07; hudAll(); if (sWon(S)) { autoRun = false; win(); } } else autoRun = false; } }
         if (over) { endT += dt; if (endT > 1.6) api.finish(result.score, "win", { title: "PACIÊNCIA CONCLUÍDA!", lines: ["Tempo: " + fmtT(result.sec) + "  •  Movimentos: " + S.moves, "Pontos do jogo " + S.score + " + bônus " + result.bonus] }); }
@@ -271,13 +285,19 @@ const solitaire = arcade({
         const sx = shk > 0 ? rnd(-2, 2) : 0; x.save(); x.translate(sx, 0);
         // monte, descarte e fundações
         if (S.stock.length) card({ up: false }, scx(0), SG.TOP, false); else slot(scx(0), SG.TOP, S.waste.length ? "↻" : "✕");
-        const dragW = drag && drag.from.t === "w", n = wasteN(); for (let i = 0; i < n; i++) { const idx = S.waste.length - n + i; if (dragW && idx === S.waste.length - 1) continue; card(S.waste[idx], scx(1) + i * 14, SG.TOP, false); }
+        const dragW = drag && drag.from.t === "w", n = wasteN(), flying = fly.filter(f => f.hideWaste && f.t < 1).length;
+        for (let i = 0; i < n; i++) { const idx = S.waste.length - n + i; if (dragW && idx === S.waste.length - 1) continue; if (idx >= S.waste.length - flying) continue; card(S.waste[idx], scx(1) + i * 14, SG.TOP, false); }
         for (let f = 0; f < 4; f++) { const fp = S.found[f], dragF = drag && drag.from.t === "f" && drag.from.f === f; if (!fp.length) slot(scx(3 + f), SG.TOP, SSUITS[f]); else { const top = dragF && fp.length > 1 ? fp[fp.length - 2] : (dragF ? null : fp[fp.length - 1]); if (top) card(top, scx(3 + f), SG.TOP, false); else slot(scx(3 + f), SG.TOP, SSUITS[f]); } }
         for (let c = 0; c < 7; c++) {
           const col = S.tab[c], ys = tabYs(c); if (!col.length) slot(scx(c), SG.TAB, "");
           col.forEach((k, i) => { if (drag && drag.from.t === "t" && drag.from.c === c && i >= drag.from.i) return; card(k, scx(c), ys[i], false); });
         }
         if (drag && drag.moved) drag.cards.forEach((k, i) => card(k, drag.x - drag.ox, drag.y - drag.oy + i * 26, true));
+        fly.forEach(f => { if (f.t < 0) return; const k = Math.min(1, f.t), e = 1 - Math.pow(1 - k, 3);
+          const fx = f.x0 + (f.x1 - f.x0) * e, fy = Math.max(4, f.y0 + (f.y1 - f.y0) * e - Math.sin(k * Math.PI) * 12);
+          const flip = Math.abs(Math.cos(k * Math.PI));
+          x.save(); x.translate(fx + CW / 2, fy); x.scale(Math.max(.12, flip), 1); x.translate(-CW / 2, 0);
+          card(k < .5 && f.hideWaste ? { ...f.c, up: false } : f.c, 0, 0, true); x.restore(); });
         if (hint) {
           const posOf = m => !m ? null : m.t === "stock" ? [scx(0), SG.TOP] : m.t === "w" ? [wasteX(), SG.TOP] : m.t === "f" ? [scx(3 + m.f), SG.TOP] : [scx(m.c), tabYs(m.c)[S.tab[m.c].length ? (m.i !== undefined ? m.i : S.tab[m.c].length - 1) : 0] || SG.TAB];
           const pulse = .55 + .45 * Math.sin(tm * 9);
