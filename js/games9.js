@@ -673,14 +673,14 @@ const wend = arcade({
 /* ═══════════ 8 BALL POOL (sinuca vs IA) ═══════════ */
 const PCOL = { 1: "#facc15", 2: "#2563eb", 3: "#dc2626", 4: "#7c3aed", 5: "#f97316", 6: "#16a34a", 7: "#991b1b", 8: "#111827" };
 const pool = arcade({
-  id: "pool8", title: "8 Ball Pool", W: 480, H: 640, def: "Normal",
+  id: "pool8", title: "8 Ball Pool", W: 640, H: 480, def: "Normal",
   hud: [["VOCÊ", "—"], ["VEZ", "Sua"], ["PONTOS", "0"]],
   diffs: { "Fácil": { err: .055 }, "Normal": { err: .03 }, "Difícil": { err: .014 } },
   instr: ["Sinuca 8 Ball contra a IA: a primeira bola encaçapada define seu grupo (lisas 1–7 ou listras 9–15). Encaçape todas as suas e só depois a bola 8 para vencer. Encaçapar a 8 antes da hora perde o jogo!",
     "Para mirar: setinhas ← → giram a mira (Shift = ajuste fino) ou arraste o mouse/dedo. Para tacar: segure o Espaço (ou o botão FORÇA) — a força sobe e desce — e solte na força certa. Encaçapou a sua? Continua jogando. Caiu a branca? O adversário recoloca onde quiser."],
   create(api) {
-    const x = api.ctx, R = 10.5, TX = 52, TY = 92, TW = 376, TH = 468;
-    const POCKETS = [[TX, TY], [TX + TW, TY], [TX, TY + TH / 2], [TX + TW, TY + TH / 2], [TX, TY + TH], [TX + TW, TY + TH]];
+    const x = api.ctx, R = 11, TX = 56, TY = 66, TW = 528, TH = 322, CY = TY + TH / 2;
+    const POCKETS = [[TX, TY], [TX + TW / 2, TY], [TX + TW, TY], [TX, TY + TH], [TX + TW / 2, TY + TH], [TX + TW, TY + TH]];
     let balls, turn, groups, phase, aimAng, charge, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score;
     const cue = () => balls[0];
     const groupOf = num => num === 8 ? "8" : num < 8 ? "lisas" : "listras";
@@ -691,14 +691,14 @@ const pool = arcade({
       api.hud(2, score);
     };
     const init = () => {
-      balls = [{ num: 0, x: 240, y: TY + TH - 110, vx: 0, vy: 0, alive: true }];
+      balls = [{ num: 0, x: TX + 120, y: CY, vx: 0, vy: 0, alive: true }];
       const order = shuf([1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15]);
       let idx = 0;
       for (let row = 0; row < 5; row++) for (let i = 0; i <= row; i++) {
         const num = row === 2 && i === 1 ? 8 : order[idx++];
-        balls.push({ num, x: 240 + (i - row / 2) * (R * 2 + 1), y: TY + 105 + row * (R * 1.78), vx: 0, vy: 0, alive: true });
+        balls.push({ num, x: TX + TW - 150 + row * (R * 1.78), y: CY + (i - row / 2) * (R * 2 + 1), vx: 0, vy: 0, alive: true });
       }
-      turn = "player"; groups = { player: null, ai: null }; phase = "aim"; aimAng = -Math.PI / 2; charge = null; keysHeld = {}; sinkAnims = []; stickT = 0;
+      turn = "player"; groups = { player: null, ai: null }; phase = "aim"; aimAng = 0; charge = null; keysHeld = {}; sinkAnims = []; stickT = 0;
       aiT = 0; over = false; endT = 0; result = null; pottedThisTurn = []; scratch = false; score = 0;
       hudAll();
     };
@@ -731,7 +731,7 @@ const pool = arcade({
       const keep = mine > 0 && !scratch;
       if (scratch) {
         cue().alive = true; cue().vx = cue().vy = 0;
-        cue().x = 240; cue().y = TY + TH - 110;
+        cue().x = TX + 120; cue().y = CY;
         api.msg("Branca caiu! Bola na mão do adversário");
       }
       turn = keep ? me : other;
@@ -761,7 +761,7 @@ const pool = arcade({
       dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, charge: charge ? charge.power : null, sink: sinkAnims.length }),
       ptr(type, px, py) {
         if (over || turn !== "player" || phase !== "aim") return;
-        if (type === "down" && inBtn(px, py, 24, 586, 150)) { if (!charge) charge = { power: 120, dir: 1 }; return; }
+        if (type === "down" && inBtn(px, py, 24, 416, 150)) { if (!charge) charge = { power: 120, dir: 1 }; return; }
         if (type === "up" && charge) { shoot(aimAng, charge.power); return; }
         if (type === "down" || type === "move") {
           const dx = px - cue().x, dy = py - cue().y;
@@ -782,7 +782,7 @@ const pool = arcade({
         sinkAnims.forEach(a => { a.t += dt; }); sinkAnims = sinkAnims.filter(a => a.t < .45);
         stickT = Math.max(0, stickT - dt);
         if (!over && phase === "aim" && turn === "player") {
-          const sp = (keysHeld.shift ? .35 : 1.5) * dt;
+          const sp = (keysHeld.shift ? .5 : 2.2) * dt;
           if (keysHeld.ArrowLeft) aimAng -= sp;
           if (keysHeld.ArrowRight) aimAng += sp;
           if (charge) {
@@ -830,24 +830,26 @@ const pool = arcade({
         if (balls.every(b => !b.alive || (b.vx === 0 && b.vy === 0))) resolveTurn();
       },
       draw() {
-        bg(x, "#111827", "#030712"); title(x, "🎱 8 Ball Pool", "#f8fafc");
+        const bgg = x.createLinearGradient(0, 0, 0, 480); bgg.addColorStop(0, "#111827"); bgg.addColorStop(1, "#030712");
+        x.fillStyle = bgg; x.fillRect(0, 0, 640, 480);
+        x.fillStyle = "#f8fafc"; x.font = "900 26px sans-serif"; x.textAlign = "center"; x.fillText("🎱 8 Ball Pool", 320, 40);
         x.fillStyle = "#7c2d12"; x.beginPath(); x.roundRect(TX - 22, TY - 22, TW + 44, TH + 44, 26); x.fill();
-        const g = x.createRadialGradient(240, 320, 60, 240, 320, 420); g.addColorStop(0, "#15803d"); g.addColorStop(1, "#14532d");
+        const g = x.createRadialGradient(320, CY, 60, 320, CY, 420); g.addColorStop(0, "#15803d"); g.addColorStop(1, "#14532d");
         x.fillStyle = g; x.beginPath(); x.roundRect(TX - 8, TY - 8, TW + 16, TH + 16, 18); x.fill();
-        x.strokeStyle = "rgba(255,255,255,.25)"; x.lineWidth = 2; x.beginPath(); x.moveTo(TX, TY + TH - 110); x.lineTo(TX + TW, TY + TH - 110); x.stroke();
+        x.strokeStyle = "rgba(255,255,255,.25)"; x.lineWidth = 2; x.beginPath(); x.moveTo(TX + 120, TY); x.lineTo(TX + 120, TY + TH); x.stroke();
         POCKETS.forEach(([px, py]) => { x.fillStyle = "#020617"; x.beginPath(); x.arc(px, py, 17, 0, 7); x.fill(); x.strokeStyle = "#d6d3d1"; x.lineWidth = 2; x.stroke(); });
         if (turn === "player" && phase === "aim" && !over) {
           const dx = Math.cos(aimAng), dy = Math.sin(aimAng);
           x.strokeStyle = "rgba(253,224,71,.9)"; x.lineWidth = 2.5; x.setLineDash([7, 7]); x.beginPath();
           x.moveTo(cue().x + dx * (R + 4), cue().y + dy * (R + 4));
-          x.lineTo(cue().x + dx * 200, cue().y + dy * 200); x.stroke(); x.setLineDash([]);
-          x.fillStyle = "rgba(253,224,71,.35)"; x.beginPath(); x.arc(cue().x + dx * 200, cue().y + dy * 200, R, 0, 7); x.fill();
+          x.lineTo(cue().x + dx * 260, cue().y + dy * 260); x.stroke(); x.setLineDash([]);
+          x.fillStyle = "rgba(253,224,71,.35)"; x.beginPath(); x.arc(cue().x + dx * 260, cue().y + dy * 260, R, 0, 7); x.fill();
           const pull = charge ? 10 + (charge.power - 120) / 700 * 46 : 10 + Math.sin(performance.now() / 500) * 3;
           const tx0 = cue().x - dx * (R + 6 + pull), ty0 = cue().y - dy * (R + 6 + pull);
-          const tx1 = cue().x - dx * (R + 150 + pull), ty1 = cue().y - dy * (R + 150 + pull);
+          const tx1 = cue().x - dx * (R + 115 + pull), ty1 = cue().y - dy * (R + 115 + pull);
           x.strokeStyle = "#d6a35c"; x.lineWidth = 7; x.lineCap = "round"; x.beginPath(); x.moveTo(tx0, ty0); x.lineTo(tx1, ty1); x.stroke();
           x.strokeStyle = "#8a5a2b"; x.lineWidth = 4; x.beginPath();
-          x.moveTo(cue().x - dx * (R + 95 + pull), cue().y - dy * (R + 95 + pull)); x.lineTo(tx1, ty1); x.stroke();
+          x.moveTo(cue().x - dx * (R + 70 + pull), cue().y - dy * (R + 70 + pull)); x.lineTo(tx1, ty1); x.stroke();
           x.fillStyle = "#38bdf8"; x.beginPath(); x.arc(tx0, ty0, 4, 0, 7); x.fill();
         }
         if (stickT > 0 && cue().alive) {
@@ -861,12 +863,12 @@ const pool = arcade({
           x.beginPath(); x.arc(a.x, a.y, Math.max(0, rr), 0, 7); x.fill();
           x.strokeStyle = "rgba(253,224,71," + (1 - k) + ")"; x.lineWidth = 2;
           x.beginPath(); x.arc(a.x, a.y, 17 + k * 14, 0, 7); x.stroke(); });
-        btnDraw(x, 24, 586, 150, charge ? "💪 SOLTA!" : "💪 FORÇA (segure)", "#facc15", over || turn !== "player" || phase !== "aim");
-        x.fillStyle = "rgba(2,6,23,.7)"; x.fillRect(196, 598, 250, 16);
-        if (charge) { const pg = x.createLinearGradient(196, 0, 446, 0); pg.addColorStop(0, "#4ade80"); pg.addColorStop(.6, "#facc15"); pg.addColorStop(1, "#ef4444");
-          x.fillStyle = pg; x.fillRect(196, 598, 250 * (charge.power - 120) / 700, 16); }
-        x.strokeStyle = "#475569"; x.lineWidth = 1.5; x.strokeRect(196, 598, 250, 16);
-        x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA", 321, 592);
+        btnDraw(x, 24, 416, 150, charge ? "💪 SOLTA!" : "💪 FORÇA (segure)", "#facc15", over || turn !== "player" || phase !== "aim");
+        x.fillStyle = "rgba(2,6,23,.7)"; x.fillRect(196, 428, 400, 16);
+        if (charge) { const pg = x.createLinearGradient(196, 0, 596, 0); pg.addColorStop(0, "#4ade80"); pg.addColorStop(.6, "#facc15"); pg.addColorStop(1, "#ef4444");
+          x.fillStyle = pg; x.fillRect(196, 428, 400 * (charge.power - 120) / 700, 16); }
+        x.strokeStyle = "#475569"; x.lineWidth = 1.5; x.strokeRect(196, 428, 400, 16);
+        x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA", 396, 422);
         for (const b of balls) {
           if (!b.alive) continue;
           x.save(); x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 4; x.shadowOffsetY = 2;
@@ -884,7 +886,7 @@ const pool = arcade({
         const info = groups.player
           ? "Você: " + groups.player + " (" + remaining(groups.player) + " restantes)  •  IA: " + groups.ai + " (" + remaining(groups.ai) + ")"
           : "Mesa aberta: encaçape uma para definir os grupos";
-        x.font = "700 11px sans-serif"; x.fillText(info, 321, 638);
+        x.font = "700 12px sans-serif"; x.fillText(info, 396, 468);
       }
     };
   }
