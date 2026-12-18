@@ -21,7 +21,7 @@ const RPAT = [
     [[0, 1.5], [2, 0], [2.5, 0], [3, 0], [3.5, 0]], [[0, 0], [.5, 0], [1, 1], [2, 0], [2.5, 0], [3, 0], [3.5, 0]]
   ]
 ];
-const rhChart = (k, bpm, bars, seed) => {
+const rhChart = (k, bpm, bars, seed, scale = RSCALE) => {
   const r = lcg(seed), beat = 60 / bpm, lead = 4, notes = [], busy = [0, 0, 0, 0]; let idx = 3, lastLane = -1, run = 0;
   const dbl = [0, .1, .26][k];
   for (let b = 2; b < bars; b++) { // os 2 primeiros compassos ficam livres para a contagem e a introdução
@@ -34,9 +34,9 @@ const rhChart = (k, bpm, bars, seed) => {
       if (busy[lane] > t - .05) continue;
       run = lane === lastLane ? run + 1 : 1; lastLane = lane;
       const dur = hold ? hold * beat : 0; if (dur) busy[lane] = t + dur + .1;
-      notes.push({ t, lane, dur, pitch: RSCALE[idx], hit: false, miss: false, holding: false, done: false });
+      notes.push({ t, lane, dur, pitch: scale[idx], hit: false, miss: false, holding: false, done: false });
       if (!hold && Number.isInteger(off) && r() < dbl) { // acorde: segunda nota em outra pista ao mesmo tempo
-        let l2 = (lane + 1 + Math.floor(r() * 3)) % 4; if (busy[l2] <= t - .05) notes.push({ t, lane: l2, dur: 0, pitch: RSCALE[Math.max(0, idx - 2)], hit: false, miss: false, holding: false, done: false });
+        let l2 = (lane + 1 + Math.floor(r() * 3)) % 4; if (busy[l2] <= t - .05) notes.push({ t, lane: l2, dur: 0, pitch: scale[Math.max(0, idx - 2)], hit: false, miss: false, holding: false, done: false });
       }
     }
   }
@@ -47,19 +47,28 @@ const rhChart = (k, bpm, bars, seed) => {
 
 /* ═══════════ JOGO: RITMO ═══════════ */
 const RLC = ["#c24b99", "#22d3ee", "#4ade80", "#f9393f"], RKEYS = { ArrowLeft: 0, d: 0, ArrowDown: 1, f: 1, ArrowUp: 2, j: 2, ArrowRight: 3, k: 3 };
+const RSONGS = [
+  { name: "Aurora", dbpm: -8, hue: 265, wave: "triangle", seed: 0, scale: RSCALE, roots: RROOT },
+  { name: "Neon Rush", dbpm: 0, hue: 190, wave: "square", seed: 101, scale: [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25], roots: [130.81, 98, 110, 87.31] },
+  { name: "Overdrive", dbpm: 6, hue: 350, wave: "sawtooth", seed: 202, scale: [293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 783.99], roots: [146.83, 116.54, 87.31, 130.81] },
+  { name: "Cidade Neon", dbpm: -2, hue: 150, wave: "triangle", seed: 303, scale: [329.63, 392, 440, 493.88, 587.33, 659.25, 783.99, 880], roots: [82.41, 130.81, 98, 146.83] },
+  { name: "Funk da Madrugada", dbpm: 2, hue: 45, wave: "square", seed: 404, scale: [392, 466.16, 523.25, 587.33, 698.46, 783.99, 932.33, 1046.5], roots: [98, 77.78, 116.54, 87.31] },
+  { name: "Pixel Heart", dbpm: -12, hue: 320, wave: "triangle", seed: 505, scale: [349.23, 392, 440, 523.25, 587.33, 698.46, 783.99, 880], roots: [87.31, 130.81, 146.83, 116.54] }
+];
 const rhythm = arcade({
   id: "rhythm", title: "Ritmo", W: 480, H: 640, def: "Normal",
   hud: [["COMBO", "0"], ["PRECISÃO", "100%"], ["PONTOS", "0"]],
+  songs: RSONGS,
   diffs: {
-    "Fácil": { k: 0, bpm: 96, bars: 24, speed: 300, miss: 4, seed: 11, song: "Aurora" },
-    "Normal": { k: 1, bpm: 120, bars: 32, speed: 380, miss: 7, seed: 23, song: "Neon Rush" },
-    "Difícil": { k: 2, bpm: 132, bars: 40, speed: 440, miss: 9, seed: 37, song: "Overdrive" }
+    "Fácil": { k: 0, bpm: 96, bars: 24, speed: 300, miss: 4, seed: 11 },
+    "Normal": { k: 1, bpm: 120, bars: 32, speed: 380, miss: 7, seed: 23 },
+    "Difícil": { k: 2, bpm: 132, bars: 40, speed: 440, miss: 9, seed: 37 }
   },
   instr: ["As setas descem pelas 4 pistas: aperte a tecla da pista no instante em que a seta chega na linha de baixo. Cada acerto toca uma nota da música; errar deixa a melodia falhada. Notas longas (com cauda) pedem que você segure até o fim.",
     "Perfeito, Ótimo ou Bom conforme o tempo do acerto. Combos aumentam a pontuação (até ×4). Cada erro tira vida da barra de baixo: se ela zerar, a música termina. Chegue ao fim da música para vencer!",
-    "Teclado: D F J K ou as setas ← ↓ ↑ → (uma tecla por pista). Mouse/toque: toque diretamente na pista (dá para tocar várias ao mesmo tempo no celular). A música e as pistas param quando você pausa."],
+    "Escolha a música na tela inicial (são 6, cada uma com seu ritmo e melodia) e troque quando quiser pelo PAUSADO. Teclado: D F J K ou as setas ← ↓ ↑ → (uma tecla por pista). Mouse/toque: toque diretamente na pista (dá para tocar várias ao mesmo tempo no celular). A música e as pistas param quando você pausa."],
   create(api) {
-    const x = api.ctx, W = 480, H = 640, D = api.D, LX = [90, 190, 290, 390], HY = 520, C = rhChart(D.k, D.bpm, D.bars, D.seed), BEAT = C.beat;
+    const x = api.ctx, W = 480, H = 640, D = api.D, SONG = RSONGS[api.song || 0], BPM = D.bpm + SONG.dbpm, LX = [90, 190, 290, 390], HY = 520, C = rhChart(D.k, BPM, D.bars, D.seed + SONG.seed, SONG.scale), BEAT = C.beat;
     let notes, songT, perfT, health, score, combo, maxCombo, cnt, judged, accSum, keys, flash, pops, lastE, shake, lastDir, dirT, endT, over, tm, ptrLanes;
     const nowT = () => songT + Math.min(.05, (performance.now() - perfT) / 1000);
     const acc = () => judged ? accSum / judged * 100 : 100;
@@ -72,7 +81,7 @@ const rhythm = arcade({
       const g = d <= .045 ? "P" : d <= .09 ? "G" : "O"; n.hit = true; cnt[g]++; judged++; accSum += g === "P" ? 1 : g === "G" ? .75 : .4;
       combo++; maxCombo = Math.max(maxCombo, combo); score += ({ P: 300, G: 200, O: 100 })[g] * mult(); health = Math.min(100, health + ({ P: 1.6, G: 1, O: .4 })[g]);
       say(g === "P" ? "PERFEITO!" : g === "G" ? "ÓTIMO" : "BOM", g === "P" ? "#fde047" : g === "G" ? "#4ade80" : "#93c5fd"); lastDir = n.lane; dirT = .35;
-      sfx(n.pitch, n.dur ? Math.min(.6, n.dur) : .22, "triangle", .28); if (n.dur) n.holding = true; else n.done = true; hudAll();
+      sfx(n.pitch, n.dur ? Math.min(.6, n.dur) : .22, SONG.wave, SONG.wave === "triangle" ? .28 : .16); if (n.dur) n.holding = true; else n.done = true; hudAll();
     };
     const press = lane => {
       if (over) return; keys[lane] = true; flash[lane] = .14; const T = nowT(); let best = null, bd = .15;
@@ -81,7 +90,7 @@ const rhythm = arcade({
     };
     const release = lane => { keys[lane] = false; };
     const backing = e => { // bateria, baixo e contagem regressiva, tocados no ritmo da música (param junto com o jogo)
-      const bar = Math.floor(e / 8), root = RROOT[bar % 4];
+      const bar = Math.floor(e / 8), root = SONG.roots[bar % 4];
       if (e < 8) { if (e % 2 === 0) sfx(e === 0 ? 1320 : 880, .06, "triangle", .22); return; }
       sfx(6200, .03, "square", .025);
       if (e % 8 === 0 || e % 8 === 4) sfx(150, .14, "sine", .4, -95);
@@ -92,7 +101,7 @@ const rhythm = arcade({
     return {
       start() { init(); api.msg(""); },
       idle() { init(); },
-      dbg: () => ({ notes, T: nowT(), health, combo, score, cnt, keys, speed: D.speed, over, maxCombo, acc: acc(), songT }),
+      dbg: () => ({ notes, T: nowT(), health, combo, score, cnt, keys, speed: D.speed, over, maxCombo, acc: acc(), songT, song: SONG.name, bpm: BPM }),
       ptr(type, px) {
         const lane = Math.max(0, Math.min(3, Math.floor((px - 40) / 100)));
         if (type === "down") { ptrLanes.push(lane); press(lane); } else if (type === "up") { const i = ptrLanes.indexOf(lane); const l = i >= 0 ? lane : ptrLanes[ptrLanes.length - 1]; if (l !== undefined) { release(l); ptrLanes.splice(ptrLanes.indexOf(l), 1); } }
@@ -116,7 +125,7 @@ const rhythm = arcade({
       draw() {
         const T = nowT(), bp = (T / BEAT) % 1, pulse = Math.pow(1 - bp, 3), sx = shake > 0 ? rnd(-4, 4) : 0, sy = shake > 0 ? rnd(-4, 4) : 0;
         x.save(); x.translate(sx, sy);
-        let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `hsl(${265 + pulse * 10},60%,${9 + pulse * 5}%)`); g.addColorStop(1, `hsl(${285 + pulse * 10},55%,${12 + pulse * 6}%)`); x.fillStyle = g; x.fillRect(-10, -10, W + 20, H + 20);
+        let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `hsl(${SONG.hue + pulse * 10},60%,${9 + pulse * 5}%)`); g.addColorStop(1, `hsl(${SONG.hue + 20 + pulse * 10},55%,${12 + pulse * 6}%)`); x.fillStyle = g; x.fillRect(-10, -10, W + 20, H + 20);
         x.fillStyle = `rgba(255,255,255,${.03 + pulse * .05})`; for (let i = 0; i < 4; i++) x.fillRect(LX[i] - 48, 0, 96, H);
         x.strokeStyle = "rgba(255,255,255,.12)"; x.lineWidth = 1; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(40 + i * 100, 0); x.lineTo(40 + i * 100, H); x.stroke(); }
         // personagens
@@ -125,7 +134,7 @@ const rhythm = arcade({
         fig(120, "#e879f9", -1, false); fig(360, "#22d3ee", dirT > 0 ? lastDir : -1, dirT > 0);
         // progresso
         x.fillStyle = "rgba(255,255,255,.15)"; x.fillRect(0, 0, W, 5); x.fillStyle = "#e879f9"; x.fillRect(0, 0, W * clamp(T / C.end, 0, 1), 5);
-        x.fillStyle = "#e2e8f0"; x.font = "800 13px sans-serif"; x.textAlign = "left"; x.fillText("♪ " + D.song + "  •  " + D.bpm + " BPM", 12, 28); x.textAlign = "right"; if (mult() > 1) { x.fillStyle = "#fde047"; x.fillText("×" + mult(), W - 12, 28); } x.textAlign = "left";
+        x.fillStyle = "#e2e8f0"; x.font = "800 13px sans-serif"; x.textAlign = "left"; x.fillText("♪ " + SONG.name + "  •  " + BPM + " BPM", 12, 28); x.textAlign = "right"; if (mult() > 1) { x.fillStyle = "#fde047"; x.fillText("×" + mult(), W - 12, 28); } x.textAlign = "left";
         const arrow = (cx, cy, s, lane, fill, stroke, lw) => { x.save(); x.translate(cx, cy); x.rotate([PI, PI / 2, -PI / 2, 0][lane]); x.beginPath(); x.moveTo(-s, -s * .45); x.lineTo(0, -s * .45); x.lineTo(0, -s * .9); x.lineTo(s, 0); x.lineTo(0, s * .9); x.lineTo(0, s * .45); x.lineTo(-s, s * .45); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || 3; x.stroke(); } x.restore(); };
         for (let l = 0; l < 4; l++) { const on = keys[l] || flash[l] > 0; if (on) { x.shadowColor = RLC[l]; x.shadowBlur = 24; } arrow(LX[l], HY, 36, l, on ? RLC[l] : null, on ? "#fff" : "rgba(255,255,255,.55)", 3); x.shadowBlur = 0; }
         for (const n of notes) {

@@ -47,7 +47,7 @@ function arcade(cfg) {
     const msg = $("div", "game-message"); shell.append(msg);
     const bar = $("div", "game-toolbar"); shell.append(bar);
 
-    const api = { ctx: canvas.getContext("2d"), canvas, W: cfg.W, H: cfg.H, diff: cfg.def || "Normal", D: {}, state: "idle", sfx,
+    const api = { ctx: canvas.getContext("2d"), canvas, W: cfg.W, H: cfg.H, diff: cfg.def || "Normal", song: 0, D: {}, state: "idle", sfx,
       hud: (i, v) => { hv[i].textContent = v; }, msg: t => { msg.textContent = t; },
       pos: e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * cfg.W / r.width, (e.clientY - r.top) * cfg.H / r.height]; },
       finish };
@@ -64,6 +64,14 @@ function arcade(cfg) {
         row.append(b); return b; });
       const paint = () => bs.forEach(b => b.classList.toggle("on", b.textContent === api.diff)); paint(); return row;
     };
+    const songPick = (restart) => {
+      if (!cfg.songs) return null;
+      const row = $("div", "game-toolbar pick"), bs = cfg.songs.map((sg, i) => {
+        const b = btn(sg.name || sg, () => { if (i === api.song) return; api.song = i; paint(); if (restart) begin(); });
+        if (restart && i === api.song) b.disabled = true;
+        row.append(b); return b; });
+      const paint = () => bs.forEach((b, i) => b.classList.toggle("on", i === api.song)); paint(); return row;
+    };
     const sync = () => {
       startB.disabled = api.state === "run";
       pauseB.disabled = api.state !== "run" && api.state !== "pause";
@@ -73,6 +81,7 @@ function arcade(cfg) {
       api.state = "idle"; const o = showOv();
       o.append($("div", "g2-title", cfg.title), $("div", "g2-sub", "COMO JOGAR"), instr());
       const dp = diffPick(); if (dp) o.append(dp);
+      const sp = songPick(); if (sp) o.append($("div", "g2-sub", "MÚSICA"), sp);
       const t = $("div", "game-toolbar"); t.append(btn("▶ Começar", begin)); o.append(t); sync();
     }
     function begin() {
@@ -85,6 +94,8 @@ function arcade(cfg) {
       o.append($("div", "g2-title", "PAUSADO"), instr());
       const dp = diffPick(true);
       if (dp) o.append($("div", "g2-sub", "DIFICULDADE — TROCAR REINICIA O JOGO"), dp);
+      const sp = songPick(true);
+      if (sp) o.append($("div", "g2-sub", "MÚSICA — TROCAR REINICIA O JOGO"), sp);
       const t = $("div", "game-toolbar"); t.append(btn("▶ Continuar", resume), btn("↻ Reiniciar", begin)); o.append(t); sync();
     }
     function resume() { if (api.state !== "pause") return; api.state = "run"; hideOv(); sync(); }
