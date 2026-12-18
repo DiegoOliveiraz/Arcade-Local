@@ -678,11 +678,11 @@ const pool = arcade({
   diffs: { "Fácil": { err: .055 }, "Normal": { err: .03 }, "Difícil": { err: .014 } },
   instr: ["Sinuca 8 Ball contra a IA: a primeira bola encaçapada define seu grupo (lisas 1–7 ou listras 9–15). Encaçape todas as suas e só depois a bola 8 para vencer. Encaçapar a 8 antes da hora perde o jogo!",
     "Para mirar: setinhas ← → giram a mira (Shift = ajuste fino) ou arraste o mouse/dedo. Para tacar: segure o Espaço (ou o botão FORÇA) — a força sobe e desce — e solte na força certa. Encaçapou a sua? Continua jogando.",
-    "Falta dá bola na mão para o adversário, que coloca a branca onde quiser: encaçapar a branca, não acertar nenhuma bola, ou acertar primeiro uma bola do grupo errado. Encaçapar a 8 junto com a branca perde o jogo, mesmo no final."],
+    "Regras oficiais (WPA): falta dá bola na mão para o ADVERSÁRIO, que coloca a branca onde quiser — encaçapar a branca, não acertar nenhuma bola, acertar primeiro o grupo errado, ou nenhuma bola tocar a tabela depois do contato. Na saída a mesa continua aberta e a 8 encaçapada volta para a mesa. Encaçapar a 8 com falta (ex.: junto com a branca) perde o jogo, mesmo no final."],
   create(api) {
     const x = api.ctx, R = 11, TX = 56, TY = 66, TW = 528, TH = 322, CY = TY + TH / 2;
     const POCKETS = [[TX, TY], [TX + TW / 2, TY], [TX + TW, TY], [TX, TY + TH], [TX + TW / 2, TY + TH], [TX + TW, TY + TH]];
-    let balls, turn, groups, phase, aimAng, charge, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit;
+    let balls, turn, groups, phase, aimAng, charge, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit, breakShot, railAfter, breakRails, kitchen;
     const cue = () => balls[0];
     const groupOf = num => num === 8 ? "8" : num < 8 ? "lisas" : "listras";
     const remaining = g => balls.filter(b => b.alive && groupOf(b.num) === g).length;
@@ -701,11 +701,13 @@ const pool = arcade({
       }
       turn = "player"; groups = { player: null, ai: null }; phase = "aim"; aimAng = 0; charge = null; keysHeld = {}; sinkAnims = []; stickT = 0;
       aiT = 0; over = false; endT = 0; result = null; pottedThisTurn = []; scratch = false; score = 0; firstHit = null;
+      breakShot = true; railAfter = false; breakRails = new Set(); kitchen = false;
       hudAll();
     };
     const shoot = (ang, power) => {
       cue().vx = Math.cos(ang) * power; cue().vy = Math.sin(ang) * power;
       phase = "rolling"; pottedThisTurn = []; scratch = false; firstHit = null; charge = null; stickT = .18;
+      railAfter = false; breakRails = new Set(); kitchen = false;
       sfx(300, .08, "triangle", .25);
     };
     const endGame = (playerWon, why) => {
@@ -715,30 +717,45 @@ const pool = arcade({
     };
     const resolveTurn = () => {
       const me = turn, other = turn === "player" ? "ai" : "player";
+      const wasBreak = breakShot; breakShot = false;
+      // faltas (WPA): branca na caçapa, não acertar bola, grupo errado primeiro,
+      // 8 primeiro com mesa aberta, e nenhuma bola na tabela depois do contato sem encaçapar
+      let foul = null;
+      if (scratch) foul = "encaçapou a branca";
+      else if (firstHit === null) foul = "não acertou nenhuma bola";
+      else if (!wasBreak && groups[me] && remaining(groups[me]) > 0 && groupOf(firstHit) !== groups[me]) foul = "acertou primeiro a bola errada";
+      else if (!wasBreak && groups[me] && remaining(groups[me]) === 0 && firstHit !== 8) foul = "tinha que acertar a 8 primeiro";
+      else if (!wasBreak && !groups[me] && firstHit === 8) foul = "acertou a 8 com a mesa aberta";
+      else if (!pottedThisTurn.length && !railAfter) foul = "nenhuma bola tocou a tabela depois do contato";
+      if (wasBreak && !foul && !pottedThisTurn.length && breakRails.size < 4) foul = "saída fraca (menos de 4 bolas na tabela)";
       const potted8 = pottedThisTurn.includes(8);
-      if (potted8) {
+      if (potted8 && wasBreak) { // 8 na saída não perde: volta para a marca
+        const b8 = balls.find(b => b.num === 8);
+        b8.alive = true; b8.vx = b8.vy = 0; b8.x = TX + TW - 150; b8.y = CY;
+        for (let k = 0; k < 40 && balls.some(b => b !== b8 && b.alive && Math.hypot(b.x - b8.x, b.y - b8.y) < R * 2 + 1); k++) b8.x -= 6;
+        pottedThisTurn = pottedThisTurn.filter(n => n !== 8);
+        api.msg("Bola 8 na saída: ela volta para a mesa, ninguém perde!");
+      } else if (potted8) {
         const cleared = groups[me] && remaining(groups[me]) === 0;
-        endGame(me === "player" ? cleared && !scratch : !(cleared && !scratch),
-          scratch ? "Bola 8 com falta (branca caiu)" : cleared ? "Bola 8 encaçapada!" : "Bola 8 antes da hora");
+        const win = cleared && !foul;
+        endGame(me === "player" ? win : !win,
+          foul ? "Bola 8 com falta (" + foul + ")" : cleared ? "Bola 8 encaçapada!" : "Bola 8 antes da hora");
         return;
       }
-      if (!groups[me] && pottedThisTurn.length) {
+      // grupo só se define encaçapando sem falta e depois da saída (mesa aberta na saída)
+      if (!wasBreak && !foul && !groups[me] && pottedThisTurn.length) {
         groups[me] = groupOf(pottedThisTurn[0]);
         groups[other] = groups[me] === "lisas" ? "listras" : "lisas";
         api.msg((me === "player" ? "Você é " : "IA é ") + groups[me]);
       }
-      const mine = pottedThisTurn.filter(num => groups[me] && groupOf(num) === groups[me]).length;
-      if (me === "player") score += mine * 100;
-      let foul = null;
-      if (scratch) foul = "encaçapou a branca";
-      else if (firstHit === null) foul = "não acertou nenhuma bola";
-      else if (groups[me] && remaining(groups[me]) > 0 && groupOf(firstHit) !== groups[me]) foul = "acertou primeiro a bola errada";
-      else if (groups[me] && remaining(groups[me]) === 0 && firstHit !== 8) foul = "tinha que acertar a 8 primeiro";
-      else if (!groups[me] && firstHit === 8) foul = "acertou a 8 com a mesa aberta";
-      if (scratch) { cue().alive = true; cue().vx = cue().vy = 0; cue().x = TX + 120; cue().y = CY; }
-      if (foul) {
-        turn = other;
-        api.msg("Falta (" + foul + ")! Bola na mão " + (other === "player" ? "sua: toque onde quer a branca" : "da IA"));
+      const mine = wasBreak ? pottedThisTurn.length
+        : pottedThisTurn.filter(num => groups[me] && groupOf(num) === groups[me]).length;
+      if (me === "player" && !foul) score += mine * 100;
+      if (scratch) { cue().alive = true; cue().vx = cue().vy = 0; cue().x = TX + 90; cue().y = CY; }
+      if (foul) { // falta: vez passa e o adversário tem bola na mão (na saída, atrás da linha)
+        turn = other; kitchen = wasBreak;
+        api.msg("Falta (" + foul + ")! Bola na mão " + (other === "player"
+          ? (kitchen ? "sua, atrás da linha de saída" : "sua: toque onde quer a branca") : "da IA"));
         sfx(220, .15, "sine", .2);
         if (other === "player") phase = "place";
         else { aiPlace(); phase = "aim"; aiT = 1.1; }
@@ -750,7 +767,7 @@ const pool = arcade({
       if (!keep) api.msg(turn === "player" ? "Sua vez" : "Vez da IA");
       hudAll();
     };
-    const spotFree = (px, py) => px > TX + R && px < TX + TW - R && py > TY + R && py < TY + TH - R &&
+    const spotFree = (px, py) => px > TX + R && px < (kitchen ? TX + 120 : TX + TW - R) && py > TY + R && py < TY + TH - R &&
       balls.every(b => b.num === 0 || !b.alive || Math.hypot(b.x - px, b.y - py) > R * 2 + 2) &&
       POCKETS.every(([qx, qy]) => Math.hypot(qx - px, qy - py) > 22);
     const aiPlace = () => {
@@ -782,7 +799,9 @@ const pool = arcade({
     init();
     return {
       start() { init(); api.msg("Sua vez: setinhas miram, segure o Espaço para a força"); }, idle() { init(); },
-      dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, charge: charge ? charge.power : null, sink: sinkAnims.length, firstHit, beginPlace() { turn = "player"; phase = "place"; cue().alive = true; } }),
+      dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, charge: charge ? charge.power : null, sink: sinkAnims.length, firstHit, beginPlace() { turn = "player"; phase = "place"; cue().alive = true; }, kitchen, breakShot,
+        setShot(o) { if (o.potted) pottedThisTurn = o.potted; scratch = !!o.scratch; firstHit = o.firstHit ?? null; railAfter = !!o.rail; breakShot = !!o.brk; turn = o.turn || "player"; phase = "rolling"; },
+        resolve() { resolveTurn(); } }),
       ptr(type, px, py) {
         if (over || turn !== "player") return;
         if (phase === "place") {
@@ -854,10 +873,12 @@ const pool = arcade({
               }
             }
             if (!b.alive) continue;
-            if (b.x < TX + R) { b.x = TX + R; b.vx = Math.abs(b.vx) * .82; }
-            if (b.x > TX + TW - R) { b.x = TX + TW - R; b.vx = -Math.abs(b.vx) * .82; }
-            if (b.y < TY + R) { b.y = TY + R; b.vy = Math.abs(b.vy) * .82; }
-            if (b.y > TY + TH - R) { b.y = TY + TH - R; b.vy = -Math.abs(b.vy) * .82; }
+            let railed = false;
+            if (b.x < TX + R) { b.x = TX + R; b.vx = Math.abs(b.vx) * .82; railed = true; }
+            if (b.x > TX + TW - R) { b.x = TX + TW - R; b.vx = -Math.abs(b.vx) * .82; railed = true; }
+            if (b.y < TY + R) { b.y = TY + R; b.vy = Math.abs(b.vy) * .82; railed = true; }
+            if (b.y > TY + TH - R) { b.y = TY + TH - R; b.vy = -Math.abs(b.vy) * .82; railed = true; }
+            if (railed) { if (firstHit !== null) railAfter = true; if (b.num !== 0) breakRails.add(b.num); }
           }
           for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
             const a = balls[i], b = balls[j];
