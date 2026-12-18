@@ -677,11 +677,12 @@ const pool = arcade({
   hud: [["VOCÊ", "—"], ["VEZ", "Sua"], ["PONTOS", "0"]],
   diffs: { "Fácil": { err: .055 }, "Normal": { err: .03 }, "Difícil": { err: .014 } },
   instr: ["Sinuca 8 Ball contra a IA: a primeira bola encaçapada define seu grupo (lisas 1–7 ou listras 9–15). Encaçape todas as suas e só depois a bola 8 para vencer. Encaçapar a 8 antes da hora perde o jogo!",
-    "Para mirar: setinhas ← → giram a mira (Shift = ajuste fino) ou arraste o mouse/dedo. Para tacar: segure o Espaço (ou o botão FORÇA) — a força sobe e desce — e solte na força certa. Encaçapou a sua? Continua jogando. Caiu a branca? O adversário recoloca onde quiser."],
+    "Para mirar: setinhas ← → giram a mira (Shift = ajuste fino) ou arraste o mouse/dedo. Para tacar: segure o Espaço (ou o botão FORÇA) — a força sobe e desce — e solte na força certa. Encaçapou a sua? Continua jogando.",
+    "Falta dá bola na mão para o adversário, que coloca a branca onde quiser: encaçapar a branca, não acertar nenhuma bola, ou acertar primeiro uma bola do grupo errado. Encaçapar a 8 junto com a branca perde o jogo, mesmo no final."],
   create(api) {
     const x = api.ctx, R = 11, TX = 56, TY = 66, TW = 528, TH = 322, CY = TY + TH / 2;
     const POCKETS = [[TX, TY], [TX + TW / 2, TY], [TX + TW, TY], [TX, TY + TH], [TX + TW / 2, TY + TH], [TX + TW, TY + TH]];
-    let balls, turn, groups, phase, aimAng, charge, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score;
+    let balls, turn, groups, phase, aimAng, charge, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit;
     const cue = () => balls[0];
     const groupOf = num => num === 8 ? "8" : num < 8 ? "lisas" : "listras";
     const remaining = g => balls.filter(b => b.alive && groupOf(b.num) === g).length;
@@ -699,12 +700,12 @@ const pool = arcade({
         balls.push({ num, x: TX + TW - 150 + row * (R * 1.78), y: CY + (i - row / 2) * (R * 2 + 1), vx: 0, vy: 0, alive: true });
       }
       turn = "player"; groups = { player: null, ai: null }; phase = "aim"; aimAng = 0; charge = null; keysHeld = {}; sinkAnims = []; stickT = 0;
-      aiT = 0; over = false; endT = 0; result = null; pottedThisTurn = []; scratch = false; score = 0;
+      aiT = 0; over = false; endT = 0; result = null; pottedThisTurn = []; scratch = false; score = 0; firstHit = null;
       hudAll();
     };
     const shoot = (ang, power) => {
       cue().vx = Math.cos(ang) * power; cue().vy = Math.sin(ang) * power;
-      phase = "rolling"; pottedThisTurn = []; scratch = false; charge = null; stickT = .18;
+      phase = "rolling"; pottedThisTurn = []; scratch = false; firstHit = null; charge = null; stickT = .18;
       sfx(300, .08, "triangle", .25);
     };
     const endGame = (playerWon, why) => {
@@ -728,16 +729,39 @@ const pool = arcade({
       }
       const mine = pottedThisTurn.filter(num => groups[me] && groupOf(num) === groups[me]).length;
       if (me === "player") score += mine * 100;
-      const keep = mine > 0 && !scratch;
-      if (scratch) {
-        cue().alive = true; cue().vx = cue().vy = 0;
-        cue().x = TX + 120; cue().y = CY;
-        api.msg("Branca caiu! Bola na mão do adversário");
+      let foul = null;
+      if (scratch) foul = "encaçapou a branca";
+      else if (firstHit === null) foul = "não acertou nenhuma bola";
+      else if (groups[me] && remaining(groups[me]) > 0 && groupOf(firstHit) !== groups[me]) foul = "acertou primeiro a bola errada";
+      else if (groups[me] && remaining(groups[me]) === 0 && firstHit !== 8) foul = "tinha que acertar a 8 primeiro";
+      else if (!groups[me] && firstHit === 8) foul = "acertou a 8 com a mesa aberta";
+      if (scratch) { cue().alive = true; cue().vx = cue().vy = 0; cue().x = TX + 120; cue().y = CY; }
+      if (foul) {
+        turn = other;
+        api.msg("Falta (" + foul + ")! Bola na mão " + (other === "player" ? "sua: toque onde quer a branca" : "da IA"));
+        sfx(220, .15, "sine", .2);
+        if (other === "player") phase = "place";
+        else { aiPlace(); phase = "aim"; aiT = 1.1; }
+        hudAll(); return;
       }
+      const keep = mine > 0;
       turn = keep ? me : other;
       phase = "aim"; aiT = 1.1;
-      if (!keep && !scratch) api.msg(turn === "player" ? "Sua vez" : "Vez da IA");
+      if (!keep) api.msg(turn === "player" ? "Sua vez" : "Vez da IA");
       hudAll();
+    };
+    const spotFree = (px, py) => px > TX + R && px < TX + TW - R && py > TY + R && py < TY + TH - R &&
+      balls.every(b => b.num === 0 || !b.alive || Math.hypot(b.x - px, b.y - py) > R * 2 + 2) &&
+      POCKETS.every(([qx, qy]) => Math.hypot(qx - px, qy - py) > 22);
+    const aiPlace = () => {
+      const targets = balls.filter(b => b.alive && b.num !== 0 &&
+        (!groups.ai || groupOf(b.num) === groups.ai || (remaining(groups.ai) === 0 && b.num === 8)));
+      for (const b of targets) for (const [px, py] of POCKETS) {
+        const ang = Math.atan2(py - b.y, px - b.x);
+        const gx = b.x - Math.cos(ang) * 130, gy = b.y - Math.sin(ang) * 130;
+        if (spotFree(gx, gy)) { cue().x = gx; cue().y = gy; cue().alive = true; return; }
+      }
+      cue().x = TX + 120; cue().y = CY; cue().alive = true;
     };
     const aiShoot = () => {
       const targets = balls.filter(b => b.alive && b.num !== 0 &&
@@ -758,9 +782,15 @@ const pool = arcade({
     init();
     return {
       start() { init(); api.msg("Sua vez: setinhas miram, segure o Espaço para a força"); }, idle() { init(); },
-      dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, charge: charge ? charge.power : null, sink: sinkAnims.length }),
+      dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, charge: charge ? charge.power : null, sink: sinkAnims.length, firstHit, beginPlace() { turn = "player"; phase = "place"; cue().alive = true; } }),
       ptr(type, px, py) {
-        if (over || turn !== "player" || phase !== "aim") return;
+        if (over || turn !== "player") return;
+        if (phase === "place") {
+          if ((type === "down" || type === "move") && spotFree(px, py)) { cue().x = px; cue().y = py; }
+          if (type === "up" && spotFree(cue().x, cue().y)) { phase = "aim"; api.msg("Branca colocada. Mire e taca!"); sfx(560, .07, "triangle", .18); hudAll(); }
+          return;
+        }
+        if (phase !== "aim") return;
         if (type === "down" && inBtn(px, py, 24, 416, 150)) { if (!charge) charge = { power: 120, dir: 1 }; return; }
         if (type === "up" && charge) { shoot(aimAng, charge.power); return; }
         if (type === "down" || type === "move") {
@@ -769,7 +799,17 @@ const pool = arcade({
         }
       },
       key(e, down) {
-        if (over || turn !== "player" || phase !== "aim") return false;
+        if (over || turn !== "player") return false;
+        if (phase === "place") {
+          if (!down) return true;
+          const step = e.shiftKey ? 2 : 8;
+          const nx = cue().x + (e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0);
+          const ny = cue().y + (e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0);
+          if ((nx !== cue().x || ny !== cue().y) && spotFree(nx, ny)) { cue().x = nx; cue().y = ny; }
+          if (e.key === "Enter") { phase = "aim"; api.msg("Branca colocada. Mire e taca!"); hudAll(); }
+          return ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter"].includes(e.key);
+        }
+        if (phase !== "aim") return false;
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") { keysHeld[e.key] = down; keysHeld.shift = e.shiftKey; return true; }
         if (e.key === " ") {
           if (down && !e.repeat && !charge) charge = { power: 120, dir: 1 };
@@ -819,6 +859,7 @@ const pool = arcade({
             if (d > 0 && d < R * 2) {
               const nx = dx / d, ny = dy / d, overlap = (R * 2 - d) / 2;
               a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
+              if (firstHit === null && (a.num === 0 || b.num === 0)) firstHit = a.num === 0 ? b.num : a.num;
               const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
               if (rel > 0) {
                 a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny;
@@ -838,12 +879,54 @@ const pool = arcade({
         x.fillStyle = g; x.beginPath(); x.roundRect(TX - 8, TY - 8, TW + 16, TH + 16, 18); x.fill();
         x.strokeStyle = "rgba(255,255,255,.25)"; x.lineWidth = 2; x.beginPath(); x.moveTo(TX + 120, TY); x.lineTo(TX + 120, TY + TH); x.stroke();
         POCKETS.forEach(([px, py]) => { x.fillStyle = "#020617"; x.beginPath(); x.arc(px, py, 17, 0, 7); x.fill(); x.strokeStyle = "#d6d3d1"; x.lineWidth = 2; x.stroke(); });
+        if (turn === "player" && phase === "place" && !over) {
+          x.strokeStyle = "#fde047"; x.lineWidth = 2.5; x.setLineDash([6, 6]);
+          x.beginPath(); x.arc(cue().x, cue().y, R + 9 + Math.sin(performance.now() / 220) * 3, 0, 7); x.stroke(); x.setLineDash([]);
+          x.fillStyle = "#fde047"; x.font = "800 16px sans-serif"; x.textAlign = "center";
+          x.fillText("Bola na mão: toque onde quer a branca", 320, TY - 34);
+        }
         if (turn === "player" && phase === "aim" && !over) {
           const dx = Math.cos(aimAng), dy = Math.sin(aimAng);
+          // linha de mira até a primeira bola ou até a tabela, com os caminhos após o contato
+          let tHit = Infinity, hitBall = null;
+          for (const b of balls) {
+            if (!b.alive || b.num === 0) continue;
+            const ox = b.x - cue().x, oy = b.y - cue().y, proj = ox * dx + oy * dy;
+            if (proj <= 0) continue;
+            const d2 = ox * ox + oy * oy - proj * proj;
+            if (d2 < (R * 2) * (R * 2)) { const t = proj - Math.sqrt((R * 2) * (R * 2) - d2); if (t < tHit) { tHit = t; hitBall = b; } }
+          }
+          let tWall = Infinity;
+          if (dx > .001) tWall = Math.min(tWall, (TX + TW - R - cue().x) / dx);
+          if (dx < -.001) tWall = Math.min(tWall, (TX + R - cue().x) / dx);
+          if (dy > .001) tWall = Math.min(tWall, (TY + TH - R - cue().y) / dy);
+          if (dy < -.001) tWall = Math.min(tWall, (TY + R - cue().y) / dy);
+          const tEnd = Math.min(tHit, tWall);
+          const ex = cue().x + dx * tEnd, ey = cue().y + dy * tEnd;
           x.strokeStyle = "rgba(253,224,71,.9)"; x.lineWidth = 2.5; x.setLineDash([7, 7]); x.beginPath();
-          x.moveTo(cue().x + dx * (R + 4), cue().y + dy * (R + 4));
-          x.lineTo(cue().x + dx * 260, cue().y + dy * 260); x.stroke(); x.setLineDash([]);
-          x.fillStyle = "rgba(253,224,71,.35)"; x.beginPath(); x.arc(cue().x + dx * 260, cue().y + dy * 260, R, 0, 7); x.fill();
+          x.moveTo(cue().x + dx * (R + 4), cue().y + dy * (R + 4)); x.lineTo(ex, ey); x.stroke(); x.setLineDash([]);
+          if (hitBall && tHit <= tWall) {
+            x.strokeStyle = "rgba(255,255,255,.85)"; x.lineWidth = 2;
+            x.beginPath(); x.arc(ex, ey, R, 0, 7); x.stroke();
+            let nx = hitBall.x - ex, ny = hitBall.y - ey; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+            // caminho da bola atingida
+            x.strokeStyle = "#4ade80"; x.lineWidth = 3; x.setLineDash([5, 5]); x.beginPath();
+            x.moveTo(hitBall.x, hitBall.y); x.lineTo(hitBall.x + nx * 150, hitBall.y + ny * 150); x.stroke(); x.setLineDash([]);
+            x.fillStyle = "#4ade80"; x.beginPath(); x.arc(hitBall.x + nx * 150, hitBall.y + ny * 150, 5, 0, 7); x.fill();
+            // desvio da branca (tangente)
+            const dot = dx * nx + dy * ny;
+            let txv = dx - dot * nx, tyv = dy - dot * ny; const tl = Math.hypot(txv, tyv);
+            if (tl > .08) { txv /= tl; tyv /= tl;
+              x.strokeStyle = "rgba(125,211,252,.9)"; x.lineWidth = 2.5; x.setLineDash([5, 5]); x.beginPath();
+              x.moveTo(ex, ey); x.lineTo(ex + txv * 90, ey + tyv * 90); x.stroke(); x.setLineDash([]); }
+          } else {
+            x.fillStyle = "rgba(253,224,71,.35)"; x.beginPath(); x.arc(ex, ey, R, 0, 7); x.fill();
+            // reflexo na tabela
+            const rx = Math.abs(ex - (TX + R)) < 2 || Math.abs(ex - (TX + TW - R)) < 2 ? -dx : dx;
+            const ry = Math.abs(ey - (TY + R)) < 2 || Math.abs(ey - (TY + TH - R)) < 2 ? -dy : dy;
+            x.strokeStyle = "rgba(253,224,71,.45)"; x.lineWidth = 2; x.setLineDash([5, 6]); x.beginPath();
+            x.moveTo(ex, ey); x.lineTo(ex + rx * 90, ey + ry * 90); x.stroke(); x.setLineDash([]);
+          }
           const pull = charge ? 10 + (charge.power - 120) / 700 * 46 : 10 + Math.sin(performance.now() / 500) * 3;
           const tx0 = cue().x - dx * (R + 6 + pull), ty0 = cue().y - dy * (R + 6 + pull);
           const tx1 = cue().x - dx * (R + 115 + pull), ty1 = cue().y - dy * (R + 115 + pull);
