@@ -845,12 +845,12 @@ const pool = arcade({
             if (Math.hypot(b.vx, b.vy) < 6) { b.vx = 0; b.vy = 0; }
             for (const [px, py] of POCKETS) {
               const pd = Math.hypot(b.x - px, b.y - py);
-              if (pd < 23) {
+              if (pd < 20) {
                 b.alive = false; b.vx = b.vy = 0; sinkAnims.push({ x: px, y: py, num: b.num, t: 0 });
                 if (b.num === 0) scratch = true; else pottedThisTurn.push(b.num);
                 sfx(520, .12, "triangle", .25);
-              } else if (pd < 40 && spd > 4) { // boca da caçapa puxa a bola que passa perto
-                b.vx += (px - b.x) / pd * 650 * sdt; b.vy += (py - b.y) / pd * 650 * sdt;
+              } else if (pd < 32 && spd > 4) { // boca da caçapa puxa de leve a bola que passa bem perto
+                b.vx += (px - b.x) / pd * 420 * sdt; b.vy += (py - b.y) / pd * 420 * sdt;
               }
             }
             if (!b.alive) continue;
