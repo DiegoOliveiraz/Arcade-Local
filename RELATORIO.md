@@ -52,7 +52,7 @@ Tela inicial, Começar (também pelo **Espaço**), Pausar/Continuar, Reiniciar, 
 3. Ritmo: se o som parecer adiantado/atrasado no celular, falta um ajuste de calibração.
 4. ~~Clássicos sem Pausar/tela de resultado~~ — feito em 2026-12-16: botão Pausar (tecla P/Esc, pausa automática ao sair da aba, tempo pausado não conta) e tela de resultado com pontos, recorde e Jogar Novamente nos 14 clássicos, centralizados no `setup()` de `games.js` (Tetris mantém a pausa própria e ganha a tela de resultado). Testado no Chromium: os 14 pausam e retomam; resultado conferido em Snake, Flappy, Jogo da Velha e Forca, sem erros no navegador.
 5. ~~Filtro por categoria na tela inicial~~ — feito em 2026-12-16: chips Todos/Futebol/Arcade/Ação/Esportes/Estratégia/Lógica/Reflexo/Ritmo com contagem, etiqueta de categoria em cada card, contador filtrado e escolha salva nas configurações. Testado em Node (21 verificações) e no Chromium com capturas em largura de PC e de celular, sem erros no navegador.
-6. O Service Worker só funciona servido por http(s) ou localhost (Vercel, por exemplo), não abrindo o `index.html` do disco. A cada atualização aumente `CACHE_VERSION` em `sw.js` (agora `arcade-local-v20-lote1`), senão o navegador mostra a versão antiga.
+6. O Service Worker só funciona servido por http(s) ou localhost (Vercel, por exemplo), não abrindo o `index.html` do disco. A cada atualização aumente `CACHE_VERSION` em `sw.js` (agora `arcade-local-v21-lote2`), senão o navegador mostra a versão antiga.
 
 ## 8. Estrutura de arquivos
 `index.html` · `css/style.css` · `sw.js` · `manifest.webmanifest` · `assets/` · `js/`: `app.js` (portal), `storage.js` (recordes/ranking), `physics.js`, `games.js` (14 clássicos), `games2.js` (framework + Lote 1), `games3.js` (Lote 2), `games4.js` (Lote 3), `games5.js` (Lote 4), `games6.js` (Lote 5), `games7.js` (Lote 6), `games6b.js` (Lote 6.1), `games8.js` (Lote 7).
@@ -68,4 +68,4 @@ Tela inicial, Começar (também pelo **Espaço**), Pausar/Continuar, Reiniciar, 
 - **Lote 7 (2):** Batalha Naval, Paciência.
 
 ## 10. Zips entregues
-`Lote2` · `Ajustes` · `Lote3` · `Dificuldade` · `Ajustes2` · `Lote4` · `Lote5` · `Lote6` · `Lote6-1` · **este: `Lote1-paciencia-ritmo`** (o mais completo, contém tudo dos anteriores).
+`Lote2` · `Ajustes` · `Lote3` · `Dificuldade` · `Ajustes2` · `Lote4` · `Lote5` · `Lote6` · `Lote6-1` · **este: `Lote2-linkedin-pool`** (o mais completo, contém tudo dos anteriores).

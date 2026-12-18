@@ -107,6 +107,9 @@ Arcade_Local/
 - A música (bateria, baixo e melodia) é **sintetizada pelo navegador**, então não há arquivos de áudio e funciona 100% offline. As fases são geradas por código: Aurora (Fácil, 96 BPM), Neon Rush (Normal, 120 BPM) e Overdrive (Difícil, 132 BPM).
 - Teclas: D F J K ou setas. No celular, toque direto nas pistas (multitoque).
 
+## Lote 2 — Jogos estilo LinkedIn + 8 Ball Pool (2026-12-18)
+- Novos: **Queens, Zip, Mini Sudoku, Patches, Sumbreak, Pinpoint, Crossclimb e Wend** (os do LinkedIn que faltavam; o Tango já existia), em português e sem limite diário, mais **8 Ball Pool** (sinuca contra a IA). Total: **49 jogos**.
+
 ## Lote 1 — Paciência e Ritmo (2026-12-18)
 - Paciência: botão **💡 Dica** (tecla H) destaca um movimento possível; embaralhar o monte é ilimitado, 3 primeiros grátis e do 4º em diante tira ponto.
 - Ritmo: **6 músicas** para escolher na tela inicial e trocar pelo PAUSADO (Aurora, Neon Rush, Overdrive, Cidade Neon, Funk da Madrugada, Pixel Heart), cada uma com ritmo, melodia e cor próprios.
