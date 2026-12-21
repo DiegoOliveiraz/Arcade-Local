@@ -683,7 +683,7 @@ const pool = arcade({
     const x = api.ctx, R = 11, TX = 56, TY = 66, TW = 528, TH = 322, CY = TY + TH / 2;
     const POCKETS = [[TX, TY], [TX + TW / 2, TY], [TX + TW, TY], [TX, TY + TH], [TX + TW / 2, TY + TH], [TX + TW, TY + TH]];
     let balls, turn, groups, phase, aimAng, charge, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit, breakShot, railAfter, breakRails, kitchen;
-    let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0, spinT = 0;
+    let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, spinPicked = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0, spinT = 0;
     const cue = () => balls[0];
     const groupOf = num => num === 8 ? "8" : num < 8 ? "lisas" : "listras";
     const remaining = g => balls.filter(b => b.alive && groupOf(b.num) === g).length;
@@ -820,9 +820,14 @@ const pool = arcade({
           return;
         }
         if (phase !== "aim") return;
-        if (spinOpen && (type === "down" || type === "move") && Math.hypot(px - 320, py - 246) < 84) {
-          spinX = clamp((px - 320) / 62, -.85, .85); spinY = clamp((246 - py) / 62, -.85, .85); return; }
-        if (type === "down" && inBtn(px, py, 340, 416, 80)) { spinOpen = !spinOpen; sfx(600, .06, "sine", .15); return; }
+        if (spinOpen) {
+          if (type === "down" && spinPicked) { spinOpen = false; spinPicked = false; sfx(700, .06, "sine", .15); return; }
+          if ((type === "down" || type === "move") && Math.hypot(px - 320, py - 246) < 84) {
+            spinX = clamp((px - 320) / 62, -.85, .85); spinY = clamp((246 - py) / 62, -.85, .85);
+            if (type === "down") { spinPicked = true; sfx(800, .05, "sine", .15); } return; }
+          if (type === "down") return; // painel aberto: clique fora não mira nem taca
+        }
+        if (type === "down" && inBtn(px, py, 340, 416, 80)) { spinOpen = !spinOpen; spinPicked = false; sfx(600, .06, "sine", .15); return; }
         if (type === "down" && inBtn(px, py, 428, 416, 80)) { jumpArmed = !jumpArmed; sfx(600, .06, "sine", .15); return; }
         if ((type === "down" || type === "move") && Math.hypot(px - 562, py - 438) < 34) {
           spinX = clamp((px - 562) / 20, -.85, .85); spinY = clamp((438 - py) / 20, -.85, .85); return; }
@@ -846,6 +851,7 @@ const pool = arcade({
         }
         if (phase !== "aim") return false;
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") { keysHeld[e.key] = down; keysHeld.shift = e.shiftKey; return true; }
+        if (down && (e.key === "e" || e.key === "E")) { spinOpen = !spinOpen; spinPicked = false; return true; }
         if (down && (e.key === "q" || e.key === "Q")) { jumpArmed = !jumpArmed; return true; }
         if (down && (e.key === "r" || e.key === "R")) { spinX = 0; spinY = 0; return true; }
         if (down && "wasdWASD".includes(e.key)) {
@@ -988,26 +994,46 @@ const pool = arcade({
         }
         if (turn === "player" && phase === "aim" && !over) {
           const dx = Math.cos(aimAng), dy = Math.sin(aimAng);
-          // linha de mira simulando a física: curva com o efeito lateral, para na bola/tabela
+          // linha de mira = simulação exata da física (mesmo passo, atrito, curva e voo do pulo)
           const spd0 = charge ? charge.power : 460;
-          let px2 = cue().x, py2 = cue().y, vx2 = dx * spd0, vy2 = dy * spd0, tt = 0, hitBall = null;
-          const pts = [[px2, py2]];
-          for (let step = 0; step < 220; step++) {
-            const sdt = .016; tt += sdt;
-            if (spinX && !jumpArmed) { const curve = spinX * 300 * Math.exp(-tt * 1.6);
+          const simAir = jumpArmed ? .38 + spd0 / 1400 : 0;
+          let px2 = cue().x, py2 = cue().y, vx2 = dx * spd0, vy2 = dy * spd0, tt = 0, hitBall = null, land = null;
+          const pts = [], ground = [];
+          const sdt = 1 / 240;
+          for (let step = 0; step < 240 * 4; step++) {
+            tt += sdt;
+            const lift = simAir && tt < simAir ? Math.sin(Math.PI * tt / simAir) : 0;
+            const airborne = simAir && tt < simAir && lift > .25;
+            if (spinX && tt < 1.6 && !airborne) { const curve = spinX * 300 * Math.exp(-tt * 1.6);
               vx2 += -dy * curve * sdt; vy2 += dx * curve * sdt; }
-            const fr = Math.pow(.32, sdt); vx2 *= fr; vy2 *= fr;
             px2 += vx2 * sdt; py2 += vy2 * sdt;
-            if (step % 2 === 0) pts.push([px2, py2]);
-            if (!jumpArmed) for (const b of balls) if (b.alive && b.num !== 0 && Math.hypot(b.x - px2, b.y - py2) < R * 2) { hitBall = b; break; }
-            if (hitBall) break;
-            if (px2 < TX + R || px2 > TX + TW - R || py2 < TY + R || py2 > TY + TH - R) break;
-            if (Math.hypot(vx2, vy2) < 25) break;
+            const fr = Math.pow(.32, sdt); vx2 *= fr; vy2 *= fr;
+            if (simAir && !land && tt >= simAir) land = [px2, py2];
+            if (step % 6 === 0) { pts.push([px2, py2 - lift * 30]); ground.push([px2, py2]); }
+            if (!airborne) {
+              for (const b of balls) if (b.alive && b.num !== 0 && Math.hypot(b.x - px2, b.y - py2) < R * 2) { hitBall = b; break; }
+              if (hitBall) break;
+              if (POCKETS.some(([qx, qy]) => Math.hypot(qx - px2, qy - py2) < 20)) break;
+              if (px2 < TX + R || px2 > TX + TW - R || py2 < TY + R || py2 > TY + TH - R) break;
+            }
+            if (Math.hypot(vx2, vy2) < 6 && tt > simAir) break;
           }
-          pts.push([px2, py2]);
+          pts.push([px2, py2]); ground.push([px2, py2]);
           const ex = px2, ey = py2;
+          if (simAir) { // sombra no chão + arco do voo + marca exata do pouso
+            x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 2; x.setLineDash([3, 6]); x.beginPath();
+            ground.forEach(([qx, qy], i) => i ? x.lineTo(qx, qy) : x.moveTo(qx, qy));
+            x.stroke(); x.setLineDash([]);
+            if (land) { x.strokeStyle = "#4ade80"; x.lineWidth = 3;
+              x.beginPath(); x.arc(land[0], land[1], R, 0, 7); x.stroke();
+              x.beginPath(); x.moveTo(land[0] - 7, land[1] - 7); x.lineTo(land[0] + 7, land[1] + 7);
+              x.moveTo(land[0] + 7, land[1] - 7); x.lineTo(land[0] - 7, land[1] + 7); x.stroke();
+              x.fillStyle = "#4ade80"; x.font = "900 12px sans-serif"; x.textAlign = "center";
+              x.fillText("pouso", land[0], land[1] - R - 8); x.textAlign = "left"; }
+          }
           x.strokeStyle = "rgba(253,224,71,.95)"; x.lineWidth = 2.5; x.setLineDash([7, 7]); x.beginPath();
-          pts.forEach(([qx, qy], i) => i ? x.lineTo(qx, qy) : x.moveTo(qx, qy));
+          x.moveTo(cue().x + dx * (R + 4), cue().y + dy * (R + 4));
+          pts.forEach(([qx, qy]) => x.lineTo(qx, qy));
           x.stroke(); x.setLineDash([]);
           const vl = Math.hypot(vx2, vy2) || 1, vdx = vx2 / vl, vdy = vy2 / vl;
           if (hitBall) {
@@ -1017,7 +1043,6 @@ const pool = arcade({
             x.strokeStyle = "#4ade80"; x.lineWidth = 3; x.setLineDash([5, 5]); x.beginPath();
             x.moveTo(hitBall.x, hitBall.y); x.lineTo(hitBall.x + nx * 150, hitBall.y + ny * 150); x.stroke(); x.setLineDash([]);
             x.fillStyle = "#4ade80"; x.beginPath(); x.arc(hitBall.x + nx * 150, hitBall.y + ny * 150, 5, 0, 7); x.fill();
-            // desvio da branca + avanço/retrocesso do efeito
             const dot = vdx * nx + vdy * ny;
             let txv = vdx - dot * nx + dx * spinY * .9, tyv = vdy - dot * ny + dy * spinY * .9;
             const tl = Math.hypot(txv, tyv);
@@ -1056,7 +1081,7 @@ const pool = arcade({
           x.fillStyle = pg; x.fillRect(190, 428, 140 * (charge.power - 120) / 700, 16); }
         x.strokeStyle = "#475569"; x.lineWidth = 1.5; x.strokeRect(190, 428, 140, 16);
         x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA", 260, 422);
-        btnDraw(x, 340, 416, 80, spinOpen ? "🎯 EFEITO ✓" : "🎯 EFEITO", (spinX || spinY) ? "#f472b6" : "#a78bfa", over || turn !== "player" || phase !== "aim");
+        btnDraw(x, 340, 416, 80, spinOpen ? "🎯 EFEITO (E) ✓" : "🎯 EFEITO (E)", (spinX || spinY) ? "#f472b6" : "#a78bfa", over || turn !== "player" || phase !== "aim");
         btnDraw(x, 428, 416, 80, jumpArmed ? "🦘 PULO ✓" : "🦘 PULO", jumpArmed ? "#4ade80" : "#38bdf8", over || turn !== "player" || phase !== "aim");
         // seletor de efeito: toque onde quer bater na branca
         x.fillStyle = "#e2e8f0"; x.font = "700 10px sans-serif"; x.fillText("EFEITO", 562, 408);
@@ -1124,7 +1149,7 @@ const pool = arcade({
           x.fillStyle = "#fde047"; x.font = "800 14px sans-serif";
           x.fillText(spinY > .2 ? "⬆ avanço" : spinY < -.2 ? "⬇ retrocesso" : spinX > .2 ? "➡ curva pra direita" : spinX < -.2 ? "⬅ curva pra esquerda" : "centro (sem efeito)", 320, 352);
           x.fillStyle = "#94a3b8"; x.font = "600 12px sans-serif";
-          x.fillText("toque na bola e depois em EFEITO para fechar", 320, 376);
+          x.fillText(spinPicked ? "✓ selecionado! clique de novo para fechar" : "clique na bola para selecionar o efeito", 320, 376);
           x.textAlign = "left";
         }
       }
