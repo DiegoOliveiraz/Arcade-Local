@@ -180,3 +180,16 @@ body{background:#0b1220}
 .card-bottom{display:none}
 .game-card>.game-cat{top:10px;right:10px;background:#0b1220;font-size:8.5px;padding:3px 7px}
 @media(max-width:640px){.game-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}.game-icon{width:54px;height:54px;font-size:29px}.brand{font-size:19px}}
+
+/* ===== Mobile: etiqueta visível e jogo maior na largura ===== */
+.game-card>.game-cat{z-index:2}
+@media(max-width:640px){
+  main{padding:16px 8px 40px}
+  .game-mount{padding:6px;border-radius:18px}
+  #gameView .game-heading{gap:8px;margin-bottom:10px}
+  #gameView .game-heading h2{font-size:20px}
+  .back-btn{padding:8px 10px;font-size:13px}
+  .game-best{padding:8px 10px}
+  .game-card>.game-cat{top:6px;right:6px;font-size:7.5px;padding:2px 5px;letter-spacing:.8px}
+  .game-icon{margin-top:12px}
+}
