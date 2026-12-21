@@ -705,13 +705,13 @@ const pool = arcade({
       breakShot = true; railAfter = false; breakRails = new Set(); kitchen = false;
       hudAll();
     };
-    const shoot = (ang, power) => {
+    const shoot = (ang, power, opts = {}) => {
       cue().vx = Math.cos(ang) * power; cue().vy = Math.sin(ang) * power;
       shotDir = { x: Math.cos(ang), y: Math.sin(ang) };
-      shotSpin = turn === "player" ? { x: spinX, y: spinY } : { x: 0, y: 0 };
+      shotSpin = turn === "player" ? { x: spinX, y: spinY } : { x: opts.spinX || 0, y: opts.spinY || 0 };
       spinKicked = false; spinT = 0; landHit = false;
       spinX = 0; spinY = 0; spinOpen = false; // efeito vale só para esta tacada
-      airT = 0; airDur = (turn === "player" && jumpArmed) ? .38 + power / 1400 : 0;
+      airT = 0; airDur = ((turn === "player" && jumpArmed) || opts.jump) ? .38 + power / 1400 : 0;
       if (airDur) sfx(700, .15, "sine", .2);
       jumpArmed = false;
       phase = "rolling"; pottedThisTurn = []; scratch = false; firstHit = null; stickT = .18;
@@ -799,9 +799,30 @@ const pool = arcade({
         const angCue = Math.atan2(gy - cue().y, gx - cue().x);
         const cut = Math.abs(Math.atan2(Math.sin(angCue - angBall), Math.cos(angCue - angBall)));
         const cost = dPocket + dCue * .6 + cut * 260;
-        if (!best || cost < best.cost) best = { cost, ang: angCue, power: clamp(240 + dCue * .9 + dPocket * .5, 300, 760) };
+        if (!best || cost < best.cost) best = { cost, ang: angCue, power: clamp(240 + dCue * .9 + dPocket * .5, 300, 760), b, px, py, gx, gy, cut, dCue, dPocket };
       }
-      shoot(best.ang + rnd(-api.D.err, api.D.err), best.power);
+      // IA usa efeito/pulo quando vale a pena
+      const opts = {};
+      const segDist = (qx, qy) => { const vx = best.gx - cue().x, vy = best.gy - cue().y, L2 = vx * vx + vy * vy || 1;
+        let tt = ((qx - cue().x) * vx + (qy - cue().y) * vy) / L2; tt = clamp(tt, 0, 1);
+        return { d: Math.hypot(qx - (cue().x + vx * tt), qy - (cue().y + vy * tt)), tt }; };
+      const blocker = balls.find(b => b.alive && b.num !== 0 && b !== best.b &&
+        (() => { const r = segDist(b.x, b.y); return r.d < R * 2 - 2 && r.tt > .08 && r.tt < .92; })());
+      if (blocker && best.dCue > 90) { // bola no caminho: pula por cima
+        opts.jump = true;
+        best.power = clamp(best.power + 140, 420, 820);
+        api.msg("IA pulou a branca por cima! 🦘");
+      } else if (best.cut < .22 && best.dPocket < 260) {
+        opts.spinY = -.65; // tacada reta: retrocesso pra branca não seguir pra caçapa
+        api.msg("IA usou efeito de retrocesso 🎯");
+      } else if (best.cut > .7) {
+        opts.spinX = Math.random() < .5 ? -.5 : .5; // corte fino: efeito lateral
+        opts.spinY = .35;
+        api.msg("IA usou efeito lateral 🎯");
+      } else if (Math.random() < .3) {
+        opts.spinY = .5; // avanço pra posicionar a branca
+      }
+      shoot(best.ang + rnd(-api.D.err, api.D.err), best.power, opts);
     };
     init();
     return {
