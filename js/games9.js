@@ -683,7 +683,7 @@ const pool = arcade({
     const x = api.ctx, R = 11, TX = 56, TY = 66, TW = 528, TH = 322, CY = TY + TH / 2;
     const POCKETS = [[TX, TY], [TX + TW / 2, TY], [TX + TW, TY], [TX, TY + TH], [TX + TW / 2, TY + TH], [TX + TW, TY + TH]];
     let balls, turn, groups, phase, aimAng, charge, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit, breakShot, railAfter, breakRails, kitchen;
-    let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0;
+    let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0, spinT = 0;
     const cue = () => balls[0];
     const groupOf = num => num === 8 ? "8" : num < 8 ? "lisas" : "listras";
     const remaining = g => balls.filter(b => b.alive && groupOf(b.num) === g).length;
@@ -709,7 +709,8 @@ const pool = arcade({
       cue().vx = Math.cos(ang) * power; cue().vy = Math.sin(ang) * power;
       shotDir = { x: Math.cos(ang), y: Math.sin(ang) };
       shotSpin = turn === "player" ? { x: spinX, y: spinY } : { x: 0, y: 0 };
-      spinKicked = false;
+      spinKicked = false; spinT = 0;
+      spinX = 0; spinY = 0; spinOpen = false; // efeito vale só para esta tacada
       airT = 0; airDur = (turn === "player" && jumpArmed) ? .38 + power / 1400 : 0;
       if (airDur) sfx(700, .15, "sine", .2);
       jumpArmed = false;
@@ -882,9 +883,10 @@ const pool = arcade({
             if (!b.alive) continue;
             if (b.num === 0 && phase === "rolling") {
               if (airDur) airT += sdt;
-              // efeito lateral faz a branca curvar (massé) enquanto rola
-              if (shotSpin.x && !(airDur && airT < airDur)) {
-                const curve = shotSpin.x * 300 * Math.exp(-airT * 1.6);
+              spinT += sdt;
+              // efeito lateral faz a branca curvar (massé) e acaba em ~1,5s
+              if (shotSpin.x && spinT < 1.6 && !(airDur && airT < airDur)) {
+                const curve = shotSpin.x * 300 * Math.exp(-spinT * 1.6);
                 b.vx += -shotDir.y * curve * sdt; b.vy += shotDir.x * curve * sdt;
               }
             }
