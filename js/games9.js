@@ -683,7 +683,7 @@ const pool = arcade({
     const x = api.ctx, R = 11, TX = 56, TY = 66, TW = 528, TH = 322, CY = TY + TH / 2;
     const POCKETS = [[TX, TY], [TX + TW / 2, TY], [TX + TW, TY], [TX, TY + TH], [TX + TW / 2, TY + TH], [TX + TW, TY + TH]];
     let balls, turn, groups, phase, aimAng, presetPower = 460, powerHeld = 0, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit, breakShot, railAfter, breakRails, kitchen;
-    let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, spinPicked = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0, spinT = 0, landHit = false;
+    let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, spinPicked = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0, spinT = 0, landHit = false, landBoost = false;
     const cue = () => balls[0];
     // soltar o mouse/tecla fora do canvas também para a força (não fica grudada)
     document.addEventListener("pointerup", () => { powerHeld = 0; });
@@ -960,7 +960,7 @@ const pool = arcade({
             // subindo passa por cima; descendo, se encostar em bola, bate de verdade (direção do contato = linha verde)
             if (cueAir && (a.num === 0 || b.num === 0) && (airT < airDur * .55 || d >= R * 2)) continue;
             if (d < R * 2 && airDur && !landHit && (a.num === 0 || b.num === 0)) {
-              landHit = true; airDur = 0; // pousou batendo: colisão normal abaixo decide a direção
+              landHit = true; airDur = 0; landBoost = true; // pousou batendo: colisão abaixo decide a direção
             }
             if (d > 0 && d < R * 2) {
               const nx = dx / d, ny = dy / d, overlap = (R * 2 - d) / 2;
@@ -968,7 +968,12 @@ const pool = arcade({
               if (firstHit === null && (a.num === 0 || b.num === 0)) { firstHit = a.num === 0 ? b.num : a.num;
                 if (!spinKicked && shotSpin.y) { spinKicked = true; // avanço (cima) / retrocesso (baixo)
                   cue().vx += shotDir.x * shotSpin.y * 300; cue().vy += shotDir.y * shotSpin.y * 300; } }
-              const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+              let rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+              if (landBoost && (a.num === 0 || b.num === 0)) { // pouso de raspão também empurra
+                landBoost = false;
+                const spC = Math.hypot(cue().vx, cue().vy);
+                rel = Math.max(rel, spC * .55);
+              }
               if (rel > 0) {
                 a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny;
                 if (rel > 60) sfx(900, .04, "triangle", Math.min(.2, rel / 2500));
