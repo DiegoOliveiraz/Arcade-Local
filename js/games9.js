@@ -880,8 +880,8 @@ const pool = arcade({
         if (phase !== "aim") return false;
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
           keysHeld[e.key] = down; keysHeld.shift = e.shiftKey;
-          if (down && !e.repeat && e.key === "ArrowUp") presetPower = clamp(presetPower + 10, 120, 820);
-          if (down && !e.repeat && e.key === "ArrowDown") presetPower = clamp(presetPower - 10, 120, 820);
+          if (down && !e.repeat && e.key === "ArrowUp") presetPower = clamp(presetPower + (e.shiftKey ? 7 : 10), 120, 820); // Shift: +1%
+          if (down && !e.repeat && e.key === "ArrowDown") presetPower = clamp(presetPower - (e.shiftKey ? 7 : 10), 120, 820); // Shift: -1%
           return true; }
         if (down && (e.key === "e" || e.key === "E")) { spinOpen = !spinOpen; spinPicked = false; return true; }
         if (down && (e.key === "q" || e.key === "Q")) { jumpArmed = !jumpArmed; return true; }
@@ -902,12 +902,12 @@ const pool = arcade({
         sinkAnims.forEach(a => { a.t += dt; }); sinkAnims = sinkAnims.filter(a => a.t < .45);
         stickT = Math.max(0, stickT - dt);
         if (!over && phase === "aim" && turn === "player") {
-          const sp = (keysHeld.shift ? .5 : 2.2) * dt;
+          const sp = (keysHeld.shift ? .18 : 2.2) * dt; // Shift: mira bem devagar
           if (keysHeld.ArrowLeft) aimAng -= sp;
           if (keysHeld.ArrowRight) aimAng += sp;
           if (phase !== "aim") powerHeld = 0;
-          if (keysHeld.ArrowUp || powerHeld > 0) presetPower = clamp(presetPower + 150 * dt, 120, 820);
-          if (keysHeld.ArrowDown || powerHeld < 0) presetPower = clamp(presetPower - 150 * dt, 120, 820);
+          if (keysHeld.ArrowUp || powerHeld > 0) presetPower = clamp(presetPower + (keysHeld.shift ? 14 : 150) * dt, 120, 820);
+          if (keysHeld.ArrowDown || powerHeld < 0) presetPower = clamp(presetPower - (keysHeld.shift ? 14 : 150) * dt, 120, 820);
         }
         if (over) { endT += dt; if (endT > 1.5) api.finish(result.score, result.win ? "win" : "loss", { title: result.win ? "VOCÊ VENCEU! 🎱" : "A IA VENCEU 🎱", lines: [result.why, "Suas bolas restantes: " + (groups.player ? remaining(groups.player) : 7)] }); return; }
         if (phase === "aim" && turn === "ai") { aiT -= dt; if (aiT <= 0) aiShoot(); return; }
@@ -928,8 +928,8 @@ const pool = arcade({
             b.x += b.vx * sdt; b.y += b.vy * sdt;
             const spd = Math.hypot(b.vx, b.vy);
             if (spd > 1) { b.rot = (b.rot || 0) + spd * sdt / R; b.dir = Math.atan2(b.vy, b.vx); }
-            const fr = Math.pow(.32, sdt); b.vx *= fr; b.vy *= fr;
-            if (Math.hypot(b.vx, b.vy) < 6) { b.vx = 0; b.vy = 0; }
+            const fr = Math.pow(.55, sdt); b.vx *= fr; b.vy *= fr;
+            if (Math.hypot(b.vx, b.vy) < 3) { b.vx = 0; b.vy = 0; }
             const airborne = b.num === 0 && airDur && airT < airDur && Math.sin(Math.PI * airT / airDur) > .25;
             for (const [px, py] of airborne ? [] : POCKETS) {
               const pd = Math.hypot(b.x - px, b.y - py);
@@ -1045,7 +1045,7 @@ const pool = arcade({
             if (spinX && tt < 1.6 && !airborne) { const curve = spinX * 300 * Math.exp(-tt * 1.6);
               vx2 += -dy * curve * sdt; vy2 += dx * curve * sdt; }
             px2 += vx2 * sdt; py2 += vy2 * sdt;
-            const fr = Math.pow(.32, sdt); vx2 *= fr; vy2 *= fr;
+            const fr = Math.pow(.55, sdt); vx2 *= fr; vy2 *= fr;
             if (simAir && !land && tt >= simAir) land = [px2, py2];
             if (step % 6 === 0) { pts.push([px2, py2 - lift * 30]); ground.push([px2, py2]); }
             if (!airborne) {
