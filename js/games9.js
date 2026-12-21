@@ -957,19 +957,10 @@ const pool = arcade({
             if (!a.alive || !b.alive) continue;
             const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
             const cueAir = airDur && airT < airDur && Math.sin(Math.PI * airT / airDur) > .25;
-            if (cueAir && (a.num === 0 || b.num === 0)) continue; // branca voando passa por cima
-            if (d < R * 2 && airDur && !landHit && airT >= airDur * .92 && (a.num === 0 || b.num === 0)) {
-              // pousou em cima da outra: impacto na direção da tacada, empurra a bola
-              landHit = true;
-              const tgt = a.num === 0 ? b : a, c = cue();
-              const sp = Math.hypot(c.vx, c.vy) || 1, ux = c.vx / sp, uy = c.vy / sp;
-              if (firstHit === null) firstHit = tgt.num;
-              tgt.vx += ux * sp * .88; tgt.vy += uy * sp * .88;
-              c.x = tgt.x - ux * R * 2; c.y = tgt.y - uy * R * 2;
-              const tang = c.vx * -uy + c.vy * ux;
-              c.vx = -uy * tang * .45; c.vy = ux * tang * .45;
-              sfx(900, .05, "triangle", .2);
-              continue;
+            // subindo passa por cima; descendo, se encostar em bola, bate de verdade (direção do contato = linha verde)
+            if (cueAir && (a.num === 0 || b.num === 0) && (airT < airDur * .55 || d >= R * 2)) continue;
+            if (d < R * 2 && airDur && !landHit && (a.num === 0 || b.num === 0)) {
+              landHit = true; airDur = 0; // pousou batendo: colisão normal abaixo decide a direção
             }
             if (d > 0 && d < R * 2) {
               const nx = dx / d, ny = dy / d, overlap = (R * 2 - d) / 2;
