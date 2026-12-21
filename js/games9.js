@@ -686,7 +686,7 @@ const pool = arcade({
     let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, spinPicked = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0, spinT = 0, landHit = false;
     const cue = () => balls[0];
     const groupOf = num => num === 8 ? "8" : num < 8 ? "lisas" : "listras";
-    const remaining = g => balls.filter(b => b.alive && groupOf(b.num) === g).length;
+    const remaining = g => balls.filter(b => b.alive && b.num !== 0 && groupOf(b.num) === g).length;
     const hudAll = () => {
       api.hud(0, groups.player ? groups.player + " (" + remaining(groups.player) + ")" : "—");
       api.hud(1, over ? "Fim" : turn === "player" ? "Sua" : "IA");
@@ -731,8 +731,7 @@ const pool = arcade({
       let foul = null;
       if (scratch) foul = "encaçapou a branca";
       else if (firstHit === null) foul = "não acertou nenhuma bola";
-      else if (!wasBreak && groups[me] && remaining(groups[me]) > 0 && groupOf(firstHit) !== groups[me]) foul = "acertou primeiro a bola errada";
-      else if (!wasBreak && groups[me] && remaining(groups[me]) === 0 && firstHit !== 8) foul = "tinha que acertar a 8 primeiro";
+      else if (!wasBreak && groups[me] && firstHit !== 8 && groupOf(firstHit) !== groups[me]) foul = remaining(groups[me]) === 0 ? "tinha que acertar a 8 primeiro" : "acertou primeiro a bola errada";
       else if (!wasBreak && !groups[me] && firstHit === 8) foul = "acertou a 8 com a mesa aberta";
       else if (!pottedThisTurn.length && !railAfter) foul = "nenhuma bola tocou a tabela depois do contato";
       if (wasBreak && !foul && !pottedThisTurn.length && breakRails.size < 4) foul = "saída fraca (menos de 4 bolas na tabela)";
@@ -807,11 +806,11 @@ const pool = arcade({
     init();
     return {
       start() { init(); api.msg(matchMedia("(pointer:coarse)").matches ? "Sua vez: arraste para mirar, ajuste a força com ↑↓ e toque em TACAR" : "Sua vez: setinhas miram, ↑↓ ajustam a força, Espaço taca"); }, idle() { init(); },
-      dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, presetPower, sink: sinkAnims.length, firstHit, spin: () => ({ spinX, spinY, jumpArmed, airDur, spinOpen }),
+      dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, presetPower, aiT, sink: sinkAnims.length, firstHit, spin: () => ({ spinX, spinY, jumpArmed, airDur, spinOpen }),
         setSpin(x2, y2, j) { spinX = x2; spinY = y2; jumpArmed = !!j; },
         beginPlace() { turn = "player"; phase = "place"; cue().alive = true; }, kitchen, breakShot,
         setShot(o) { if (o.potted) pottedThisTurn = o.potted; scratch = !!o.scratch; firstHit = o.firstHit ?? null; railAfter = !!o.rail; breakShot = !!o.brk; turn = o.turn || "player"; phase = "rolling"; },
-        resolve() { resolveTurn(); } }),
+        resolve() { resolveTurn(); }, aiShoot }),
       ptr(type, px, py) {
         if (over || turn !== "player") return;
         if (phase === "place") {
