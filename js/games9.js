@@ -683,7 +683,7 @@ const pool = arcade({
     const x = api.ctx, R = 11, TX = 56, TY = 66, TW = 528, TH = 322, CY = TY + TH / 2;
     const POCKETS = [[TX, TY], [TX + TW / 2, TY], [TX + TW, TY], [TX, TY + TH], [TX + TW / 2, TY + TH], [TX + TW, TY + TH]];
     let balls, turn, groups, phase, aimAng, presetPower = 460, powerHeld = 0, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit, breakShot, railAfter, breakRails, kitchen;
-    let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, spinPicked = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0, spinT = 0;
+    let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, spinPicked = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0, spinT = 0, landHit = false;
     const cue = () => balls[0];
     const groupOf = num => num === 8 ? "8" : num < 8 ? "lisas" : "listras";
     const remaining = g => balls.filter(b => b.alive && groupOf(b.num) === g).length;
@@ -709,7 +709,7 @@ const pool = arcade({
       cue().vx = Math.cos(ang) * power; cue().vy = Math.sin(ang) * power;
       shotDir = { x: Math.cos(ang), y: Math.sin(ang) };
       shotSpin = turn === "player" ? { x: spinX, y: spinY } : { x: 0, y: 0 };
-      spinKicked = false; spinT = 0;
+      spinKicked = false; spinT = 0; landHit = false;
       spinX = 0; spinY = 0; spinOpen = false; // efeito vale só para esta tacada
       airT = 0; airDur = (turn === "player" && jumpArmed) ? .38 + power / 1400 : 0;
       if (airDur) sfx(700, .15, "sine", .2);
@@ -832,8 +832,8 @@ const pool = arcade({
         if ((type === "down" || type === "move") && Math.hypot(px - 562, py - 438) < 34) {
           spinX = clamp((px - 562) / 20, -.85, .85); spinY = clamp((438 - py) / 20, -.85, .85); return; }
         if (type === "up") powerHeld = 0;
-        if (type === "down" && inBtn(px, py, 182, 416, 32)) { powerHeld = -1; presetPower = clamp(presetPower - 25, 120, 820); return; }
-        if (type === "down" && inBtn(px, py, 304, 416, 32)) { powerHeld = 1; presetPower = clamp(presetPower + 25, 120, 820); return; }
+        if (type === "down" && inBtn(px, py, 182, 416, 32)) { powerHeld = -1; presetPower = clamp(presetPower - 15, 120, 820); return; }
+        if (type === "down" && inBtn(px, py, 304, 416, 32)) { powerHeld = 1; presetPower = clamp(presetPower + 15, 120, 820); return; }
         if (type === "down" && inBtn(px, py, 24, 416, 150)) { shoot(aimAng, presetPower); return; }
         if (type === "down" || type === "move") {
           const dx = px - cue().x, dy = py - cue().y;
@@ -854,8 +854,8 @@ const pool = arcade({
         if (phase !== "aim") return false;
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
           keysHeld[e.key] = down; keysHeld.shift = e.shiftKey;
-          if (down && !e.repeat && e.key === "ArrowUp") presetPower = clamp(presetPower + 25, 120, 820);
-          if (down && !e.repeat && e.key === "ArrowDown") presetPower = clamp(presetPower - 25, 120, 820);
+          if (down && !e.repeat && e.key === "ArrowUp") presetPower = clamp(presetPower + 15, 120, 820);
+          if (down && !e.repeat && e.key === "ArrowDown") presetPower = clamp(presetPower - 15, 120, 820);
           return true; }
         if (down && (e.key === "e" || e.key === "E")) { spinOpen = !spinOpen; spinPicked = false; return true; }
         if (down && (e.key === "q" || e.key === "Q")) { jumpArmed = !jumpArmed; return true; }
@@ -879,8 +879,8 @@ const pool = arcade({
           const sp = (keysHeld.shift ? .5 : 2.2) * dt;
           if (keysHeld.ArrowLeft) aimAng -= sp;
           if (keysHeld.ArrowRight) aimAng += sp;
-          if (keysHeld.ArrowUp || powerHeld > 0) presetPower = clamp(presetPower + 520 * dt, 120, 820);
-          if (keysHeld.ArrowDown || powerHeld < 0) presetPower = clamp(presetPower - 520 * dt, 120, 820);
+          if (keysHeld.ArrowUp || powerHeld > 0) presetPower = clamp(presetPower + 260 * dt, 120, 820);
+          if (keysHeld.ArrowDown || powerHeld < 0) presetPower = clamp(presetPower - 260 * dt, 120, 820);
         }
         if (over) { endT += dt; if (endT > 1.5) api.finish(result.score, result.win ? "win" : "loss", { title: result.win ? "VOCÊ VENCEU! 🎱" : "A IA VENCEU 🎱", lines: [result.why, "Suas bolas restantes: " + (groups.player ? remaining(groups.player) : 7)] }); return; }
         if (phase === "aim" && turn === "ai") { aiT -= dt; if (aiT <= 0) aiShoot(); return; }
@@ -931,6 +931,19 @@ const pool = arcade({
             const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
             const cueAir = airDur && airT < airDur && Math.sin(Math.PI * airT / airDur) > .25;
             if (cueAir && (a.num === 0 || b.num === 0)) continue; // branca voando passa por cima
+            if (d < R * 2 && airDur && !landHit && airT >= airDur * .92 && (a.num === 0 || b.num === 0)) {
+              // pousou em cima da outra: impacto na direção da tacada, empurra a bola
+              landHit = true;
+              const tgt = a.num === 0 ? b : a, c = cue();
+              const sp = Math.hypot(c.vx, c.vy) || 1, ux = c.vx / sp, uy = c.vy / sp;
+              if (firstHit === null) firstHit = tgt.num;
+              tgt.vx += ux * sp * .88; tgt.vy += uy * sp * .88;
+              c.x = tgt.x - ux * R * 2; c.y = tgt.y - uy * R * 2;
+              const tang = c.vx * -uy + c.vy * ux;
+              c.vx = -uy * tang * .45; c.vy = ux * tang * .45;
+              sfx(900, .05, "triangle", .2);
+              continue;
+            }
             if (d > 0 && d < R * 2) {
               const nx = dx / d, ny = dy / d, overlap = (R * 2 - d) / 2;
               a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
