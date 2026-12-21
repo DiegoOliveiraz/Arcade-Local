@@ -685,6 +685,11 @@ const pool = arcade({
     let balls, turn, groups, phase, aimAng, presetPower = 460, powerHeld = 0, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit, breakShot, railAfter, breakRails, kitchen;
     let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, spinPicked = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0, spinT = 0, landHit = false;
     const cue = () => balls[0];
+    // soltar o mouse/tecla fora do canvas também para a força (não fica grudada)
+    document.addEventListener("pointerup", () => { powerHeld = 0; });
+    document.addEventListener("pointercancel", () => { powerHeld = 0; });
+    window.addEventListener("blur", () => { powerHeld = 0; if (keysHeld) keysHeld = {}; });
+    document.addEventListener("keyup", e => { if (keysHeld && (e.key === "ArrowUp" || e.key === "ArrowDown")) keysHeld[e.key] = false; });
     const groupOf = num => num === 8 ? "8" : num < 8 ? "lisas" : "listras";
     const remaining = g => balls.filter(b => b.alive && b.num !== 0 && groupOf(b.num) === g).length;
     const hudAll = () => {
@@ -852,8 +857,8 @@ const pool = arcade({
         if ((type === "down" || type === "move") && Math.hypot(px - 562, py - 438) < 34) {
           spinX = clamp((px - 562) / 20, -.85, .85); spinY = clamp((438 - py) / 20, -.85, .85); return; }
         if (type === "up") powerHeld = 0;
-        if (type === "down" && inBtn(px, py, 182, 416, 32)) { powerHeld = -1; presetPower = clamp(presetPower - 15, 120, 820); return; }
-        if (type === "down" && inBtn(px, py, 304, 416, 32)) { powerHeld = 1; presetPower = clamp(presetPower + 15, 120, 820); return; }
+        if (type === "down" && inBtn(px, py, 182, 416, 32)) { powerHeld = -1; presetPower = clamp(presetPower - 10, 120, 820); return; }
+        if (type === "down" && inBtn(px, py, 304, 416, 32)) { powerHeld = 1; presetPower = clamp(presetPower + 10, 120, 820); return; }
         if (type === "down" && inBtn(px, py, 24, 416, 150)) { shoot(aimAng, presetPower); return; }
         if (type === "down" || type === "move") {
           const dx = px - cue().x, dy = py - cue().y;
@@ -874,8 +879,8 @@ const pool = arcade({
         if (phase !== "aim") return false;
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
           keysHeld[e.key] = down; keysHeld.shift = e.shiftKey;
-          if (down && !e.repeat && e.key === "ArrowUp") presetPower = clamp(presetPower + 15, 120, 820);
-          if (down && !e.repeat && e.key === "ArrowDown") presetPower = clamp(presetPower - 15, 120, 820);
+          if (down && !e.repeat && e.key === "ArrowUp") presetPower = clamp(presetPower + 10, 120, 820);
+          if (down && !e.repeat && e.key === "ArrowDown") presetPower = clamp(presetPower - 10, 120, 820);
           return true; }
         if (down && (e.key === "e" || e.key === "E")) { spinOpen = !spinOpen; spinPicked = false; return true; }
         if (down && (e.key === "q" || e.key === "Q")) { jumpArmed = !jumpArmed; return true; }
@@ -899,8 +904,9 @@ const pool = arcade({
           const sp = (keysHeld.shift ? .5 : 2.2) * dt;
           if (keysHeld.ArrowLeft) aimAng -= sp;
           if (keysHeld.ArrowRight) aimAng += sp;
-          if (keysHeld.ArrowUp || powerHeld > 0) presetPower = clamp(presetPower + 260 * dt, 120, 820);
-          if (keysHeld.ArrowDown || powerHeld < 0) presetPower = clamp(presetPower - 260 * dt, 120, 820);
+          if (phase !== "aim") powerHeld = 0;
+          if (keysHeld.ArrowUp || powerHeld > 0) presetPower = clamp(presetPower + 150 * dt, 120, 820);
+          if (keysHeld.ArrowDown || powerHeld < 0) presetPower = clamp(presetPower - 150 * dt, 120, 820);
         }
         if (over) { endT += dt; if (endT > 1.5) api.finish(result.score, result.win ? "win" : "loss", { title: result.win ? "VOCÊ VENCEU! 🎱" : "A IA VENCEU 🎱", lines: [result.why, "Suas bolas restantes: " + (groups.player ? remaining(groups.player) : 7)] }); return; }
         if (phase === "aim" && turn === "ai") { aiT -= dt; if (aiT <= 0) aiShoot(); return; }
