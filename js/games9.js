@@ -710,7 +710,8 @@ const pool = arcade({
       breakShot = true; railAfter = false; breakRails = new Set(); kitchen = false;
       hudAll();
     };
-    const shoot = (ang, power, opts = {}) => {
+    const effPower = p => p * (.55 + .85 * Math.pow(clamp((p - 120) / 700, 0, 1), 2)); // suave embaixo, pancada em 100%
+    const shoot = (ang, power, opts = {}) => { power = effPower(power) * (breakShot ? 1.35 : 1); // saída estoura o triângulo
       cue().vx = Math.cos(ang) * power; cue().vy = Math.sin(ang) * power;
       shotDir = { x: Math.cos(ang), y: Math.sin(ang) };
       shotSpin = turn === "player" ? { x: spinX, y: spinY } : { x: opts.spinX || 0, y: opts.spinY || 0 };
@@ -1036,7 +1037,7 @@ const pool = arcade({
         if (turn === "player" && phase === "aim" && !over) {
           const dx = Math.cos(aimAng), dy = Math.sin(aimAng);
           // linha de mira = simulação exata da física (mesmo passo, atrito, curva e voo do pulo)
-          const spd0 = presetPower;
+          const spd0 = effPower(presetPower) * (breakShot ? 1.35 : 1);
           const simAir = jumpArmed ? .38 + spd0 / 1400 : 0;
           let px2 = cue().x, py2 = cue().y, vx2 = dx * spd0, vy2 = dy * spd0, tt = 0, hitBall = null, land = null;
           const pts = [], ground = [];
