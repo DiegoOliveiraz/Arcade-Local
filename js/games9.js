@@ -677,12 +677,12 @@ const pool = arcade({
   hud: [["VOCÊ", "—"], ["VEZ", "Sua"], ["PONTOS", "0"]],
   diffs: { "Fácil": { err: .055 }, "Normal": { err: .03 }, "Difícil": { err: .014 } },
   instr: ["Sinuca 8 Ball contra a IA: a primeira bola encaçapada define seu grupo (lisas 1–7 ou listras 9–15). Encaçape todas as suas e só depois a bola 8 para vencer. Encaçapar a 8 antes da hora perde o jogo!",
-    "Para mirar: arraste o dedo/mouse ou use as setinhas ← → (Shift = ajuste fino). Para tacar: segure o botão FORÇA (ou o Espaço) — a força sobe e desce — e solte na força certa. EFEITO: toque na bolinha branca do canto para escolher onde bater — cima avança, baixo volta, lado faz curva. Botão PULO (ou tecla Q): a branca pula por cima das bolas!",
+    "Para mirar: arraste o dedo/mouse ou use as setinhas ← → (Shift = ajuste fino). Força pré-definida: ↑ aumenta e ↓ diminui (fica guardada); Espaço ou botão TACAR taca nessa força. EFEITO (tecla E): clique na bola para escolher onde bater, clique de novo para fechar — cima avança, baixo volta, lado faz curva. Botão PULO (ou tecla Q): a branca pula por cima das bolas!",
     "Regras oficiais (WPA): falta dá bola na mão para o ADVERSÁRIO, que coloca a branca onde quiser — encaçapar a branca, não acertar nenhuma bola, acertar primeiro o grupo errado, ou nenhuma bola tocar a tabela depois do contato. Na saída a mesa continua aberta e a 8 encaçapada volta para a mesa. Encaçapar a 8 com falta (ex.: junto com a branca) perde o jogo, mesmo no final."],
   create(api) {
     const x = api.ctx, R = 11, TX = 56, TY = 66, TW = 528, TH = 322, CY = TY + TH / 2;
     const POCKETS = [[TX, TY], [TX + TW / 2, TY], [TX + TW, TY], [TX, TY + TH], [TX + TW / 2, TY + TH], [TX + TW, TY + TH]];
-    let balls, turn, groups, phase, aimAng, charge, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit, breakShot, railAfter, breakRails, kitchen;
+    let balls, turn, groups, phase, aimAng, presetPower = 460, powerHeld = 0, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit, breakShot, railAfter, breakRails, kitchen;
     let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, spinPicked = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0, spinT = 0;
     const cue = () => balls[0];
     const groupOf = num => num === 8 ? "8" : num < 8 ? "lisas" : "listras";
@@ -700,7 +700,7 @@ const pool = arcade({
         const num = row === 2 && i === 1 ? 8 : order[idx++];
         balls.push({ num, x: TX + TW - 150 + row * (R * 1.78), y: CY + (i - row / 2) * (R * 2 + 1), vx: 0, vy: 0, alive: true });
       }
-      turn = "player"; groups = { player: null, ai: null }; phase = "aim"; aimAng = 0; charge = null; keysHeld = {}; sinkAnims = []; stickT = 0;
+      turn = "player"; groups = { player: null, ai: null }; phase = "aim"; aimAng = 0; keysHeld = {}; sinkAnims = []; stickT = 0;
       aiT = 0; over = false; endT = 0; result = null; pottedThisTurn = []; scratch = false; score = 0; firstHit = null;
       breakShot = true; railAfter = false; breakRails = new Set(); kitchen = false;
       hudAll();
@@ -714,7 +714,7 @@ const pool = arcade({
       airT = 0; airDur = (turn === "player" && jumpArmed) ? .38 + power / 1400 : 0;
       if (airDur) sfx(700, .15, "sine", .2);
       jumpArmed = false;
-      phase = "rolling"; pottedThisTurn = []; scratch = false; firstHit = null; charge = null; stickT = .18;
+      phase = "rolling"; pottedThisTurn = []; scratch = false; firstHit = null; stickT = .18;
       railAfter = false; breakRails = new Set(); kitchen = false;
       sfx(300, .08, "triangle", .25);
     };
@@ -806,8 +806,8 @@ const pool = arcade({
     };
     init();
     return {
-      start() { init(); api.msg(matchMedia("(pointer:coarse)").matches ? "Sua vez: arraste para mirar, segure o botão FORÇA" : "Sua vez: setinhas miram, segure o Espaço para a força"); }, idle() { init(); },
-      dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, charge: charge ? charge.power : null, sink: sinkAnims.length, firstHit, spin: () => ({ spinX, spinY, jumpArmed, airDur, spinOpen }),
+      start() { init(); api.msg(matchMedia("(pointer:coarse)").matches ? "Sua vez: arraste para mirar, ajuste a força com ↑↓ e toque em TACAR" : "Sua vez: setinhas miram, ↑↓ ajustam a força, Espaço taca"); }, idle() { init(); },
+      dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, presetPower, sink: sinkAnims.length, firstHit, spin: () => ({ spinX, spinY, jumpArmed, airDur, spinOpen }),
         setSpin(x2, y2, j) { spinX = x2; spinY = y2; jumpArmed = !!j; },
         beginPlace() { turn = "player"; phase = "place"; cue().alive = true; }, kitchen, breakShot,
         setShot(o) { if (o.potted) pottedThisTurn = o.potted; scratch = !!o.scratch; firstHit = o.firstHit ?? null; railAfter = !!o.rail; breakShot = !!o.brk; turn = o.turn || "player"; phase = "rolling"; },
@@ -831,8 +831,10 @@ const pool = arcade({
         if (type === "down" && inBtn(px, py, 428, 416, 80)) { jumpArmed = !jumpArmed; sfx(600, .06, "sine", .15); return; }
         if ((type === "down" || type === "move") && Math.hypot(px - 562, py - 438) < 34) {
           spinX = clamp((px - 562) / 20, -.85, .85); spinY = clamp((438 - py) / 20, -.85, .85); return; }
-        if (type === "down" && inBtn(px, py, 24, 416, 150)) { if (!charge) charge = { power: 120, dir: 1 }; return; }
-        if (type === "up" && charge) { shoot(aimAng, charge.power); return; }
+        if (type === "up") powerHeld = 0;
+        if (type === "down" && inBtn(px, py, 182, 416, 32)) { powerHeld = -1; presetPower = clamp(presetPower - 25, 120, 820); return; }
+        if (type === "down" && inBtn(px, py, 304, 416, 32)) { powerHeld = 1; presetPower = clamp(presetPower + 25, 120, 820); return; }
+        if (type === "down" && inBtn(px, py, 24, 416, 150)) { shoot(aimAng, presetPower); return; }
         if (type === "down" || type === "move") {
           const dx = px - cue().x, dy = py - cue().y;
           if (Math.hypot(dx, dy) > 24) aimAng = Math.atan2(dy, dx);
@@ -850,7 +852,11 @@ const pool = arcade({
           return ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter"].includes(e.key);
         }
         if (phase !== "aim") return false;
-        if (e.key === "ArrowLeft" || e.key === "ArrowRight") { keysHeld[e.key] = down; keysHeld.shift = e.shiftKey; return true; }
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+          keysHeld[e.key] = down; keysHeld.shift = e.shiftKey;
+          if (down && !e.repeat && e.key === "ArrowUp") presetPower = clamp(presetPower + 25, 120, 820);
+          if (down && !e.repeat && e.key === "ArrowDown") presetPower = clamp(presetPower - 25, 120, 820);
+          return true; }
         if (down && (e.key === "e" || e.key === "E")) { spinOpen = !spinOpen; spinPicked = false; return true; }
         if (down && (e.key === "q" || e.key === "Q")) { jumpArmed = !jumpArmed; return true; }
         if (down && (e.key === "r" || e.key === "R")) { spinX = 0; spinY = 0; return true; }
@@ -861,8 +867,7 @@ const pool = arcade({
           if (e.key.toLowerCase() === "s") spinY = clamp(spinY - .25, -.85, .85);
           return true; }
         if (e.key === " ") {
-          if (down && !e.repeat && !charge) charge = { power: 120, dir: 1 };
-          if (!down && charge) shoot(aimAng, charge.power);
+          if (down && !e.repeat) shoot(aimAng, presetPower);
           return true;
         }
         return false;
@@ -874,11 +879,8 @@ const pool = arcade({
           const sp = (keysHeld.shift ? .5 : 2.2) * dt;
           if (keysHeld.ArrowLeft) aimAng -= sp;
           if (keysHeld.ArrowRight) aimAng += sp;
-          if (charge) {
-            charge.power += charge.dir * 950 * dt;
-            if (charge.power >= 820) { charge.power = 820; charge.dir = -1; }
-            if (charge.power <= 120) { charge.power = 120; charge.dir = 1; }
-          }
+          if (keysHeld.ArrowUp || powerHeld > 0) presetPower = clamp(presetPower + 520 * dt, 120, 820);
+          if (keysHeld.ArrowDown || powerHeld < 0) presetPower = clamp(presetPower - 520 * dt, 120, 820);
         }
         if (over) { endT += dt; if (endT > 1.5) api.finish(result.score, result.win ? "win" : "loss", { title: result.win ? "VOCÊ VENCEU! 🎱" : "A IA VENCEU 🎱", lines: [result.why, "Suas bolas restantes: " + (groups.player ? remaining(groups.player) : 7)] }); return; }
         if (phase === "aim" && turn === "ai") { aiT -= dt; if (aiT <= 0) aiShoot(); return; }
@@ -995,7 +997,7 @@ const pool = arcade({
         if (turn === "player" && phase === "aim" && !over) {
           const dx = Math.cos(aimAng), dy = Math.sin(aimAng);
           // linha de mira = simulação exata da física (mesmo passo, atrito, curva e voo do pulo)
-          const spd0 = charge ? charge.power : 460;
+          const spd0 = presetPower;
           const simAir = jumpArmed ? .38 + spd0 / 1400 : 0;
           let px2 = cue().x, py2 = cue().y, vx2 = dx * spd0, vy2 = dy * spd0, tt = 0, hitBall = null, land = null;
           const pts = [], ground = [];
@@ -1056,7 +1058,7 @@ const pool = arcade({
             x.strokeStyle = "rgba(253,224,71,.45)"; x.lineWidth = 2; x.setLineDash([5, 6]); x.beginPath();
             x.moveTo(ex, ey); x.lineTo(ex + rx * 90, ey + ry * 90); x.stroke(); x.setLineDash([]);
           }
-          const pull = charge ? 10 + (charge.power - 120) / 700 * 46 : 10 + Math.sin(performance.now() / 500) * 3;
+          const pull = 10 + (presetPower - 120) / 700 * 46;
           const tx0 = cue().x - dx * (R + 6 + pull), ty0 = cue().y - dy * (R + 6 + pull);
           const tx1 = cue().x - dx * (R + 115 + pull), ty1 = cue().y - dy * (R + 115 + pull);
           x.strokeStyle = "#d6a35c"; x.lineWidth = 7; x.lineCap = "round"; x.beginPath(); x.moveTo(tx0, ty0); x.lineTo(tx1, ty1); x.stroke();
@@ -1075,12 +1077,14 @@ const pool = arcade({
           x.beginPath(); x.arc(a.x, a.y, Math.max(0, rr), 0, 7); x.fill();
           x.strokeStyle = "rgba(253,224,71," + (1 - k) + ")"; x.lineWidth = 2;
           x.beginPath(); x.arc(a.x, a.y, 17 + k * 14, 0, 7); x.stroke(); });
-        btnDraw(x, 24, 416, 150, charge ? "💪 SOLTA!" : "💪 FORÇA (segure)", "#facc15", over || turn !== "player" || phase !== "aim");
-        x.fillStyle = "rgba(2,6,23,.7)"; x.fillRect(190, 428, 140, 16);
-        if (charge) { const pg = x.createLinearGradient(190, 0, 330, 0); pg.addColorStop(0, "#4ade80"); pg.addColorStop(.6, "#facc15"); pg.addColorStop(1, "#ef4444");
-          x.fillStyle = pg; x.fillRect(190, 428, 140 * (charge.power - 120) / 700, 16); }
-        x.strokeStyle = "#475569"; x.lineWidth = 1.5; x.strokeRect(190, 428, 140, 16);
-        x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA", 260, 422);
+        btnDraw(x, 24, 416, 150, "💪 TACAR (Espaço)", "#facc15", over || turn !== "player" || phase !== "aim");
+        btnDraw(x, 182, 416, 32, "▼", "#38bdf8", over || turn !== "player" || phase !== "aim");
+        btnDraw(x, 304, 416, 32, "▲", "#f472b6", over || turn !== "player" || phase !== "aim");
+        x.fillStyle = "rgba(2,6,23,.7)"; x.fillRect(218, 428, 82, 16);
+        { const pg = x.createLinearGradient(218, 0, 300, 0); pg.addColorStop(0, "#4ade80"); pg.addColorStop(.6, "#facc15"); pg.addColorStop(1, "#ef4444");
+          x.fillStyle = pg; x.fillRect(218, 428, 82 * (presetPower - 120) / 700, 16); }
+        x.strokeStyle = "#475569"; x.lineWidth = 1.5; x.strokeRect(218, 428, 82, 16);
+        x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA " + Math.round((presetPower - 120) / 700 * 100) + "%", 259, 422);
         btnDraw(x, 340, 416, 80, spinOpen ? "🎯 EFEITO (E) ✓" : "🎯 EFEITO (E)", (spinX || spinY) ? "#f472b6" : "#a78bfa", over || turn !== "player" || phase !== "aim");
         btnDraw(x, 428, 416, 80, jumpArmed ? "🦘 PULO ✓" : "🦘 PULO", jumpArmed ? "#4ade80" : "#38bdf8", over || turn !== "player" || phase !== "aim");
         // seletor de efeito: toque onde quer bater na branca
