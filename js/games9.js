@@ -853,14 +853,14 @@ const pool = arcade({
             if (type === "down") { spinPicked = true; sfx(800, .05, "sine", .15); } return; }
           if (type === "down") return; // painel aberto: clique fora não mira nem taca
         }
-        if (type === "down" && inBtn(px, py, 340, 416, 80)) { spinOpen = !spinOpen; spinPicked = false; sfx(600, .06, "sine", .15); return; }
-        if (type === "down" && inBtn(px, py, 428, 416, 80)) { jumpArmed = !jumpArmed; sfx(600, .06, "sine", .15); return; }
+        if (type === "down" && inBtn(px, py, 312, 416, 92)) { spinOpen = !spinOpen; spinPicked = false; sfx(600, .06, "sine", .15); return; }
+        if (type === "down" && inBtn(px, py, 412, 416, 84)) { jumpArmed = !jumpArmed; sfx(600, .06, "sine", .15); return; }
         if ((type === "down" || type === "move") && Math.hypot(px - 562, py - 438) < 34) {
           spinX = clamp((px - 562) / 20, -.85, .85); spinY = clamp((438 - py) / 20, -.85, .85); return; }
         if (type === "up") powerHeld = 0;
-        if (type === "down" && inBtn(px, py, 182, 416, 32)) { powerHeld = -1; presetPower = clamp(presetPower - 10, 120, 820); return; }
-        if (type === "down" && inBtn(px, py, 304, 416, 32)) { powerHeld = 1; presetPower = clamp(presetPower + 10, 120, 820); return; }
-        if (type === "down" && inBtn(px, py, 24, 416, 150)) { shoot(aimAng, presetPower); return; }
+        if (type === "down" && inBtn(px, py, 132, 416, 34)) { powerHeld = -1; presetPower = clamp(presetPower - 10, 120, 820); return; }
+        if (type === "down" && inBtn(px, py, 270, 416, 34)) { powerHeld = 1; presetPower = clamp(presetPower + 10, 120, 820); return; }
+        if (type === "down" && inBtn(px, py, 14, 416, 110)) { shoot(aimAng, presetPower); return; }
         if (type === "down" || type === "move") {
           const dx = px - cue().x, dy = py - cue().y;
           if (Math.hypot(dx, dy) > 24) aimAng = Math.atan2(dy, dx);
@@ -1117,16 +1117,16 @@ const pool = arcade({
           x.beginPath(); x.arc(a.x, a.y, Math.max(0, rr), 0, 7); x.fill();
           x.strokeStyle = "rgba(253,224,71," + (1 - k) + ")"; x.lineWidth = 2;
           x.beginPath(); x.arc(a.x, a.y, 17 + k * 14, 0, 7); x.stroke(); });
-        btnDraw(x, 24, 416, 150, "💪 TACAR (Espaço)", "#facc15", over || turn !== "player" || phase !== "aim");
-        btnDraw(x, 182, 416, 32, "▼", "#38bdf8", over || turn !== "player" || phase !== "aim");
-        btnDraw(x, 304, 416, 32, "▲", "#f472b6", over || turn !== "player" || phase !== "aim");
-        x.fillStyle = "rgba(2,6,23,.7)"; x.fillRect(218, 428, 82, 16);
-        { const pg = x.createLinearGradient(218, 0, 300, 0); pg.addColorStop(0, "#4ade80"); pg.addColorStop(.6, "#facc15"); pg.addColorStop(1, "#ef4444");
-          x.fillStyle = pg; x.fillRect(218, 428, 82 * (presetPower - 120) / 700, 16); }
-        x.strokeStyle = "#475569"; x.lineWidth = 1.5; x.strokeRect(218, 428, 82, 16);
-        x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA " + Math.round((presetPower - 120) / 700 * 100) + "%", 259, 422);
-        btnDraw(x, 340, 416, 80, spinOpen ? "🎯 EFEITO (E) ✓" : "🎯 EFEITO (E)", (spinX || spinY) ? "#f472b6" : "#a78bfa", over || turn !== "player" || phase !== "aim");
-        btnDraw(x, 428, 416, 80, jumpArmed ? "🦘 PULO ✓" : "🦘 PULO", jumpArmed ? "#4ade80" : "#38bdf8", over || turn !== "player" || phase !== "aim");
+        btnDraw(x, 14, 416, 110, "💪 Espaço", "#facc15", over || turn !== "player" || phase !== "aim");
+        btnDraw(x, 132, 416, 34, "▼", "#38bdf8", over || turn !== "player" || phase !== "aim");
+        btnDraw(x, 270, 416, 34, "▲", "#f472b6", over || turn !== "player" || phase !== "aim");
+        x.fillStyle = "rgba(2,6,23,.7)"; x.fillRect(174, 428, 88, 16);
+        { const pg = x.createLinearGradient(174, 0, 262, 0); pg.addColorStop(0, "#4ade80"); pg.addColorStop(.6, "#facc15"); pg.addColorStop(1, "#ef4444");
+          x.fillStyle = pg; x.fillRect(174, 428, 88 * (presetPower - 120) / 700, 16); }
+        x.strokeStyle = "#475569"; x.lineWidth = 1.5; x.strokeRect(174, 428, 88, 16);
+        x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA " + Math.round((presetPower - 120) / 700 * 100) + "%", 218, 422);
+        btnDraw(x, 312, 416, 92, spinOpen ? "🎯 EFEITO ✓" : "🎯 EFEITO", (spinX || spinY) ? "#f472b6" : "#a78bfa", over || turn !== "player" || phase !== "aim");
+        btnDraw(x, 412, 416, 84, jumpArmed ? "🦘 ✓" : "🦘", jumpArmed ? "#4ade80" : "#38bdf8", over || turn !== "player" || phase !== "aim");
         // seletor de efeito: toque onde quer bater na branca
         x.fillStyle = "#e2e8f0"; x.font = "700 10px sans-serif"; x.fillText("EFEITO", 562, 408);
         const sg = x.createRadialGradient(554, 430, 4, 562, 438, 26);
@@ -1174,7 +1174,7 @@ const pool = arcade({
         const info = groups.player
           ? "Você: " + groups.player + " (" + remaining(groups.player) + " restantes)  •  IA: " + groups.ai + " (" + remaining(groups.ai) + ")"
           : "Mesa aberta: encaçape uma para definir os grupos";
-        x.font = "700 12px sans-serif"; x.fillText(info, 262, 468);
+        x.font = "700 11.5px sans-serif"; x.textAlign = "left"; x.fillText(info, 14, 472); x.textAlign = "center";
         if (spinOpen && turn === "player" && phase === "aim") {
           x.fillStyle = "rgba(2,6,23,.88)"; x.beginPath(); x.roundRect(150, 96, 340, 300, 20); x.fill();
           x.strokeStyle = "#a78bfa"; x.lineWidth = 3; x.stroke();
