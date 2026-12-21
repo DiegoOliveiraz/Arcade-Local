@@ -1042,15 +1042,19 @@ const pool = arcade({
             tt += sdt;
             const lift = simAir && tt < simAir ? Math.sin(Math.PI * tt / simAir) : 0;
             const airborne = simAir && tt < simAir && lift > .25;
-            if (spinX && tt < 1.6 && !airborne) { const curve = spinX * 300 * Math.exp(-tt * 1.6);
+            if (spinX && tt < 1.6 && !(simAir && tt < simAir)) { const curve = spinX * 300 * Math.exp(-tt * 1.6);
               vx2 += -dy * curve * sdt; vy2 += dx * curve * sdt; }
             px2 += vx2 * sdt; py2 += vy2 * sdt;
             const fr = Math.pow(.55, sdt); vx2 *= fr; vy2 *= fr;
             if (simAir && !land && tt >= simAir) land = [px2, py2];
             if (step % 6 === 0) { pts.push([px2, py2 - lift * 30]); ground.push([px2, py2]); }
-            if (!airborne) {
+            // descendo (tt >= 55% do voo) a branca já bate em bola, igual à física:
+            // a mira procura contato nessa fase também, senão a linha verde mente
+            if (!airborne || tt >= simAir * .55) {
               for (const b of balls) if (b.alive && b.num !== 0 && Math.hypot(b.x - px2, b.y - py2) < R * 2) { hitBall = b; break; }
               if (hitBall) break;
+            }
+            if (!airborne) {
               if (POCKETS.some(([qx, qy]) => Math.hypot(qx - px2, qy - py2) < 20)) break;
               if (px2 < TX + R || px2 > TX + TW - R || py2 < TY + R || py2 > TY + TH - R) break;
             }
