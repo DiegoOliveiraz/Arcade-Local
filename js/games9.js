@@ -683,7 +683,7 @@ const pool = arcade({
     const x = api.ctx, R = 11, TX = 56, TY = 66, TW = 528, TH = 322, CY = TY + TH / 2;
     const POCKETS = [[TX, TY], [TX + TW / 2, TY], [TX + TW, TY], [TX, TY + TH], [TX + TW / 2, TY + TH], [TX + TW, TY + TH]];
     let balls, turn, groups, phase, aimAng, charge, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit, breakShot, railAfter, breakRails, kitchen;
-    let spinX = 0, spinY = 0, jumpArmed = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0;
+    let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0;
     const cue = () => balls[0];
     const groupOf = num => num === 8 ? "8" : num < 8 ? "lisas" : "listras";
     const remaining = g => balls.filter(b => b.alive && groupOf(b.num) === g).length;
@@ -806,7 +806,7 @@ const pool = arcade({
     init();
     return {
       start() { init(); api.msg(matchMedia("(pointer:coarse)").matches ? "Sua vez: arraste para mirar, segure o botão FORÇA" : "Sua vez: setinhas miram, segure o Espaço para a força"); }, idle() { init(); },
-      dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, charge: charge ? charge.power : null, sink: sinkAnims.length, firstHit, spin: () => ({ spinX, spinY, jumpArmed, airDur }),
+      dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, charge: charge ? charge.power : null, sink: sinkAnims.length, firstHit, spin: () => ({ spinX, spinY, jumpArmed, airDur, spinOpen }),
         setSpin(x2, y2, j) { spinX = x2; spinY = y2; jumpArmed = !!j; },
         beginPlace() { turn = "player"; phase = "place"; cue().alive = true; }, kitchen, breakShot,
         setShot(o) { if (o.potted) pottedThisTurn = o.potted; scratch = !!o.scratch; firstHit = o.firstHit ?? null; railAfter = !!o.rail; breakShot = !!o.brk; turn = o.turn || "player"; phase = "rolling"; },
@@ -819,7 +819,10 @@ const pool = arcade({
           return;
         }
         if (phase !== "aim") return;
-        if (type === "down" && inBtn(px, py, 414, 416, 86)) { jumpArmed = !jumpArmed; sfx(600, .06, "sine", .15); return; }
+        if (spinOpen && (type === "down" || type === "move") && Math.hypot(px - 320, py - 246) < 84) {
+          spinX = clamp((px - 320) / 62, -.85, .85); spinY = clamp((246 - py) / 62, -.85, .85); return; }
+        if (type === "down" && inBtn(px, py, 340, 416, 80)) { spinOpen = !spinOpen; sfx(600, .06, "sine", .15); return; }
+        if (type === "down" && inBtn(px, py, 428, 416, 80)) { jumpArmed = !jumpArmed; sfx(600, .06, "sine", .15); return; }
         if ((type === "down" || type === "move") && Math.hypot(px - 562, py - 438) < 34) {
           spinX = clamp((px - 562) / 20, -.85, .85); spinY = clamp((438 - py) / 20, -.85, .85); return; }
         if (type === "down" && inBtn(px, py, 24, 416, 150)) { if (!charge) charge = { power: 120, dir: 1 }; return; }
@@ -983,43 +986,46 @@ const pool = arcade({
         }
         if (turn === "player" && phase === "aim" && !over) {
           const dx = Math.cos(aimAng), dy = Math.sin(aimAng);
-          // linha de mira até a primeira bola ou até a tabela, com os caminhos após o contato
-          let tHit = Infinity, hitBall = null;
-          for (const b of balls) {
-            if (!b.alive || b.num === 0) continue;
-            const ox = b.x - cue().x, oy = b.y - cue().y, proj = ox * dx + oy * dy;
-            if (proj <= 0) continue;
-            const d2 = ox * ox + oy * oy - proj * proj;
-            if (d2 < (R * 2) * (R * 2)) { const t = proj - Math.sqrt((R * 2) * (R * 2) - d2); if (t < tHit) { tHit = t; hitBall = b; } }
+          // linha de mira simulando a física: curva com o efeito lateral, para na bola/tabela
+          const spd0 = charge ? charge.power : 460;
+          let px2 = cue().x, py2 = cue().y, vx2 = dx * spd0, vy2 = dy * spd0, tt = 0, hitBall = null;
+          const pts = [[px2, py2]];
+          for (let step = 0; step < 220; step++) {
+            const sdt = .016; tt += sdt;
+            if (spinX && !jumpArmed) { const curve = spinX * 300 * Math.exp(-tt * 1.6);
+              vx2 += -dy * curve * sdt; vy2 += dx * curve * sdt; }
+            const fr = Math.pow(.32, sdt); vx2 *= fr; vy2 *= fr;
+            px2 += vx2 * sdt; py2 += vy2 * sdt;
+            if (step % 2 === 0) pts.push([px2, py2]);
+            if (!jumpArmed) for (const b of balls) if (b.alive && b.num !== 0 && Math.hypot(b.x - px2, b.y - py2) < R * 2) { hitBall = b; break; }
+            if (hitBall) break;
+            if (px2 < TX + R || px2 > TX + TW - R || py2 < TY + R || py2 > TY + TH - R) break;
+            if (Math.hypot(vx2, vy2) < 25) break;
           }
-          let tWall = Infinity;
-          if (dx > .001) tWall = Math.min(tWall, (TX + TW - R - cue().x) / dx);
-          if (dx < -.001) tWall = Math.min(tWall, (TX + R - cue().x) / dx);
-          if (dy > .001) tWall = Math.min(tWall, (TY + TH - R - cue().y) / dy);
-          if (dy < -.001) tWall = Math.min(tWall, (TY + R - cue().y) / dy);
-          const tEnd = Math.min(tHit, tWall);
-          const ex = cue().x + dx * tEnd, ey = cue().y + dy * tEnd;
-          x.strokeStyle = "rgba(253,224,71,.9)"; x.lineWidth = 2.5; x.setLineDash([7, 7]); x.beginPath();
-          x.moveTo(cue().x + dx * (R + 4), cue().y + dy * (R + 4)); x.lineTo(ex, ey); x.stroke(); x.setLineDash([]);
-          if (hitBall && tHit <= tWall) {
+          pts.push([px2, py2]);
+          const ex = px2, ey = py2;
+          x.strokeStyle = "rgba(253,224,71,.95)"; x.lineWidth = 2.5; x.setLineDash([7, 7]); x.beginPath();
+          pts.forEach(([qx, qy], i) => i ? x.lineTo(qx, qy) : x.moveTo(qx, qy));
+          x.stroke(); x.setLineDash([]);
+          const vl = Math.hypot(vx2, vy2) || 1, vdx = vx2 / vl, vdy = vy2 / vl;
+          if (hitBall) {
             x.strokeStyle = "rgba(255,255,255,.85)"; x.lineWidth = 2;
             x.beginPath(); x.arc(ex, ey, R, 0, 7); x.stroke();
             let nx = hitBall.x - ex, ny = hitBall.y - ey; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
-            // caminho da bola atingida
             x.strokeStyle = "#4ade80"; x.lineWidth = 3; x.setLineDash([5, 5]); x.beginPath();
             x.moveTo(hitBall.x, hitBall.y); x.lineTo(hitBall.x + nx * 150, hitBall.y + ny * 150); x.stroke(); x.setLineDash([]);
             x.fillStyle = "#4ade80"; x.beginPath(); x.arc(hitBall.x + nx * 150, hitBall.y + ny * 150, 5, 0, 7); x.fill();
-            // desvio da branca (tangente)
-            const dot = dx * nx + dy * ny;
-            let txv = dx - dot * nx, tyv = dy - dot * ny; const tl = Math.hypot(txv, tyv);
+            // desvio da branca + avanço/retrocesso do efeito
+            const dot = vdx * nx + vdy * ny;
+            let txv = vdx - dot * nx + dx * spinY * .9, tyv = vdy - dot * ny + dy * spinY * .9;
+            const tl = Math.hypot(txv, tyv);
             if (tl > .08) { txv /= tl; tyv /= tl;
               x.strokeStyle = "rgba(125,211,252,.9)"; x.lineWidth = 2.5; x.setLineDash([5, 5]); x.beginPath();
               x.moveTo(ex, ey); x.lineTo(ex + txv * 90, ey + tyv * 90); x.stroke(); x.setLineDash([]); }
           } else {
             x.fillStyle = "rgba(253,224,71,.35)"; x.beginPath(); x.arc(ex, ey, R, 0, 7); x.fill();
-            // reflexo na tabela
-            const rx = Math.abs(ex - (TX + R)) < 2 || Math.abs(ex - (TX + TW - R)) < 2 ? -dx : dx;
-            const ry = Math.abs(ey - (TY + R)) < 2 || Math.abs(ey - (TY + TH - R)) < 2 ? -dy : dy;
+            const rx = px2 <= TX + R + 2 || px2 >= TX + TW - R - 2 ? -vdx : vdx;
+            const ry = py2 <= TY + R + 2 || py2 >= TY + TH - R - 2 ? -vdy : vdy;
             x.strokeStyle = "rgba(253,224,71,.45)"; x.lineWidth = 2; x.setLineDash([5, 6]); x.beginPath();
             x.moveTo(ex, ey); x.lineTo(ex + rx * 90, ey + ry * 90); x.stroke(); x.setLineDash([]);
           }
@@ -1043,12 +1049,13 @@ const pool = arcade({
           x.strokeStyle = "rgba(253,224,71," + (1 - k) + ")"; x.lineWidth = 2;
           x.beginPath(); x.arc(a.x, a.y, 17 + k * 14, 0, 7); x.stroke(); });
         btnDraw(x, 24, 416, 150, charge ? "💪 SOLTA!" : "💪 FORÇA (segure)", "#facc15", over || turn !== "player" || phase !== "aim");
-        x.fillStyle = "rgba(2,6,23,.7)"; x.fillRect(190, 428, 210, 16);
-        if (charge) { const pg = x.createLinearGradient(190, 0, 400, 0); pg.addColorStop(0, "#4ade80"); pg.addColorStop(.6, "#facc15"); pg.addColorStop(1, "#ef4444");
-          x.fillStyle = pg; x.fillRect(190, 428, 210 * (charge.power - 120) / 700, 16); }
-        x.strokeStyle = "#475569"; x.lineWidth = 1.5; x.strokeRect(190, 428, 210, 16);
-        x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA", 295, 422);
-        btnDraw(x, 414, 416, 86, jumpArmed ? "🦘 PULO ✓" : "🦘 PULO", jumpArmed ? "#4ade80" : "#38bdf8", over || turn !== "player" || phase !== "aim");
+        x.fillStyle = "rgba(2,6,23,.7)"; x.fillRect(190, 428, 140, 16);
+        if (charge) { const pg = x.createLinearGradient(190, 0, 330, 0); pg.addColorStop(0, "#4ade80"); pg.addColorStop(.6, "#facc15"); pg.addColorStop(1, "#ef4444");
+          x.fillStyle = pg; x.fillRect(190, 428, 140 * (charge.power - 120) / 700, 16); }
+        x.strokeStyle = "#475569"; x.lineWidth = 1.5; x.strokeRect(190, 428, 140, 16);
+        x.fillStyle = "#e2e8f0"; x.font = "700 11px sans-serif"; x.textAlign = "center"; x.fillText("FORÇA", 260, 422);
+        btnDraw(x, 340, 416, 80, spinOpen ? "🎯 EFEITO ✓" : "🎯 EFEITO", (spinX || spinY) ? "#f472b6" : "#a78bfa", over || turn !== "player" || phase !== "aim");
+        btnDraw(x, 428, 416, 80, jumpArmed ? "🦘 PULO ✓" : "🦘 PULO", jumpArmed ? "#4ade80" : "#38bdf8", over || turn !== "player" || phase !== "aim");
         // seletor de efeito: toque onde quer bater na branca
         x.fillStyle = "#e2e8f0"; x.font = "700 10px sans-serif"; x.fillText("EFEITO", 562, 408);
         const sg = x.createRadialGradient(554, 430, 4, 562, 438, 26);
@@ -1097,6 +1104,27 @@ const pool = arcade({
           ? "Você: " + groups.player + " (" + remaining(groups.player) + " restantes)  •  IA: " + groups.ai + " (" + remaining(groups.ai) + ")"
           : "Mesa aberta: encaçape uma para definir os grupos";
         x.font = "700 12px sans-serif"; x.fillText(info, 262, 468);
+        if (spinOpen && turn === "player" && phase === "aim") {
+          x.fillStyle = "rgba(2,6,23,.88)"; x.beginPath(); x.roundRect(150, 96, 340, 300, 20); x.fill();
+          x.strokeStyle = "#a78bfa"; x.lineWidth = 3; x.stroke();
+          x.fillStyle = "#fff"; x.font = "900 19px sans-serif"; x.textAlign = "center";
+          x.fillText("🎯 Onde bater na branca?", 320, 132);
+          x.fillStyle = "#cbd5e1"; x.font = "600 13px sans-serif";
+          x.fillText("cima = avança  •  baixo = volta  •  lado = curva", 320, 154);
+          const sg2 = x.createRadialGradient(292, 218, 8, 320, 246, 78);
+          sg2.addColorStop(0, "#ffffff"); sg2.addColorStop(1, "#94a3b8");
+          x.fillStyle = sg2; x.beginPath(); x.arc(320, 246, 74, 0, 7); x.fill();
+          x.strokeStyle = "#475569"; x.lineWidth = 2; x.stroke();
+          x.strokeStyle = "rgba(100,116,139,.6)"; x.lineWidth = 1.5;
+          x.beginPath(); x.moveTo(246, 246); x.lineTo(394, 246); x.moveTo(320, 172); x.lineTo(320, 320); x.stroke();
+          x.fillStyle = "#ef4444"; x.beginPath(); x.arc(320 + spinX * 62, 246 - spinY * 62, 13, 0, 7); x.fill();
+          x.strokeStyle = "#fff"; x.lineWidth = 3; x.stroke();
+          x.fillStyle = "#fde047"; x.font = "800 14px sans-serif";
+          x.fillText(spinY > .2 ? "⬆ avanço" : spinY < -.2 ? "⬇ retrocesso" : spinX > .2 ? "➡ curva pra direita" : spinX < -.2 ? "⬅ curva pra esquerda" : "centro (sem efeito)", 320, 352);
+          x.fillStyle = "#94a3b8"; x.font = "600 12px sans-serif";
+          x.fillText("toque na bola e depois em EFEITO para fechar", 320, 376);
+          x.textAlign = "left";
+        }
       }
     };
   }
