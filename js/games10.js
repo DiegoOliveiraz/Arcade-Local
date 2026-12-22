@@ -178,14 +178,14 @@ const EMOJIS = {
 const CARTOON = new Set(["Bob Esponja","Hora de Aventura","Apenas um Show","Steven Universo","Gravity Falls","Rick and Morty","Os Simpsons","Ben 10","As Meninas Superpoderosas","Scooby-Doo","Tom e Jerry","Looney Tunes","Pica-Pau","O Laboratório de Dexter","Coragem, o Cão Covarde","Turma da Mônica","Disney","O Incrível Mundo de Gumball","Os Padrinhos Mágicos","Danny Phantom"]);
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const franquia = o => o.replace(/ (Clássico|Shippuden|Z|GT|Super)$/, "");
-const MAX = 10;
+const MAX = Infinity; // tentativas infinitas (pedido do Diego)
 
 function animedle(root, end) {
   root.innerHTML = "";
   const shell = document.createElement("div"); shell.className = "game-shell dle";
   shell.innerHTML = `
     <h3 class="dle-title">🎌 AnimeDLE</h3>
-    <p class="dle-sub">Descubra o personagem de anime ou desenho em até ${MAX} tentativas.
+    <p class="dle-sub">Descubra o personagem de anime ou desenho. Tentativas infinitas!
     Verde = igual · Amarelo = mesma franquia/tipo de obra · a seta do ano aponta pro ano certo.</p>
     <div class="dle-modes">
       <button type="button" data-mode="dia">📅 Personagem do dia</button>
@@ -253,7 +253,7 @@ function animedle(root, end) {
       over = true;
       msg.textContent = `😢 Acabaram as tentativas. Era ${t[0]} (${t[1]}).`;
       end(0, "loss", 0);
-    } else msg.textContent = `Tentativa ${tries}/${MAX} — faltam ${MAX - tries}.`;
+    } else msg.textContent = `Tentativa ${tries} — continua tentando!`;
   };
   shell.querySelector(".dle-go").onclick = () => guess(input.value);
   input.addEventListener("keydown", e => { if (e.key === "Enter") guess(input.value); });
