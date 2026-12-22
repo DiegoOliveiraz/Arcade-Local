@@ -978,6 +978,14 @@ function animedle(root, end, tipo) {
       : m === "frase" ? BASE.filter(c => FRASES[c[0]])
       : m === "emoji" ? BASE.filter(c => EMOJIS[c[0]]) : BASE;
     target = m === "dia" ? BASE[daySeed() % BASE.length] : pool[Math.random() * pool.length | 0];
+    if (m !== "dia") { // anti-repetição: já caiu recentemente? gira de novo até 3 vezes
+      let recentes = [];
+      try { recentes = JSON.parse(localStorage.getItem("dle-recentes-" + m) || "[]"); } catch (e) {}
+      for (let i = 0; i < 3 && recentes.includes(target[0]) && pool.length > recentes.length; i++)
+        target = pool[Math.random() * pool.length | 0];
+      recentes = [target[0], ...recentes.filter(n => n !== target[0])].slice(0, 12);
+      try { localStorage.setItem("dle-recentes-" + m, JSON.stringify(recentes)); } catch (e) {}
+    }
     shell.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
     clue.textContent = m === "fruta" ? `🍎 A fruta é: ${FRUITS[target[0]][0]} (${FRUITS[target[0]][1]}). Quem comeu?`
       : m === "tecnica" ? `⚡ A técnica é: ${TECNICAS[target[0]]}. De quem é?`
@@ -1042,8 +1050,17 @@ function animedle(root, end, tipo) {
       end(0, "loss", 0);
     } else msg.textContent = `Tentativa ${tries} — continua tentando!`;
   };
-  shell.querySelector(".dle-go").onclick = () => guess(input.value);
-  input.addEventListener("keydown", e => { if (e.key === "Enter") guess(input.value); });
+  const chuteTopo = () => { // Enter/Chutar pega a opção de cima (mais parecida)
+    const q = norm(input.value.trim());
+    if (!q) return;
+    const bate = c => norm(c[0]).includes(q) || outrosNomes(c).some(n => norm(n).includes(q));
+    const comeca = c => norm(c[0]).startsWith(q) || outrosNomes(c).some(n => norm(n).startsWith(q));
+    const hits = BASE.filter(c => bate(c) && !used.has(c[0]))
+      .sort((a, b) => (comeca(b) - comeca(a)) || a[0].localeCompare(b[0]));
+    guess(hits.length ? hits[0][0] : input.value);
+  };
+  shell.querySelector(".dle-go").onclick = chuteTopo;
+  input.addEventListener("keydown", e => { if (e.key === "Enter") chuteTopo(); });
   input.addEventListener("input", () => {
     const q = norm(input.value.trim());
     if (q.length < 1) { list.innerHTML = ""; return; }
