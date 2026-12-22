@@ -940,11 +940,12 @@ const pool = arcade({
             const airborne = b.num === 0 && airDur && airT < airDur && Math.sin(Math.PI * airT / airDur) > .25;
             for (const [px, py] of airborne ? [] : POCKETS) {
               const pd = Math.hypot(b.x - px, b.y - py);
-              if (pd < 18) {
+              const toward = pd > 0 && (b.vx * (px - b.x) + b.vy * (py - b.y)) / pd > 12; // só cai em movimento pra caçapa
+              if (pd < 17 && toward) {
                 b.alive = false; b.vx = b.vy = 0; sinkAnims.push({ x: px, y: py, num: b.num, t: 0 });
                 if (b.num === 0) scratch = true; else pottedThisTurn.push(b.num);
                 sfx(520, .12, "triangle", .25);
-              } else if (pd < 27 && spd > 4) { // boca puxa bem de leve, só quem passa raspando (sem sugar com efeito)
+              } else if (pd < 26 && spd > 70) { // boca puxa bem de leve, só quem passa raspando (sem sugar com efeito)
                 b.vx += (px - b.x) / pd * 130 * sdt; b.vy += (py - b.y) / pd * 130 * sdt;
               }
             }
