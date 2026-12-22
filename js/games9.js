@@ -814,9 +814,16 @@ const pool = arcade({
         return { d: Math.hypot(qx - (cue().x + vx * tt), qy - (cue().y + vy * tt)), tt }; };
       const blocker = balls.find(b => b.alive && b.num !== 0 && b !== best.b &&
         (() => { const r = segDist(b.x, b.y); return r.d < R * 2 - 2 && r.tt > .08 && r.tt < .92; })());
-      if (blocker && best.dCue > 90) { // bola no caminho: pula por cima
+      if (blocker && best.dCue > 90) { // bola no caminho: pula por cima, pousando no alvo
         opts.jump = true;
-        best.power = clamp(best.power + 140, 420, 820);
+        // força calibrada: distância de voo (com atrito) = até o ponto fantasma + um pouco
+        const distGhost = Math.hypot(best.gx - cue().x, best.gy - cue().y);
+        const flyDist = pw => { const e = effPower(pw), T = .38 + e / 1400, k = -Math.log(.55);
+          return e * (1 - Math.exp(-k * T)) / k; };
+        let lo = 120, hi = 820;
+        for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2;
+          if (flyDist(mid) < distGhost + 14) lo = mid; else hi = mid; }
+        best.power = clamp((lo + hi) / 2 * rnd(.96, 1.04), 200, 820); // variação justa
         api.msg("IA pulou a branca por cima! 🦘");
       } else if (best.cut < .22 && best.dPocket < 260) {
         opts.spinY = -.65; // tacada reta: retrocesso pra branca não seguir pra caçapa
@@ -828,7 +835,7 @@ const pool = arcade({
       } else if (Math.random() < .3) {
         opts.spinY = .5; // avanço pra posicionar a branca
       }
-      shoot(best.ang + rnd(-api.D.err, api.D.err), best.power, opts);
+      shoot(best.ang + rnd(-api.D.err, api.D.err) * (opts.jump ? .45 : 1), best.power, opts);
     };
     init();
     return {
