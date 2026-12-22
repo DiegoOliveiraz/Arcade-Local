@@ -965,14 +965,16 @@ const pool = arcade({
             if (d > 0 && d < R * 2) {
               const nx = dx / d, ny = dy / d, overlap = (R * 2 - d) / 2;
               a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
-              if (firstHit === null && (a.num === 0 || b.num === 0)) { firstHit = a.num === 0 ? b.num : a.num;
+              let firstContact = false;
+              if (firstHit === null && (a.num === 0 || b.num === 0)) { firstHit = a.num === 0 ? b.num : a.num; firstContact = true;
                 if (!spinKicked && shotSpin.y) { spinKicked = true; // avanço (cima) / retrocesso (baixo)
                   cue().vx += shotDir.x * shotSpin.y * 300; cue().vy += shotDir.y * shotSpin.y * 300; } }
               let rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-              if (landBoost && (a.num === 0 || b.num === 0)) { // pouso de raspão também empurra
+              if ((landBoost || firstContact) && (a.num === 0 || b.num === 0)) {
+                // primeiro contato sempre transfere força: bateu, a bola atingida anda
                 landBoost = false;
                 const spC = Math.hypot(cue().vx, cue().vy);
-                rel = Math.max(rel, spC * .55);
+                rel = Math.max(rel, spC * .6);
               }
               if (rel > 0) {
                 a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny;
