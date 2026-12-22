@@ -978,11 +978,11 @@ function animedle(root, end, tipo) {
       : m === "frase" ? BASE.filter(c => FRASES[c[0]])
       : m === "emoji" ? BASE.filter(c => EMOJIS[c[0]]) : BASE;
     target = m === "dia" ? BASE[daySeed() % BASE.length] : pool[Math.random() * pool.length | 0];
-    if (m !== "dia") { // anti-repetição: já caiu recentemente? gira de novo até 3 vezes
+    if (m !== "dia") { // anti-repetição em todos os modos (aleatório/fruta/técnica/frase/emoji)
       let recentes = [];
       try { recentes = JSON.parse(localStorage.getItem("dle-recentes-" + m) || "[]"); } catch (e) {}
-      for (let i = 0; i < 3 && recentes.includes(target[0]) && pool.length > recentes.length; i++)
-        target = pool[Math.random() * pool.length | 0];
+      const livres = pool.filter(c => !recentes.includes(c[0]));
+      if (livres.length) target = livres[Math.random() * livres.length | 0];
       recentes = [target[0], ...recentes.filter(n => n !== target[0])].slice(0, 12);
       try { localStorage.setItem("dle-recentes-" + m, JSON.stringify(recentes)); } catch (e) {}
     }
