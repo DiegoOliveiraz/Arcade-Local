@@ -698,16 +698,16 @@ const pool = arcade({
       api.hud(2, score);
     };
     const init = () => {
-      balls = [{ num: 0, x: TX + 120, y: CY, vx: 0, vy: 0, alive: true }];
+      balls = [{ num: 0, x: TX + 90, y: CY, vx: 0, vy: 0, alive: true }];
       const order = shuf([1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15]);
       let idx = 0;
       for (let row = 0; row < 5; row++) for (let i = 0; i <= row; i++) {
         const num = row === 2 && i === 1 ? 8 : order[idx++];
         balls.push({ num, x: TX + TW - 150 + row * (R * 1.78), y: CY + (i - row / 2) * (R * 2 + 1), vx: 0, vy: 0, alive: true });
       }
-      turn = "player"; groups = { player: null, ai: null }; phase = "aim"; aimAng = 0; keysHeld = {}; sinkAnims = []; stickT = 0;
+      turn = "player"; groups = { player: null, ai: null }; phase = "place"; aimAng = 0; keysHeld = {}; sinkAnims = []; stickT = 0;
       aiT = 0; over = false; endT = 0; result = null; pottedThisTurn = []; scratch = false; score = 0; firstHit = null;
-      breakShot = true; railAfter = false; breakRails = new Set(); kitchen = false;
+      breakShot = true; railAfter = false; breakRails = new Set(); kitchen = true;
       hudAll();
     };
     const effPower = p => p * (.55 + .85 * Math.pow(clamp((p - 120) / 700, 0, 1), 2)); // suave embaixo, pancada em 100%
@@ -839,7 +839,7 @@ const pool = arcade({
     };
     init();
     return {
-      start() { init(); api.msg(matchMedia("(pointer:coarse)").matches ? "Sua vez: arraste para mirar, ajuste a força com ↑↓ e toque em TACAR" : "Sua vez: setinhas miram, ↑↓ ajustam a força, Espaço taca"); }, idle() { init(); },
+      start() { init(); api.msg("Saída: posicione a branca atrás da linha branca e solte para confirmar"); }, idle() { init(); },
       dbg: () => ({ balls, turn, groups, phase, over, score, aimAng, presetPower, aiT, sink: sinkAnims.length, firstHit, spin: () => ({ spinX, spinY, jumpArmed, airDur, spinOpen }),
         setSpin(x2, y2, j) { spinX = x2; spinY = y2; jumpArmed = !!j; },
         beginPlace() { turn = "player"; phase = "place"; cue().alive = true; }, kitchen, breakShot,
@@ -1041,7 +1041,7 @@ const pool = arcade({
           x.strokeStyle = "#fde047"; x.lineWidth = 2.5; x.setLineDash([6, 6]);
           x.beginPath(); x.arc(cue().x, cue().y, R + 9 + Math.sin(performance.now() / 220) * 3, 0, 7); x.stroke(); x.setLineDash([]);
           x.fillStyle = "#fde047"; x.font = "800 16px sans-serif"; x.textAlign = "center";
-          x.fillText("Bola na mão: toque onde quer a branca", 320, TY - 34);
+          x.fillText(breakShot ? "Saída: posicione a branca atrás da linha" : "Bola na mão: toque onde quer a branca", 320, TY - 34);
         }
         if (turn === "player" && phase === "aim" && !over) {
           const dx = Math.cos(aimAng), dy = Math.sin(aimAng);
