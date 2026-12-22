@@ -945,8 +945,6 @@ const pool = arcade({
                 b.alive = false; b.vx = b.vy = 0; sinkAnims.push({ x: px, y: py, num: b.num, t: 0 });
                 if (b.num === 0) scratch = true; else pottedThisTurn.push(b.num);
                 sfx(520, .12, "triangle", .25);
-              } else if (pd < 26 && spd > 70) { // boca puxa bem de leve, só quem passa raspando (sem sugar com efeito)
-                b.vx += (px - b.x) / pd * 130 * sdt; b.vy += (py - b.y) / pd * 130 * sdt;
               }
             }
             if (!b.alive) continue;
