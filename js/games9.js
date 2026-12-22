@@ -940,12 +940,12 @@ const pool = arcade({
             const airborne = b.num === 0 && airDur && airT < airDur && Math.sin(Math.PI * airT / airDur) > .25;
             for (const [px, py] of airborne ? [] : POCKETS) {
               const pd = Math.hypot(b.x - px, b.y - py);
-              if (pd < 20) {
+              if (pd < 18) {
                 b.alive = false; b.vx = b.vy = 0; sinkAnims.push({ x: px, y: py, num: b.num, t: 0 });
                 if (b.num === 0) scratch = true; else pottedThisTurn.push(b.num);
                 sfx(520, .12, "triangle", .25);
-              } else if (pd < 32 && spd > 4) { // boca da caçapa puxa de leve a bola que passa bem perto
-                b.vx += (px - b.x) / pd * 420 * sdt; b.vy += (py - b.y) / pd * 420 * sdt;
+              } else if (pd < 27 && spd > 4) { // boca puxa bem de leve, só quem passa raspando (sem sugar com efeito)
+                b.vx += (px - b.x) / pd * 130 * sdt; b.vy += (py - b.y) / pd * 130 * sdt;
               }
             }
             if (!b.alive) continue;
@@ -1068,7 +1068,7 @@ const pool = arcade({
               if (hitBall) break;
             }
             if (!airborne) {
-              if (POCKETS.some(([qx, qy]) => Math.hypot(qx - px2, qy - py2) < 20)) break;
+              if (POCKETS.some(([qx, qy]) => Math.hypot(qx - px2, qy - py2) < 18)) break;
               if (px2 < TX + R || px2 > TX + TW - R || py2 < TY + R || py2 > TY + TH - R) break;
             }
             if (Math.hypot(vx2, vy2) < 6 && tt > simAir) break;
