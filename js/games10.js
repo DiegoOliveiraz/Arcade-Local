@@ -509,7 +509,7 @@ function animedle(root, end) {
   shell.innerHTML = `
     <h3 class="dle-title">🎌 AnimeDLE</h3>
     <p class="dle-sub">Descubra o personagem de anime ou desenho. Tentativas infinitas!
-    Verde = igual · Amarelo = mesma franquia/tipo de obra · a seta do ano aponta pro ano certo.</p>
+    Verde = igual · Amarelo = mesma franquia, obra diferente · a seta do ano aponta pro ano certo.</p>
     <div class="dle-modes">
       <button type="button" data-mode="dia">📅 Personagem do dia</button>
       <button type="button" data-mode="aleatorio">🎲 Aleatório</button>
@@ -570,8 +570,7 @@ function animedle(root, end) {
     if (used.has(g[0])) { msg.textContent = "Você já chutou " + g[0] + "."; return; }
     used.add(g[0]); tries++; paintHints();
     const t = target;
-    const obraCls = g[1] === t[1] ? "ok" : franquia(g[1]) === franquia(t[1]) ? "mid"
-      : CARTOON.has(g[1]) === CARTOON.has(t[1]) ? "mid" : "no";
+    const obraCls = g[1] === t[1] ? "ok" : franquia(g[1]) === franquia(t[1]) ? "mid" : "no";
     // mesma franquia, obra diferente: degradê verdinho + seta (antes/depois na cronologia)
     const obraDir = obraCls === "mid" && franquia(g[1]) === franquia(t[1]) && ORDEM_OBRA[g[1]] !== undefined
       ? (ORDEM_OBRA[t[1]] < ORDEM_OBRA[g[1]] ? " ⬇" : " ⬆") : "";
