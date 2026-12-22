@@ -208,7 +208,7 @@ body{background:#0b1220}
 }
 
 /* AnimeDLE */
-.dle{align-items:stretch;max-width:860px;margin:0 auto;width:100%}
+.dle{align-items:stretch;max-width:none;margin:0 auto;width:100%}
 .dle-title{font-size:30px;text-align:center;margin:6px 0 2px}
 .dle-sub{text-align:center;color:var(--muted);margin:0 0 12px}
 .dle-modes{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
@@ -220,7 +220,7 @@ body{background:#0b1220}
 .dle-list button{padding:10px 14px;text-align:left;border:1px solid var(--line);background:#0f172a;color:var(--text);cursor:pointer;font-weight:700}
 .dle-list button small{color:var(--muted);font-weight:600}
 .dle-msg{text-align:center;font-weight:800;min-height:24px;margin:12px 0}
-.dle-table{overflow-x:auto}
+.dle-table{overflow-x:visible;width:100%}
 .dle-table table{width:100%;border-collapse:separate;border-spacing:4px}
 .dle-table th{color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:4px}
 .dle-table td{padding:10px 8px;border-radius:10px;text-align:center;font-weight:700;background:rgba(30,41,59,.75);color:#e2e8f0}
@@ -231,9 +231,10 @@ body{background:#0b1220}
 .dle-hints button{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:800;cursor:pointer}
 .dle-hints button:disabled{opacity:.45;cursor:not-allowed}
 /* AnimeDLE estilo Onepiecedle: quadradinhos */
-.dle-table table{border-spacing:6px;min-width:760px}
+.dle-table table{border-spacing:5px;min-width:0;width:100%;table-layout:fixed}
 .dle-table th{color:var(--text);font-size:13px;font-weight:900;letter-spacing:.5px}
-.dle-table td{height:86px;min-width:86px;border-radius:10px;font-size:15px;padding:8px 6px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.dle-table td{height:82px;min-width:0;border-radius:10px;font-size:clamp(11px,1.35vw,16px);padding:6px 4px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.35);word-break:break-word;overflow-wrap:anywhere}
+.dle-table td img{max-width:100%;height:auto}
 .dle-table td.ok{background:#22a35a;color:#fff}
 .dle-table td.mid{background:#e8c832;color:#1c1917}
 .dle-table td.no{background:#d92b2b;color:#fff}
