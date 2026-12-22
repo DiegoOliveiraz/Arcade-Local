@@ -1024,9 +1024,7 @@ function animedle(root, end, tipo) {
     // mesma franquia, obra diferente: degradê verdinho + seta (antes/depois na cronologia)
     const obraDir = obraCls === "mid" && franquia(g[1]) === franquia(t[1]) && ORDEM_OBRA[g[1]] !== undefined
       ? (ORDEM_OBRA[t[1]] < ORDEM_OBRA[g[1]] ? " ⬇" : " ⬆") : "";
-    const obraCell = obraDir
-      ? `<td class="mid" style="background:linear-gradient(180deg,#e8c832 55%,#22a35a)">${g[1]}${obraDir}</td>`
-      : cell(g[1], obraCls);
+    const obraCell = cell(g[1] + obraDir, obraCls); // só amarelo + setinha (sem degradê)
     const anoTxt = g[5] + (g[5] === t[5] ? "" : g[5] < t[5] ? " ⬆" : " ⬇");
     if (!table.querySelector("table"))
       table.innerHTML = "<table><thead><tr><th></th><th>Personagem</th><th>Obra</th><th>Gênero</th><th>Cabelo</th><th>Tipo</th><th>Ano</th><th>Arco de estreia</th><th>Afiliação</th><th>Poder</th></tr></thead><tbody></tbody></table>";
