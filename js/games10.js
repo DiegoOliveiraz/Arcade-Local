@@ -259,8 +259,10 @@ function animedle(root, end) {
   input.addEventListener("keydown", e => { if (e.key === "Enter") guess(input.value); });
   input.addEventListener("input", () => {
     const q = norm(input.value.trim());
-    if (q.length < 2) { list.innerHTML = ""; return; }
-    const hits = CHARS.filter(c => norm(c[0]).includes(q) && !used.has(c[0])).slice(0, 8);
+    if (q.length < 1) { list.innerHTML = ""; return; }
+    const hits = CHARS.filter(c => norm(c[0]).includes(q) && !used.has(c[0]))
+      .sort((a, b) => (norm(b[0]).startsWith(q) - norm(a[0]).startsWith(q)) || a[0].localeCompare(b[0]))
+      .slice(0, 8); // primeiro quem começa com a letra, depois quem tem no nome
     list.innerHTML = hits.map(c => `<button type="button">${c[0]} <small>${c[1]}</small></button>`).join("");
     list.querySelectorAll("button").forEach((b, i) => b.onclick = () => guess(hits[i][0]));
   });
