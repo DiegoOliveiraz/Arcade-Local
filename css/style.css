@@ -227,3 +227,6 @@ body{background:#0b1220}
 .dle-table td.ok{background:#15803d;color:#fff}
 .dle-table td.mid{background:#a16207;color:#fff}
 .dle-table td.no{background:rgba(30,41,59,.75)}
+.dle-hints{display:flex;gap:10px;justify-content:center;margin:12px 0 0;flex-wrap:wrap}
+.dle-hints button{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:800;cursor:pointer}
+.dle-hints button:disabled{opacity:.45;cursor:not-allowed}
