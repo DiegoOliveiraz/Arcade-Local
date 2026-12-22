@@ -160,6 +160,21 @@ const FRASES = {
   "Rick Sanchez": "\"Wubba lubba dub dub!\"", "Pernalonga": "\"E aí, velhinho?\"",
 };
 
+
+const EMOJIS = {
+  "Naruto Uzumaki": "🍥🦊🍜", "Sasuke Uchiha": "⚡👁️🐍", "Kakashi Hatake": "📖🐶⚡",
+  "Itachi Uchiha": "🐦‍⬛👁️🔥", "Gaara": "🏜️🦝❤️", "Monkey D. Luffy": "👒🏴‍☠️🍖",
+  "Roronoa Zoro": "⚔️⚔️⚔️🍶", "Sanji": "🦵🔥👨‍🍳", "Nami": "🍊⛈️🗺️",
+  "Tony Tony Chopper": "🦌🍭🩺", "Brook": "💀🎻☕", "Goku": "🐉☁️💥",
+  "Vegeta": "👑💥😤", "Piccolo": "🟢👂🧘", "Freeza": "👽💜🌌", "Majin Boo": "🍬🩷😋",
+  "Tanjiro Kamado": "🌊🎴👺", "Nezuko Kamado": "🎋👹💤", "Zenitsu Agatsuma": "⚡😱💤",
+  "Inosuke Hashibira": "🐗⚔️⚔️", "Satoru Gojo": "🕶️♾️🤞", "Yuji Itadori": "👊🩸🐯",
+  "Eren Yeager": "🧱👹🗝️", "Levi Ackerman": "🧹⚔️☕", "Denji": "🪚🐶🍞",
+  "Guts": "🗡️🌑🐺", "Saitama": "👨‍🦲👊🥚", "Pikachu": "⚡🐭🔴",
+  "Bob Esponja": "🧽🍔🌊", "Homer Simpson": "🍩🍺🛋️", "Rick Sanchez": "🧪🌀🍺",
+  "Ben Tennyson": "⌚👽💚", "Scooby-Doo": "🐶🔍🍪", "Mônica": "🐰🔴💪",
+};
+
 const CARTOON = new Set(["Bob Esponja","Hora de Aventura","Apenas um Show","Steven Universo","Gravity Falls","Rick and Morty","Os Simpsons","Ben 10","As Meninas Superpoderosas","Scooby-Doo","Tom e Jerry","Looney Tunes","Pica-Pau","O Laboratório de Dexter","Coragem, o Cão Covarde","Turma da Mônica","Disney","O Incrível Mundo de Gumball","Os Padrinhos Mágicos","Danny Phantom"]);
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const franquia = o => o.replace(/ (Clássico|Shippuden|Z|GT|Super)$/, "");
@@ -178,6 +193,7 @@ function animedle(root, end) {
       <button type="button" data-mode="fruta">🍎 Fruta do Diabo</button>
       <button type="button" data-mode="tecnica">⚡ Técnica</button>
       <button type="button" data-mode="frase">💬 Frase</button>
+      <button type="button" data-mode="emoji">😀 Emoji</button>
     </div>
     <div class="dle-search">
       <input type="text" placeholder="Digite o nome do personagem..." autocomplete="off">
@@ -196,13 +212,15 @@ function animedle(root, end) {
     mode = m; tries = 0; over = false; used.clear(); table.innerHTML = ""; input.value = ""; list.innerHTML = "";
     const pool = m === "fruta" ? CHARS.filter(c => FRUITS[c[0]])
       : m === "tecnica" ? CHARS.filter(c => TECNICAS[c[0]])
-      : m === "frase" ? CHARS.filter(c => FRASES[c[0]]) : CHARS;
+      : m === "frase" ? CHARS.filter(c => FRASES[c[0]])
+      : m === "emoji" ? CHARS.filter(c => EMOJIS[c[0]]) : CHARS;
     target = m === "dia" ? CHARS[daySeed() % CHARS.length] : pool[Math.random() * pool.length | 0];
     shell.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
     msg.textContent = m === "dia" ? "Personagem do dia: boa sorte!"
       : m === "fruta" ? `🍎 A fruta é: ${FRUITS[target[0]][0]} (${FRUITS[target[0]][1]}). Quem comeu?`
       : m === "tecnica" ? `⚡ A técnica é: ${TECNICAS[target[0]]}. De quem é?`
       : m === "frase" ? `💬 Quem disse: ${FRASES[target[0]]}`
+      : m === "emoji" ? `😀 Quem é: ${EMOJIS[target[0]]}`
       : "Personagem aleatório: boa sorte!";
     input.focus();
   };
