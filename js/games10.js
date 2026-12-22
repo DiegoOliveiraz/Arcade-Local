@@ -5,18 +5,18 @@ const A = window.ArcadeGames;
 // [nome, obra, gênero, cabelo, tipo, ano de estreia, arco de estreia]
 const CHARS = [
 // Naruto Clássico / Shippuden
-["Naruto Uzumaki","Naruto Shippuden","M","Loiro","Humano",2002,"Prólogo — País das Ondas","Time 7 / Konoha","Rasengan"],["Sasuke Uchiha","Naruto Shippuden","M","Preto","Humano",2002,"Prólogo — País das Ondas","Time 7 / Clã Uchiha","Chidori"],
-["Sakura Haruno","Naruto Shippuden","F","Rosa","Humano",2002,"Prólogo — País das Ondas","Time 7 / Konoha","Força monstruosa"],["Kakashi Hatake","Naruto Clássico","M","Cinza","Humano",2002,"Prólogo — País das Ondas","Time 7 / Konoha","Sharingan / Chidori"],
-["Itachi Uchiha","Naruto Shippuden","M","Preto","Humano",2003,"Busca por Tsunade","Akatsuki","Tsukuyomi"],["Madara Uchiha","Naruto Shippuden","M","Preto","Humano",2013,"Grande Guerra Ninja","Clã Uchiha","Susanoo"],
+["Naruto Uzumaki","Naruto Clássico","M","Loiro","Humano",2002,"Prólogo — País das Ondas","Time 7 / Konoha","Rasengan"],["Sasuke Uchiha","Naruto Clássico","M","Preto","Humano",2002,"Prólogo — País das Ondas","Time 7 / Clã Uchiha","Chidori"],
+["Sakura Haruno","Naruto Clássico","F","Rosa","Humano",2002,"Prólogo — País das Ondas","Time 7 / Konoha","Força monstruosa"],["Kakashi Hatake","Naruto Clássico","M","Cinza","Humano",2002,"Prólogo — País das Ondas","Time 7 / Konoha","Sharingan / Chidori"],
+["Itachi Uchiha","Naruto Clássico","M","Preto","Humano",2003,"Busca por Tsunade","Akatsuki","Tsukuyomi"],["Madara Uchiha","Naruto Shippuden","M","Preto","Humano",2013,"Grande Guerra Ninja","Clã Uchiha","Susanoo"],
 ["Obito Uchiha","Naruto Shippuden","M","Preto","Humano",2009,"Kakashi Gaiden","Akatsuki","Kamui"],["Jiraiya","Naruto Clássico","M","Branco","Humano",2002,"Exame Chunin","Sannin Lendários","Modo Sábio"],
 ["Tsunade","Naruto Clássico","F","Loiro","Humano",2003,"Busca por Tsunade","Sannin Lendários","Força / Cura"],["Orochimaru","Naruto Clássico","M","Preto","Humano",2002,"Exame Chunin","Sannin Lendários","Cobras / Edo Tensei"],
 ["Gaara","Naruto Clássico","M","Vermelho","Humano",2002,"Exame Chunin","Areia / Kazekage","Controle de areia"],["Rock Lee","Naruto Clássico","M","Preto","Humano",2002,"Exame Chunin","Time Guy / Konoha","Taijutsu / Oito Portões"],
-["Neji Hyuga","Naruto Clássico","M","Castanho","Humano",2002,"Exame Chunin","Clã Hyuga / Konoha","Byakugan / Juken"],["Hinata Hyuga","Naruto Shippuden","F","Azul","Humano",2002,"Exame Chunin","Clã Hyuga / Konoha","Byakugan"],
-["Shikamaru Nara","Naruto Shippuden","M","Preto","Humano",2002,"Exame Chunin","Time 10 / Konoha","Manipulação de sombras"],["Pain","Naruto Shippuden","M","Laranja","Humano",2007,"Perseguição a Itachi","Akatsuki","Rinnegan"],
+["Neji Hyuga","Naruto Clássico","M","Castanho","Humano",2002,"Exame Chunin","Clã Hyuga / Konoha","Byakugan / Juken"],["Hinata Hyuga","Naruto Clássico","F","Azul","Humano",2002,"Exame Chunin","Clã Hyuga / Konoha","Byakugan"],
+["Shikamaru Nara","Naruto Clássico","M","Preto","Humano",2002,"Exame Chunin","Time 10 / Konoha","Manipulação de sombras"],["Pain","Naruto Shippuden","M","Laranja","Humano",2007,"Perseguição a Itachi","Akatsuki","Rinnegan"],
 ["Konan","Naruto Shippuden","F","Azul","Humano",2007,"Perseguição a Itachi","Akatsuki","Papel"],["Deidara","Naruto Shippuden","M","Loiro","Humano",2007,"Resgate do Kazekage","Akatsuki","Argila explosiva"],
-["Sasori","Naruto Shippuden","M","Vermelho","Humano",2007,"Resgate do Kazekage","Akatsuki","Marionetes"],["Kisame Hoshigaki","Naruto Shippuden","M","Azul","Humano",2003,"Busca por Tsunade","Akatsuki","Samehada / Água"],
-["Minato Namikaze","Naruto Shippuden","M","Loiro","Humano",2009,"Kakashi Gaiden","Konoha / Hokage","Hiraishin"],["Hashirama Senju","Naruto Shippuden","M","Preto","Humano",2003,"Invasão de Konoha","Konoha / Hokage","Mokuton"],
-["Kurama","Naruto Shippuden","M","Laranja","Bijuu",2002,"Prólogo — País das Ondas","Bijuu","Chakra da Raposa"],["Haku","Naruto Clássico","M","Preto","Humano",2002,"País das Ondas","Zabuza","Hyoton (gelo)"],
+["Sasori","Naruto Shippuden","M","Vermelho","Humano",2007,"Resgate do Kazekage","Akatsuki","Marionetes"],["Kisame Hoshigaki","Naruto Clássico","M","Azul","Humano",2003,"Busca por Tsunade","Akatsuki","Samehada / Água"],
+["Minato Namikaze","Naruto Clássico","M","Loiro","Humano",2009,"Kakashi Gaiden","Konoha / Hokage","Hiraishin"],["Hashirama Senju","Naruto Clássico","M","Preto","Humano",2003,"Invasão de Konoha","Konoha / Hokage","Mokuton"],
+["Kurama","Naruto Clássico","M","Laranja","Bijuu",2002,"Prólogo — País das Ondas","Bijuu","Chakra da Raposa"],["Haku","Naruto Clássico","M","Preto","Humano",2002,"País das Ondas","Zabuza","Hyoton (gelo)"],
 ["Zabuza Momochi","Naruto Clássico","M","Preto","Humano",2002,"País das Ondas","Sete Espadachins da Névoa","Kirigakure / Kubikiribocho"],["Killer Bee","Naruto Shippuden","M","Loiro","Humano",2008,"Invasão de Pain","Kumogakure","Gyuki / Espadas"],
 // One Piece
 ["Monkey D. Luffy","One Piece","M","Preto","Humano",1999,"East Blue","Chapéu de Palha","Gomu Gomu / Gear 5"],["Roronoa Zoro","One Piece","M","Verde","Humano",1999,"East Blue","Chapéu de Palha","Santoryu"],
@@ -214,34 +214,152 @@ const EMOJIS = {
 };
 
 
-// Avatar desenhado de cada personagem (SVG gerado: cabelo, cor, tipo)
+// Avatar desenhado de cada personagem (SVG com traços marcantes)
 const HAIR_HEX = { Preto:"#1f2937", Loiro:"#facc15", Rosa:"#f9a8d4", Cinza:"#9ca3af", Branco:"#f8fafc",
   Vermelho:"#dc2626", Castanho:"#92400e", Azul:"#2563eb", Laranja:"#f97316", Verde:"#16a34a",
   Roxo:"#7c3aed", Amarelo:"#fde047", Careca:null };
+// traços por personagem: [pele, cabelo, extra svg]
+const LOOK = {
+  "Freeza": ["#f8fafc", null, '<ellipse cx="43" cy="30" rx="17" ry="13" fill="#7c3aed"/><circle cx="35" cy="46" r="3" fill="#dc2626"/><circle cx="51" cy="46" r="3" fill="#dc2626"/>'],
+  "Goku": ["#fcd9b8", "#111827", '<rect x="24" y="66" width="38" height="20" fill="#f97316"/>'],
+  "Vegeta": ["#fcd9b8", "#111827", '<path d="M28 34 L43 8 L58 34 Q43 24 28 34Z" fill="#111827"/><rect x="24" y="66" width="38" height="20" fill="#1d4ed8"/>'],
+  "Piccolo": ["#4ade80", null, '<path d="M20 34 L8 26 L20 46Z" fill="#4ade80"/><path d="M66 34 L78 26 L66 46Z" fill="#4ade80"/><ellipse cx="43" cy="24" rx="16" ry="8" fill="#f8fafc"/>'],
+  "Cell": ["#65a30d", null, '<path d="M28 30 L24 8 L40 24Z" fill="#365314"/><path d="M58 30 L62 8 L46 24Z" fill="#365314"/>'],
+  "Majin Boo": ["#f9a8d4", null, '<path d="M43 22 Q48 6 58 10" stroke="#f9a8d4" stroke-width="7" fill="none" stroke-linecap="round"/>'],
+  "Jiren": ["#d6d3d1", null, '<circle cx="35" cy="46" r="3.5" fill="#111827"/><circle cx="51" cy="46" r="3.5" fill="#111827"/>'],
+  "Beerus": ["#a78bfa", null, '<path d="M26 30 L20 4 L38 22Z" fill="#a78bfa"/><path d="M60 30 L66 4 L48 22Z" fill="#a78bfa"/>'],
+  "Broly": ["#fcd9b8", "#111827", '<rect x="22" y="64" width="42" height="22" fill="#365314"/>'],
+  "Monkey D. Luffy": ["#fcd9b8", "#111827", '<ellipse cx="43" cy="26" rx="30" ry="8" fill="#fde68a"/><rect x="28" y="14" width="30" height="12" rx="5" fill="#fcd34d"/><rect x="28" y="22" width="30" height="4" fill="#dc2626"/><path d="M30 52 l6 6 M36 52 l-6 6" stroke="#92400e" stroke-width="2"/>'],
+  "Roronoa Zoro": ["#fcd9b8", "#16a34a", '<path d="M31 40 L31 52" stroke="#92400e" stroke-width="2.5"/>'],
+  "Sanji": ["#fcd9b8", "#facc15", '<path d="M20 34 Q43 16 66 34 L66 48 Q50 30 20 44Z" fill="#facc15"/>'],
+  "Tony Tony Chopper": ["#fcd9b8", "#92400e", '<rect x="26" y="10" width="34" height="18" rx="8" fill="#ec4899"/><circle cx="43" cy="52" r="4" fill="#2563eb"/>'],
+  "Brook": ["#f8fafc", "#111827", '<circle cx="34" cy="45" r="6" fill="#111827"/><circle cx="52" cy="45" r="6" fill="#111827"/>'],
+  "Shanks": ["#fcd9b8", "#dc2626", '<path d="M28 40 l8 10 M34 38 l8 10 M40 36 l8 10" stroke="#92400e" stroke-width="2"/>'],
+  "Naruto Uzumaki": ["#fcd9b8", "#facc15", '<rect x="22" y="30" width="42" height="9" fill="#2563eb"/><rect x="34" y="31" width="18" height="7" fill="#d1d5db"/><path d="M24 52 h10 M24 57 h10 M52 52 h10 M52 57 h10" stroke="#92400e" stroke-width="1.8"/>'],
+  "Sasuke Uchiha": ["#f8e3c8", "#111827", '<circle cx="35" cy="46" r="3.5" fill="#dc2626"/><circle cx="51" cy="46" r="3.5" fill="#7c3aed"/>'],
+  "Kakashi Hatake": ["#fcd9b8", "#d1d5db", '<rect x="24" y="30" width="38" height="9" fill="#111827" transform="rotate(-8 43 34)"/><path d="M24 54 h38 v16 h-38Z" fill="#374151"/>'],
+  "Itachi Uchiha": ["#f8e3c8", "#111827", '<circle cx="35" cy="46" r="3.5" fill="#dc2626"/><circle cx="51" cy="46" r="3.5" fill="#dc2626"/><path d="M30 54 l-3 8 M56 54 l3 8" stroke="#92400e" stroke-width="2"/>'],
+  "Gaara": ["#f8e3c8", "#dc2626", '<text x="28" y="36" font-size="13" font-weight="bold" fill="#dc2626" font-family="sans-serif">愛</text>'],
+  "Rock Lee": ["#fcd9b8", "#111827", '<ellipse cx="43" cy="28" rx="22" ry="12" fill="#111827"/><rect x="24" y="66" width="38" height="20" fill="#16a34a"/>'],
+  "Pain": ["#f8e3c8", "#f97316", '<circle cx="30" cy="44" r="2" fill="#111827"/><circle cx="56" cy="44" r="2" fill="#111827"/><circle cx="43" cy="60" r="2" fill="#111827"/>'],
+  "Tanjiro Kamado": ["#fcd9b8", "#7f1d1d", '<rect x="24" y="24" width="10" height="16" rx="3" fill="#f8fafc"/><rect x="52" y="24" width="10" height="16" rx="3" fill="#f8fafc"/>'],
+  "Nezuko Kamado": ["#fde8d8", "#111827", '<rect x="32" y="52" width="22" height="9" rx="4" fill="#65a30d"/>'],
+  "Zenitsu Agatsuma": ["#fcd9b8", "#facc15", '<path d="M22 40 Q43 18 64 40 L64 34 Q43 22 22 34Z" fill="#facc15"/>'],
+  "Inosuke Hashibira": ["#fcd9b8", null, '<ellipse cx="43" cy="44" rx="25" ry="26" fill="#9ca3af"/><circle cx="34" cy="42" r="4" fill="#2563eb"/><circle cx="52" cy="42" r="4" fill="#2563eb"/><ellipse cx="43" cy="56" rx="9" ry="6" fill="#f9a8d4"/>'],
+  "Guts": ["#e8c39a", "#111827", '<path d="M31 40 L31 52" stroke="#92400e" stroke-width="2.5"/><rect x="24" y="66" width="38" height="20" fill="#111827"/>'],
+  "Griffith": ["#fde8d8", "#f8fafc", '<path d="M18 78 V36 Q18 12 43 12 Q68 12 68 36 V78 H56 V40 Q56 25 43 25 Q30 25 30 40 V78Z" fill="#f8fafc"/>'],
+  "Denji": ["#fcd9b8", "#facc15", '<rect x="40" y="6" width="6" height="20" fill="#9ca3af"/>'],
+  "Pochita": ["#fb923c", null, '<rect x="40" y="8" width="6" height="18" fill="#9ca3af"/><circle cx="35" cy="46" r="3" fill="#111827"/><circle cx="51" cy="46" r="3" fill="#111827"/>'],
+  "Satoru Gojo": ["#fde8d8", "#f8fafc", '<rect x="22" y="40" width="42" height="11" rx="5" fill="#111827"/>'],
+  "Yuji Itadori": ["#fcd9b8", "#f9a8d4", '<path d="M28 54 l6 5 M58 54 l-6 5" stroke="#92400e" stroke-width="2"/>'],
+  "Eren Yeager": ["#fcd9b8", "#92400e", '<circle cx="35" cy="46" r="3.5" fill="#16a34a"/><circle cx="51" cy="46" r="3.5" fill="#16a34a"/>'],
+  "Levi Ackerman": ["#f8e3c8", "#111827", '<path d="M24 52 h38 v14 h-38Z" fill="#f8fafc" opacity=".85"/>'],
+  "Saitama": ["#fcd9b8", null, '<rect x="24" y="66" width="38" height="20" fill="#facc15"/><rect x="38" y="66" width="10" height="20" fill="#f8fafc"/>'],
+  "Pikachu": ["#fde047", null, '<path d="M26 28 L14 4 L36 20Z" fill="#fde047"/><path d="M60 28 L72 4 L50 20Z" fill="#fde047"/><circle cx="26" cy="54" r="6" fill="#dc2626"/><circle cx="60" cy="54" r="6" fill="#dc2626"/>'],
+  "Bob Esponja": ["#fde047", null, '<rect x="18" y="18" width="50" height="52" rx="6" fill="#fde047"/><circle cx="35" cy="42" r="7" fill="#fff"/><circle cx="51" cy="42" r="7" fill="#fff"/><rect x="36" y="58" width="6" height="8" fill="#fff"/><rect x="44" y="58" width="6" height="8" fill="#fff"/>'],
+  "Homer Simpson": ["#fde047", null, '<circle cx="35" cy="44" r="7" fill="#fff"/><circle cx="51" cy="44" r="7" fill="#fff"/><ellipse cx="43" cy="60" rx="13" ry="7" fill="#fde68a"/>'],
+  "Mickey Mouse": ["#fcd9b8", null, '<circle cx="24" cy="18" r="13" fill="#111827"/><circle cx="62" cy="18" r="13" fill="#111827"/>'],
+  "Pato Donald": ["#f8fafc", null, '<ellipse cx="43" cy="56" rx="16" ry="8" fill="#f97316"/><rect x="28" y="14" width="30" height="12" rx="5" fill="#2563eb"/>'],
+  "Scooby-Doo": ["#b45309", null, '<path d="M24 30 L18 10 L38 22Z" fill="#92400e"/><path d="M62 30 L68 10 L48 22Z" fill="#92400e"/><ellipse cx="43" cy="56" rx="12" ry="8" fill="#d6a05a"/>'],
+  "Mônica": ["#fcd9b8", "#111827", '<rect x="24" y="66" width="38" height="20" fill="#dc2626"/>'],
+  "Ben Tennyson": ["#fcd9b8", "#92400e", '<rect x="24" y="66" width="38" height="20" fill="#16a34a"/><circle cx="43" cy="76" r="6" fill="#111827"/>'],
+  "Sakura Haruno": ["#fde8d8", "#f9a8d4", '<rect x="22" y="28" width="42" height="8" fill="#dc2626"/>'],
+  "Hinata Hyuga": ["#fde8d8", "#1e3a8a", '<circle cx="35" cy="46" r="4" fill="#e0e7ff"/><circle cx="51" cy="46" r="4" fill="#e0e7ff"/>'],
+  "Neji Hyuga": ["#fde8d8", "#92400e", '<circle cx="35" cy="46" r="4" fill="#e0e7ff"/><circle cx="51" cy="46" r="4" fill="#e0e7ff"/><rect x="22" y="28" width="42" height="8" fill="#111827"/>'],
+  "Jiraiya": ["#fcd9b8", "#f8fafc", '<rect x="24" y="24" width="38" height="12" fill="#dc2626"/><path d="M30 52 v10 M56 52 v10" stroke="#dc2626" stroke-width="3"/>'],
+  "Tsunade": ["#fde8d8", "#facc15", '<circle cx="43" cy="34" r="3.5" fill="#7c3aed"/>'],
+  "Orochimaru": ["#f1f5f9", "#111827", '<circle cx="35" cy="46" r="3" fill="#eab308"/><circle cx="51" cy="46" r="3" fill="#eab308"/>'],
+  "Kurama": ["#fb923c", null, '<path d="M24 30 L16 6 L38 22Z" fill="#fb923c"/><path d="M62 30 L70 6 L48 22Z" fill="#fb923c"/><circle cx="35" cy="46" r="3.5" fill="#dc2626"/><circle cx="51" cy="46" r="3.5" fill="#dc2626"/>'],
+  "Usopp": ["#c98a5a", "#111827", '<ellipse cx="43" cy="54" rx="5" ry="9" fill="#c98a5a"/><rect x="24" y="26" width="38" height="8" fill="#65a30d"/>'],
+  "Nami": ["#fde8d8", "#f97316", '<circle cx="60" cy="30" r="5" fill="#f8fafc"/>'],
+  "Nico Robin": ["#fde8d8", "#111827", '<circle cx="35" cy="46" r="3" fill="#2563eb"/><circle cx="51" cy="46" r="3" fill="#2563eb"/>'],
+  "Franky": ["#fcd9b8", "#2563eb", '<rect x="20" y="38" width="46" height="10" rx="5" fill="#111827"/><circle cx="43" cy="56" r="4" fill="#9ca3af"/>'],
+  "Jinbe": ["#38bdf8", "#111827", '<path d="M30 58 Q43 66 56 58" stroke="#111827" stroke-width="3" fill="none"/>'],
+  "Kaido": ["#e8c39a", "#111827", '<path d="M26 28 Q14 18 18 6 Q28 14 32 24Z" fill="#fde68a"/><path d="M60 28 Q72 18 68 6 Q58 14 54 24Z" fill="#fde68a"/>'],
+  "Big Mom": ["#fde8d8", "#f9a8d4", '<rect x="26" y="10" width="34" height="14" rx="6" fill="#ec4899"/>'],
+  "Buggy": ["#fde8d8", "#2563eb", '<circle cx="43" cy="52" r="7" fill="#dc2626"/>'],
+  "Bulma": ["#fde8d8", "#38bdf8", '<circle cx="60" cy="34" r="5" fill="#facc15"/>'],
+  "Kuririn": ["#fcd9b8", null, '<circle cx="36" cy="32" r="2" fill="#92400e"/><circle cx="43" cy="30" r="2" fill="#92400e"/><circle cx="50" cy="32" r="2" fill="#92400e"/><rect x="24" y="66" width="38" height="20" fill="#f97316"/>'],
+  "Mestre Kame": ["#fcd9b8", null, '<rect x="22" y="40" width="42" height="10" rx="5" fill="#dc2626"/><path d="M32 58 Q43 72 54 58 L54 70 Q43 78 32 70Z" fill="#f8fafc"/>'],
+  "Trunks": ["#fde8d8", "#a78bfa", '<rect x="24" y="66" width="38" height="20" fill="#2563eb"/>'],
+  "Androide 18": ["#fde8d8", "#facc15", '<circle cx="35" cy="46" r="3" fill="#38bdf8"/><circle cx="51" cy="46" r="3" fill="#38bdf8"/>'],
+  "Whis": ["#a5f3fc", "#f8fafc", '<ellipse cx="43" cy="18" rx="10" ry="14" fill="#f8fafc"/>'],
+  "Goku Black": ["#fcd9b8", "#111827", '<rect x="24" y="66" width="38" height="20" fill="#111827"/><circle cx="60" cy="44" r="4" fill="#16a34a"/>'],
+  "Shinobu Kocho": ["#fde8d8", "#7c3aed", '<circle cx="62" cy="28" r="7" fill="#a78bfa"/>'],
+  "Akaza": ["#f1f5f9", "#f9a8d4", '<path d="M24 40 h38 M24 52 h38" stroke="#2563eb" stroke-width="3"/>'],
+  "Mitsuri Kanroji": ["#fde8d8", "#f9a8d4", '<path d="M20 60 Q14 78 24 84 M66 60 Q72 78 62 84" stroke="#65a30d" stroke-width="6" fill="none"/>'],
+  "Casca": ["#8a5a3b", "#111827", ''],
+  "Power": ["#fde8d8", "#f9a8d4", '<path d="M28 28 Q22 12 32 8 Q36 18 34 28Z" fill="#dc2626"/><path d="M58 28 Q64 12 54 8 Q50 18 52 28Z" fill="#dc2626"/>'],
+  "Makima": ["#fde8d8", "#dc2626", '<circle cx="35" cy="46" r="3.5" fill="#f59e0b"/><circle cx="51" cy="46" r="3.5" fill="#f59e0b"/>'],
+  "Megumi Fushiguro": ["#fde8d8", "#111827", '<path d="M24 66 h38 v20 h-38Z" fill="#111827"/>'],
+  "Nobara Kugisaki": ["#fde8d8", "#f97316", '<rect x="56" y="52" width="5" height="18" fill="#92400e" transform="rotate(20 58 60)"/>'],
+  "Ryomen Sukuna": ["#fcd9b8", "#f9a8d4", '<path d="M26 36 h34 M30 58 h26" stroke="#111827" stroke-width="2.5"/>'],
+  "Mikasa Ackerman": ["#fde8d8", "#111827", '<path d="M22 58 Q43 70 64 58 L64 72 Q43 82 22 72Z" fill="#dc2626"/>'],
+  "Armin Arlert": ["#fde8d8", "#facc15", '<circle cx="35" cy="46" r="3.5" fill="#2563eb"/><circle cx="51" cy="46" r="3.5" fill="#2563eb"/>'],
+  "Light Yagami": ["#fde8d8", "#92400e", '<rect x="56" y="56" width="16" height="22" fill="#111827"/>'],
+  "Ryuk": ["#d6d3d1", "#111827", '<circle cx="34" cy="44" r="6" fill="#facc15"/><circle cx="52" cy="44" r="6" fill="#facc15"/><path d="M30 60 Q43 68 56 60" stroke="#111827" stroke-width="3" fill="none"/>'],
+  "Edward Elric": ["#fde8d8", "#facc15", '<path d="M43 22 Q46 8 54 10" stroke="#facc15" stroke-width="5" fill="none"/>'],
+  "Alphonse Elric": ["#9ca3af", null, '<path d="M43 22 L43 6" stroke="#9ca3af" stroke-width="5"/><circle cx="35" cy="46" r="3.5" fill="#dc2626"/><circle cx="51" cy="46" r="3.5" fill="#dc2626"/>'],
+  "Gon Freecss": ["#fcd9b8", "#16a34a", '<path d="M30 34 L36 6 L43 30 L50 6 L56 34 Q43 24 30 34Z" fill="#16a34a"/>'],
+  "Killua Zoldyck": ["#fde8d8", "#f8fafc", '<circle cx="35" cy="46" r="3.5" fill="#2563eb"/><circle cx="51" cy="46" r="3.5" fill="#2563eb"/>'],
+  "Hisoka": ["#fde8d8", "#f472b6", '<text x="24" y="54" font-size="13" fill="#7c3aed" font-family="sans-serif">★</text><text x="54" y="54" font-size="13" fill="#f59e0b" font-family="sans-serif">◆</text>'],
+  "Izuku Midoriya": ["#fde8d8", "#16a34a", '<circle cx="28" cy="54" r="1.8" fill="#92400e"/><circle cx="58" cy="54" r="1.8" fill="#92400e"/>'],
+  "Katsuki Bakugo": ["#fde8d8", "#facc15", '<path d="M30 52 Q43 46 56 52" stroke="#111827" stroke-width="3" fill="none"/>'],
+  "All Might": ["#fcd9b8", "#facc15", '<path d="M34 28 L30 6 M52 28 L56 6" stroke="#facc15" stroke-width="6" stroke-linecap="round"/>'],
+  "Ichigo Kurosaki": ["#fcd9b8", "#f97316", '<rect x="58" y="30" width="7" height="44" fill="#111827" transform="rotate(18 61 52)"/>'],
+  "Genos": ["#fde8d8", "#facc15", '<circle cx="35" cy="46" r="4" fill="#111827"/><circle cx="51" cy="46" r="4" fill="#facc15"/>'],
+  "Ash Ketchum": ["#fcd9b8", "#111827", '<path d="M22 34 Q43 16 64 34 L64 28 Q43 14 22 28Z" fill="#dc2626"/><rect x="20" y="32" width="46" height="6" rx="3" fill="#f8fafc"/>'],
+  "Charizard": ["#fb923c", null, '<path d="M18 44 L2 30 L16 62Z" fill="#38bdf8"/><path d="M68 44 L84 30 L70 62Z" fill="#38bdf8"/>'],
+  "Seiya de Pégaso": ["#fcd9b8", "#92400e", '<path d="M22 34 Q43 14 64 34 L58 22 Q43 14 28 22Z" fill="#d1d5db"/>'],
+  "Sailor Moon": ["#fde8d8", "#facc15", '<circle cx="20" cy="24" r="8" fill="#facc15"/><circle cx="66" cy="24" r="8" fill="#facc15"/><circle cx="43" cy="30" r="4" fill="#dc2626"/>'],
+  "Inuyasha": ["#fde8d8", "#f8fafc", '<path d="M26 28 L20 8 L38 22Z" fill="#f8fafc"/><path d="M60 28 L66 8 L48 22Z" fill="#f8fafc"/>'],
+  "Anya Forger": ["#fde8d8", "#f9a8d4", '<path d="M24 30 L16 16 L34 24Z" fill="#111827"/><path d="M62 30 L70 16 L52 24Z" fill="#111827"/>'],
+  "Frieren": ["#fde8d8", "#f8fafc", '<path d="M20 40 L6 34 L20 50Z" fill="#fde8d8"/><path d="M66 40 L80 34 L66 50Z" fill="#fde8d8"/>'],
+  "Patrick Estrela": ["#f9a8d4", null, '<path d="M43 18 L50 44 L74 44 L55 58 L62 82 L43 68 L24 82 L31 58 L12 44 L36 44Z" fill="#f9a8d4"/>'],
+  "Finn": ["#fde8d8", null, '<ellipse cx="43" cy="42" rx="26" ry="28" fill="#f8fafc"/><circle cx="24" cy="20" r="7" fill="#f8fafc"/><circle cx="62" cy="20" r="7" fill="#f8fafc"/><ellipse cx="43" cy="46" rx="17" ry="15" fill="#fde8d8"/>'],
+  "Jake": ["#fbbf24", null, '<ellipse cx="43" cy="46" rx="24" ry="22" fill="#fbbf24"/><circle cx="34" cy="40" r="5" fill="#fff"/><circle cx="52" cy="40" r="5" fill="#fff"/>'],
+  "Marceline": ["#d6d3d1", "#111827", '<path d="M36 58 l3 7 l3-7 M46 58 l3 7 l3-7" fill="#fff"/>'],
+  "Rick Sanchez": ["#d6e8d8", "#38bdf8", '<path d="M24 36 L30 10 L38 28 L43 8 L48 28 L56 10 L62 36 Q43 24 24 36Z" fill="#38bdf8"/>'],
+  "Bart Simpson": ["#fde047", null, '<path d="M24 34 L28 18 L34 30 L40 16 L46 30 L52 16 L58 30 L62 18 L64 34 Q43 24 24 34Z" fill="#fde047"/>'],
+  "Florzinha": ["#fde8d8", "#f97316", '<rect x="34" y="12" width="18" height="10" rx="5" fill="#dc2626"/>'],
+  "Docinho": ["#fde8d8", "#111827", '<path d="M24 36 Q43 18 62 36 L62 30 Q43 20 24 30Z" fill="#111827"/>'],
+  "Pernalonga": ["#9ca3af", null, '<ellipse cx="32" cy="16" rx="7" ry="16" fill="#9ca3af"/><ellipse cx="54" cy="16" rx="7" ry="16" fill="#9ca3af"/><rect x="38" y="58" width="10" height="10" fill="#fff"/>'],
+  "Patolino": ["#1f2937", null, '<ellipse cx="43" cy="54" rx="17" ry="9" fill="#f97316"/><rect x="34" y="8" width="18" height="16" fill="#2563eb"/>'],
+  "Pica-Pau": ["#38bdf8", "#dc2626", '<path d="M30 30 Q24 8 44 12 Q34 18 38 30Z" fill="#dc2626"/><path d="M52 50 L74 56 L52 62Z" fill="#facc15"/>'],
+  "Dexter": ["#fde8d8", "#f97316", '<circle cx="34" cy="46" r="8" fill="none" stroke="#111827" stroke-width="2.5"/><circle cx="52" cy="46" r="8" fill="none" stroke="#111827" stroke-width="2.5"/>'],
+  "Coragem": ["#f9a8d4", null, '<path d="M24 32 L16 10 L38 24Z" fill="#f9a8d4"/><path d="M62 32 L70 10 L48 24Z" fill="#f9a8d4"/><circle cx="43" cy="54" r="5" fill="#111827"/>'],
+  "Cebolinha": ["#fde8d8", "#111827", '<path d="M38 24 Q36 10 28 12 M43 23 Q43 8 36 8 M48 24 Q52 10 58 12" stroke="#111827" stroke-width="3" fill="none"/>'],
+  "Cascão": ["#fcd9b8", "#111827", '<rect x="24" y="66" width="38" height="20" fill="#facc15"/>'],
+  "Magali": ["#fde8d8", "#111827", '<rect x="24" y="66" width="38" height="20" fill="#facc15"/><circle cx="62" cy="60" r="8" fill="#16a34a"/>'],
+  "Gumball": ["#38bdf8", null, '<path d="M24 32 L18 12 L38 24Z" fill="#38bdf8"/><path d="M62 32 L68 12 L48 24Z" fill="#38bdf8"/>'],
+};
 const avatar = c => {
-  const hair = HAIR_HEX[c[3]] || "#374151";
+  const look = LOOK[c[0]];
+  const hair = look ? look[1] : (HAIR_HEX[c[3]] || "#374151");
   const seed = [...c[0]].reduce((a, ch) => a + ch.charCodeAt(0), 0);
   const bg = ["#0ea5e9","#f97316","#22c55e","#eab308","#ec4899","#6366f1"][seed % 6];
-  const skin = c[4] === "Namekuseijin" || c[4] === "Majin" ? "#86efac" : c[4] === "Esqueleto" ? "#f8fafc" : "#fcd9b8";
+  const skin = look ? look[0] : c[4] === "Namekuseijin" || c[4] === "Majin" ? "#86efac" : c[4] === "Esqueleto" ? "#f8fafc" : "#fcd9b8";
   const long = c[2] === "F";
   const hairShape = !hair ? "" : long
     ? `<path d="M18 78 V38 Q18 12 43 12 Q68 12 68 38 V78 H56 V42 Q56 26 43 26 Q30 26 30 42 V78 Z" fill="${hair}"/>`
     : `<path d="M22 40 L28 16 L36 30 L43 10 L50 30 L58 16 L64 40 Q64 24 43 24 Q22 24 22 40Z" fill="${hair}"/>`;
-  const ears = /Animal|Cachorro|Gato|Rato|Coelho|Pato|Pokémon|Dragão|Bijuu|Oni|Demônio/.test(c[4])
+  const ears = !look && /Animal|Cachorro|Gato|Rato|Coelho|Pato|Pokémon|Dragão|Bijuu|Oni|Demônio/.test(c[4])
     ? `<circle cx="24" cy="20" r="8" fill="${hair || skin}"/><circle cx="62" cy="20" r="8" fill="${hair || skin}"/>` : "";
   const ini = c[0].split(" ").map(w => w[0]).slice(0, 2).join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 86"><rect width="86" height="86" fill="${bg}"/>${ears}` +
     `<circle cx="43" cy="46" r="24" fill="${skin}"/>${hairShape}` +
     `<circle cx="35" cy="46" r="3" fill="#111827"/><circle cx="51" cy="46" r="3" fill="#111827"/>` +
     `<path d="M36 58 Q43 63 50 58" stroke="#111827" stroke-width="2.5" fill="none" stroke-linecap="round"/>` +
+    (look ? look[2] : "") +
     `<rect x="24" y="70" width="38" height="14" rx="4" fill="rgba(0,0,0,.55)"/>` +
     `<text x="43" y="81" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" font-family="sans-serif">${ini}</text></svg>`;
   return `<img alt="" width="72" height="72" style="border-radius:8px;display:block;margin:auto" src="data:image/svg+xml;utf8,${encodeURIComponent(svg)}">`;
 };
-
 const CARTOON = new Set(["Bob Esponja","Hora de Aventura","Apenas um Show","Steven Universo","Gravity Falls","Rick and Morty","Os Simpsons","Ben 10","As Meninas Superpoderosas","Scooby-Doo","Tom e Jerry","Looney Tunes","Pica-Pau","O Laboratório de Dexter","Coragem, o Cão Covarde","Turma da Mônica","Disney","O Incrível Mundo de Gumball","Os Padrinhos Mágicos","Danny Phantom"]);
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const franquia = o => o.replace(/ (Clássico|Shippuden|Z|GT|Super)$/, "");
+const ORDEM_OBRA = { "Dragon Ball": 0, "Dragon Ball Z": 1, "Dragon Ball GT": 2, "Dragon Ball Super": 3,
+  "Naruto Clássico": 0, "Naruto Shippuden": 1 };
 const MAX = Infinity; // tentativas infinitas (pedido do Diego)
 
 function animedle(root, end) {
@@ -313,11 +431,17 @@ function animedle(root, end) {
     const t = target;
     const obraCls = g[1] === t[1] ? "ok" : franquia(g[1]) === franquia(t[1]) ? "mid"
       : CARTOON.has(g[1]) === CARTOON.has(t[1]) ? "mid" : "no";
+    // mesma franquia, obra diferente: degradê verdinho + seta (antes/depois na cronologia)
+    const obraDir = obraCls === "mid" && franquia(g[1]) === franquia(t[1]) && ORDEM_OBRA[g[1]] !== undefined
+      ? (ORDEM_OBRA[t[1]] < ORDEM_OBRA[g[1]] ? " ⬇" : " ⬆") : "";
+    const obraCell = obraDir
+      ? `<td class="mid" style="background:linear-gradient(180deg,#e8c832 55%,#22a35a)">${g[1]}${obraDir}</td>`
+      : cell(g[1], obraCls);
     const anoTxt = g[5] + (g[5] === t[5] ? "" : g[5] < t[5] ? " ⬆" : " ⬇");
     if (!table.querySelector("table"))
       table.innerHTML = "<table><thead><tr><th></th><th>Personagem</th><th>Obra</th><th>Gênero</th><th>Cabelo</th><th>Tipo</th><th>Ano</th><th>Arco de estreia</th><th>Afiliação</th><th>Poder</th></tr></thead><tbody></tbody></table>";
     table.querySelector("tbody").insertAdjacentHTML("afterbegin", "<tr>" +
-      cell(avatar(g), g[0] === t[0] ? "ok" : "no") + cell(g[0], g[0] === t[0] ? "ok" : "no") + cell(g[1], obraCls) +
+      cell(avatar(g), g[0] === t[0] ? "ok" : "no") + cell(g[0], g[0] === t[0] ? "ok" : "no") + obraCell +
       cell(g[2] === "M" ? "Masculino" : "Feminino", g[2] === t[2] ? "ok" : "no") +
       cell(g[3], g[3] === t[3] ? "ok" : "no") +
       cell(g[4], g[4] === t[4] ? "ok" : "no") +
