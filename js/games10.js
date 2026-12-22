@@ -144,20 +144,58 @@ const TECNICAS = {
   "Ichigo Kurosaki": "Getsuga Tensho", "Saitama": "Soco sério",
 };
 const FRASES = {
-  "Naruto Uzumaki": "\"Tô certo! (Dattebayo!)\"", "Sasuke Uchiha": "\"Eu vou restaurar meu clã e matar um certo alguém.\"",
-  "Kakashi Hatake": "\"Aqueles que quebram as regras são lixo, mas os que abandonam os amigos são piores que lixo.\"",
-  "Itachi Uchiha": "\"Você não tem ódio suficiente.\"", "Madara Uchiha": "\"Você quer dançar também?\"",
-  "Monkey D. Luffy": "\"Eu vou ser o Rei dos Piratas!\"", "Roronoa Zoro": "\"Nada aconteceu.\"",
-  "Sanji": "\"Eu nunca vou chutar uma mulher, nem que isso me custe a vida.\"",
-  "Goku": "\"Eu sou o Saiyajin criado na Terra!\"", "Vegeta": "\"É mais de 8000! ...digo, seu inseto!\"",
-  "Freeza": "\"Hohoho... você ousa me desafiar?\"", "Tanjiro Kamado": "\"Não importa quantas pessoas você tire de mim, eu não vou desistir.\"",
-  "Kyojuro Rengoku": "\"Incendeie seu coração!\"", "Satoru Gojo": "\"Não se preocupe, eu sou o mais forte.\"",
-  "Eren Yeager": "\"Lute! Se vencer, vive. Se perder, morre.\"", "Levi Ackerman": "\"Desista do seu sonho e morra.\"",
-  "Light Yagami": "\"Eu serei o deus do novo mundo!\"", "L": "\"Eu sou L.\"",
-  "Edward Elric": "\"Uma lição sem dor não tem significado.\"", "Saitama": "\"OK.\"",
-  "Denji": "\"Eu só quero uma vida normal... e tocar em peitos.\"", "Guts": "\"Se você encontrar Deus, diga a ele pra me deixar em paz.\"",
-  "Bob Esponja": "\"Estou pronto! Estou pronto!\"", "Homer Simpson": "\"D'oh!\"",
-  "Rick Sanchez": "\"Wubba lubba dub dub!\"", "Pernalonga": "\"E aí, velhinho?\"",
+  "Naruto Uzumaki": "\\\"Eu não vou fugir, eu nunca volto atrás na minha palavra. Esse é o meu jeito ninja!\\\"",
+  "Sasuke Uchiha": "\\\"Eu fechei meus olhos há muito tempo. Meu único objetivo está na escuridão.\\\"",
+  "Kakashi Hatake": "\\\"No mundo ninja, quem quebra as regras é lixo. Mas quem abandona os amigos é pior que lixo.\\\"",
+  "Itachi Uchiha": "\\\"As pessoas vivem presas ao que aceitam como verdade. Isso é o que chamam de realidade.\\\"",
+  "Madara Uchiha": "\\\"Quando um homem aprende a amar, ele precisa suportar o risco do ódio.\\\"",
+  "Monkey D. Luffy": "\\\"Se você não arriscar sua vida, não pode criar um futuro!\\\"",
+  "Roronoa Zoro": "\\\"Se eu não conseguir proteger nem o sonho do meu capitão, qualquer ambição minha é só conversa.\\\"",
+  "Sanji": "\\\"Um cozinheiro que desperdiça comida não merece ser chamado de cozinheiro.\\\"",
+  "Goku": "\\\"Eu sou a esperança do universo. Eu sou a resposta a todos os seres vivos que clamam por paz.\\\"",
+  "Vegeta": "\\\"Eu sou o príncipe de todos os Saiyajins!\\\"",
+  "Freeza": "\\\"Vocês, macacos, nunca aprendem.\\\"",
+  "Tanjiro Kamado": "\\\"Não importa quantas pessoas você tire de mim, eu nunca vou desistir!\\\"",
+  "Kyojuro Rengoku": "\\\"Envelhecer e morrer é a beleza da criatura efêmera chamada humano.\\\"",
+  "Satoru Gojo": "\\\"Não se preocupe, eu sou o mais forte.\\\"",
+  "Eren Yeager": "\\\"Se você vencer, vive. Se perder, morre. Se não lutar, não pode vencer!\\\"",
+  "Levi Ackerman": "\\\"A única coisa que temos permissão de fazer é acreditar que não nos arrependeremos da escolha que fizemos.\\\"",
+  "Light Yagami": "\\\"Este mundo está podre, e quem está apodrecendo ele são as pessoas.\\\"",
+  "L": "\\\"Eu sou a justiça!\\\"",
+  "Edward Elric": "\\\"Uma lição sem dor não tem sentido. É preciso sacrificar algo para conseguir algo em troca.\\\"",
+  "Saitama": "\\\"Eu sou apenas um herói por diversão.\\\"",
+  "Denji": "\\\"Eu só quero comer comida boa e viver uma vida normal!\\\"",
+  "Guts": "\\\"Se você encontrar Deus, diga a ele para me deixar em paz.\\\"",
+  "Bob Esponja": "\\\"Estou pronto! Estou pronto!\\\"",
+  "Homer Simpson": "\\\"D'oh!\\\"",
+  "Rick Sanchez": "\\\"Wubba lubba dub dub!\\\"",
+  "Pernalonga": "\\\"E aí, velhinho?\\\"",
+  "All Might": "\\\"Está tudo bem agora. Por quê? Porque eu estou aqui!\\\"",
+  "Askeladd": "\\\"Um homem que não consegue proteger nada não merece nada.\\\"",
+  "Barba Branca": "\\\"O One Piece existe!\\\"",
+  "Cell": "\\\"Eu sou o ser perfeito!\\\"",
+  "Gaara": "\\\"Eu só luto por mim mesmo e amo apenas a mim mesmo.\\\"",
+  "Gohan": "\\\"Eu não gosto de lutar... mas não vou deixar você machucar quem eu amo!\\\"",
+  "Griffith": "\\\"Eu decidi que serei o rei deste país.\\\"",
+  "Hashirama Senju": "\\\"As pessoas desta aldeia são diferentes da tua aldeia normal. Mesmo que isso signifique morrer, não há um único de nós que venderia um camarada.\\\"",
+  "Ichigo Kurosaki": "\\\"Eu não luto porque acho que posso vencer. Luto porque preciso vencer.\\\"",
+  "Izuku Midoriya": "\\\"Se eu não me mover agora, não serei o herói que quero ser!\\\"",
+  "Jiraiya": "\\\"A medida de um shinobi não é como ele vive, mas como ele morre.\\\"",
+  "Makima": "\\\"Todos os demônios nascem com um nome. Quanto mais temido o nome, mais poderoso o demônio.\\\"",
+  "Minato Namikaze": "\\\"Enquanto eu respirar, ninguém tocará na minha família.\\\"",
+  "Muzan Kibutsuji": "\\\"Eu sou um ser perfeito, o mais próximo da perfeição.\\\"",
+  "Nami": "\\\"A vida é como um lápis que certamente vai acabar, mas deixará a beleza da escrita.\\\"",
+  "Nico Robin": "\\\"Eu quero viver! Levem-me com vocês para o mar!\\\"",
+  "Pain": "\\\"Aqueles que não conhecem a dor nunca entenderão a verdadeira paz.\\\"",
+  "Piccolo": "\\\"Obrigado por me ensinar o que é ter um amigo, Gohan.\\\"",
+  "Portgas D. Ace": "\\\"Obrigado por me amarem!\\\"",
+  "Rock Lee": "\\\"Um ninja que não sabe usar ninjutsu ou genjutsu ainda pode ser um grande ninja!\\\"",
+  "Ryomen Sukuna": "\\\"Você é forte. Não se esqueça disso.\\\"",
+  "Shanks": "\\\"Você pode derramar bebida em mim, pode até cuspir. Mas nunca machuque um amigo meu.\\\"",
+  "Thorfinn": "\\\"Eu não tenho inimigos.\\\"",
+  "Tony Tony Chopper": "\\\"Eu quero ser um médico que pode curar qualquer doença!\\\"",
+  "Usopp": "\\\"Um homem deve viver sem arrependimentos!\\\"",
+  "Yuji Itadori": "\\\"Eu quero que as pessoas tenham uma morte apropriada.\\\""
 };
 
 
@@ -165,7 +203,7 @@ const EMOJIS = {
   "Naruto Uzumaki": "🍥🦊🍜", "Sasuke Uchiha": "⚡👁️🐍", "Kakashi Hatake": "📖🐶⚡",
   "Itachi Uchiha": "🐦‍⬛👁️🔥", "Gaara": "🏜️🦝❤️", "Monkey D. Luffy": "👒🏴‍☠️🍖",
   "Roronoa Zoro": "⚔️⚔️⚔️🍶", "Sanji": "🦵🔥👨‍🍳", "Nami": "🍊⛈️🗺️",
-  "Tony Tony Chopper": "🦌🍭🩺", "Brook": "💀🎻☕", "Goku": "🐉☁️💥",
+  "Tony Tony Chopper": "\"Eu quero ser um médico que pode curar qualquer doença!\"", "Brook": "💀🎻☕", "Goku": "🐉☁️💥",
   "Vegeta": "👑💥😤", "Piccolo": "🟢👂🧘", "Freeza": "👽💜🌌", "Majin Boo": "🍬🩷😋",
   "Tanjiro Kamado": "🌊🎴👺", "Nezuko Kamado": "🎋👹💤", "Zenitsu Agatsuma": "⚡😱💤",
   "Inosuke Hashibira": "🐗⚔️⚔️", "Satoru Gojo": "🕶️♾️🤞", "Yuji Itadori": "👊🩸🐯",
@@ -230,11 +268,12 @@ function animedle(root, end) {
       <button type="button" class="dle-hint-frase" disabled>💬 Dica de frase em 5 tentativas</button>
       <button type="button" class="dle-hint-arco" disabled>📖 Dica de arco em 9 tentativas</button>
     </div>
+    <p class="dle-clue"></p>
     <p class="dle-msg"></p>
     <div class="dle-table"></div>`;
   root.append(shell);
   const input = shell.querySelector("input"), list = shell.querySelector(".dle-list"),
-        msg = shell.querySelector(".dle-msg"), table = shell.querySelector(".dle-table");
+        msg = shell.querySelector(".dle-msg"), clue = shell.querySelector(".dle-clue"), table = shell.querySelector(".dle-table");
   let target = null, tries = 0, over = false, mode = "dia";
   const used = new Set();
   const daySeed = () => { const d = new Date(); return d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate(); };
@@ -246,12 +285,11 @@ function animedle(root, end) {
       : m === "emoji" ? CHARS.filter(c => EMOJIS[c[0]]) : CHARS;
     target = m === "dia" ? CHARS[daySeed() % CHARS.length] : pool[Math.random() * pool.length | 0];
     shell.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
-    msg.textContent = m === "dia" ? "Personagem do dia: boa sorte!"
-      : m === "fruta" ? `🍎 A fruta é: ${FRUITS[target[0]][0]} (${FRUITS[target[0]][1]}). Quem comeu?`
+    clue.textContent = m === "fruta" ? `🍎 A fruta é: ${FRUITS[target[0]][0]} (${FRUITS[target[0]][1]}). Quem comeu?`
       : m === "tecnica" ? `⚡ A técnica é: ${TECNICAS[target[0]]}. De quem é?`
       : m === "frase" ? `💬 Quem disse: ${FRASES[target[0]]}`
-      : m === "emoji" ? `😀 Quem é: ${EMOJIS[target[0]]}`
-      : "Personagem aleatório: boa sorte!";
+      : m === "emoji" ? `😀 Quem é: ${EMOJIS[target[0]]}` : "";
+    msg.textContent = m === "dia" ? "Personagem do dia: boa sorte!" : "Boa sorte!";
     input.focus(); paintHints();
   };
   shell.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => start(b.dataset.mode));
