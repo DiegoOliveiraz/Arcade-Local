@@ -931,12 +931,16 @@ const ORDEM_OBRA = { "Dragon Ball": 0, "Dragon Ball Z": 1, "Dragon Ball GT": 2, 
   "Naruto Clássico": 0, "Naruto Shippuden": 1 };
 const MAX = Infinity; // tentativas infinitas (pedido do Diego)
 
-function animedle(root, end) {
+const ALIAS_EN = {"Androide 13": "Android 13", "Androide 16": "Android 16", "Androide 17": "Android 17", "Androide 18": "Android 18", "Barba Branca": "Whitebeard", "Barba Negra": "Blackbeard", "Bob Esponja": "SpongeBob SquarePants", "Capitão Ginyu": "Captain Ginyu", "Cascão": "Smudge", "Cebolinha": "Jimmy Five", "Coragem": "Courage", "Darwin": "Darwin Watterson", "Docinho": "Buttercup", "Finn": "Finn the Human", "Florzinha": "Blossom", "Freeza": "Frieza", "Goku GT": "GT Goku", "Gumball": "Gumball Watterson", "Jake": "Jake the Dog", "Jinbe": "Jimbei", "King": "King (Harlequin)", "Kuririn": "Krillin", "Lindinha": "Bubbles", "Lula Molusco": "Squidward Tentacles", "Magali": "Maggy", "Majin Boo": "Majin Buu", "Mestre Kame": "Master Roshi", "Mob": "Shigeo Kageyama", "Mr. Satan": "Hercule", "Mônica": "Monica", "Pateta": "Goofy", "Pato Donald": "Donald Duck", "Patolino": "Daffy Duck", "Patrick Estrela": "Patrick Star", "Pernalonga": "Bugs Bunny", "Pica-Pau": "Woody Woodpecker", "Pilaf": "Emperor Pilaf", "Rei Piccolo": "King Piccolo", "Salsicha": "Shaggy Rogers", "Seiya de Pégaso": "Seiya (Pegasus)", "Shenlong": "Shenron", "Shiryu de Dragão": "Shiryu (Dragon)", "Slug": "Lord Slug", "Steven Universo": "Steven Universe", "São Jaygarcia Saturn": "Saint Jaygarcia Saturn", "Tao Pai Pai": "Mercenary Tao", "Tenshinhan": "Tien Shinhan", "Trafalgar Law": "Trafalgar D. Water Law", "Vegetto": "Vegito"};
+const nomeExib = c => ALIAS_EN[c[0]] && ALIAS_EN[c[0]] !== c[0] ? c[0] + " / " + ALIAS_EN[c[0]] : c[0];
+function animedle(root, end, tipo) {
+  const desenho = tipo === "desenho";
+  const BASE = CHARS.filter(c => CARTOON.has(c[1]) === desenho);
   root.innerHTML = "";
   const shell = document.createElement("div"); shell.className = "game-shell dle";
   shell.innerHTML = `
-    <h3 class="dle-title">🎌 AnimeDLE</h3>
-    <p class="dle-sub">Descubra o personagem de anime ou desenho. Tentativas infinitas!
+    <h3 class="dle-title">${desenho ? "📺 DesenhoDLE" : "🎌 AnimeDLE"}</h3>
+    <p class="dle-sub">Descubra o personagem de ${desenho ? "desenho" : "anime"}. Tentativas infinitas!
     Verde = igual · Amarelo = mesma franquia, obra diferente · a seta do ano aponta pro ano certo.</p>
     <div class="dle-modes">
       <button type="button" data-mode="dia">📅 Personagem do dia</button>
@@ -966,11 +970,11 @@ function animedle(root, end) {
   const daySeed = () => { const d = new Date(); return d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate(); };
   const start = m => {
     mode = m; tries = 0; over = false; used.clear(); table.innerHTML = ""; input.value = ""; list.innerHTML = "";
-    const pool = m === "fruta" ? CHARS.filter(c => FRUITS[c[0]])
-      : m === "tecnica" ? CHARS.filter(c => TECNICAS[c[0]])
-      : m === "frase" ? CHARS.filter(c => FRASES[c[0]])
-      : m === "emoji" ? CHARS.filter(c => EMOJIS[c[0]]) : CHARS;
-    target = m === "dia" ? CHARS[daySeed() % CHARS.length] : pool[Math.random() * pool.length | 0];
+    const pool = m === "fruta" ? BASE.filter(c => FRUITS[c[0]])
+      : m === "tecnica" ? BASE.filter(c => TECNICAS[c[0]])
+      : m === "frase" ? BASE.filter(c => FRASES[c[0]])
+      : m === "emoji" ? BASE.filter(c => EMOJIS[c[0]]) : BASE;
+    target = m === "dia" ? BASE[daySeed() % BASE.length] : pool[Math.random() * pool.length | 0];
     shell.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
     clue.textContent = m === "fruta" ? `🍎 A fruta é: ${FRUITS[target[0]][0]} (${FRUITS[target[0]][1]}). Quem comeu?`
       : m === "tecnica" ? `⚡ A técnica é: ${TECNICAS[target[0]]}. De quem é?`
@@ -979,6 +983,7 @@ function animedle(root, end) {
     msg.textContent = m === "dia" ? "Personagem do dia: boa sorte!" : "Boa sorte!";
     input.focus(); paintHints();
   };
+  if (desenho) shell.querySelector("[data-mode=fruta]").style.display = "none";
   shell.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => start(b.dataset.mode));
   const hintFrase = shell.querySelector(".dle-hint-frase"), hintArco = shell.querySelector(".dle-hint-arco");
   const paintHints = () => {
@@ -993,7 +998,7 @@ function animedle(root, end) {
   const cell = (txt, cls) => `<td class="${cls}">${txt}</td>`;
   const guess = name => {
     if (over || !target) return;
-    const g = CHARS.find(c => norm(c[0]) === norm(name.trim()));
+    const g = BASE.find(c => norm(c[0]) === norm(name.trim()) || norm(ALIAS_EN[c[0]] || "") === norm(name.trim()));
     if (!g) { msg.textContent = "Personagem não encontrado — escolha um da lista."; return; }
     if (used.has(g[0])) { msg.textContent = "Você já chutou " + g[0] + "."; return; }
     used.add(g[0]); tries++; paintHints();
@@ -1009,7 +1014,7 @@ function animedle(root, end) {
     if (!table.querySelector("table"))
       table.innerHTML = "<table><thead><tr><th></th><th>Personagem</th><th>Obra</th><th>Gênero</th><th>Cabelo</th><th>Tipo</th><th>Ano</th><th>Arco de estreia</th><th>Afiliação</th><th>Poder</th></tr></thead><tbody></tbody></table>";
     table.querySelector("tbody").insertAdjacentHTML("afterbegin", "<tr>" +
-      cell(avatar(g), g[0] === t[0] ? "ok" : "no") + cell(g[0], g[0] === t[0] ? "ok" : "no") + obraCell +
+      cell(avatar(g), g[0] === t[0] ? "ok" : "no") + cell(nomeExib(g), g[0] === t[0] ? "ok" : "no") + obraCell +
       cell(g[2] === "M" ? "Masculino" : "Feminino", g[2] === t[2] ? "ok" : "no") +
       cell(g[3], g[3] === t[3] ? "ok" : "no") +
       cell(g[4], g[4] === t[4] ? "ok" : "no") +
@@ -1020,7 +1025,7 @@ function animedle(root, end) {
     input.value = ""; list.innerHTML = "";
     if (g[0] === t[0]) {
       over = true;
-      msg.textContent = `🎉 Acertou! Era ${t[0]} (${t[1]}) em ${tries} tentativa${tries > 1 ? "s" : ""}.`;
+      msg.textContent = `🎉 Acertou! Era ${nomeExib(t)} (${t[1]}) em ${tries} tentativa${tries > 1 ? "s" : ""}.`;
       end(Math.max(100, 1100 - tries * 100), "win", 0);
     } else if (tries >= MAX) {
       over = true;
@@ -1033,18 +1038,22 @@ function animedle(root, end) {
   input.addEventListener("input", () => {
     const q = norm(input.value.trim());
     if (q.length < 1) { list.innerHTML = ""; return; }
-    const hits = CHARS.filter(c => norm(c[0]).includes(q) && !used.has(c[0]))
-      .sort((a, b) => (norm(b[0]).startsWith(q) - norm(a[0]).startsWith(q)) || a[0].localeCompare(b[0]))
-      .slice(0, 8); // primeiro quem começa com a letra, depois quem tem no nome
-    list.innerHTML = hits.map(c => `<button type="button">${c[0]} <small>${c[1]}</small></button>`).join("");
+    const bate = c => norm(c[0]).includes(q) || norm(ALIAS_EN[c[0]] || "").includes(q);
+    const comeca = c => norm(c[0]).startsWith(q) || norm(ALIAS_EN[c[0]] || "").startsWith(q);
+    const hits = BASE.filter(c => bate(c) && !used.has(c[0]))
+      .sort((a, b) => (comeca(b) - comeca(a)) || a[0].localeCompare(b[0]))
+      .slice(0, 8); // primeiro quem começa com a letra, depois quem tem no nome (PT ou EN)
+    list.innerHTML = hits.map(c => `<button type="button">${nomeExib(c)} <small>${c[1]}</small></button>`).join("");
     list.querySelectorAll("button").forEach((b, i) => b.onclick = () => guess(hits[i][0]));
   });
   start("dia");
-  return { dbg: () => ({ target: target && target[0], tries, total: CHARS.length }) };
+  return { dbg: () => ({ target: target && target[0], tries, total: BASE.length }) };
 }
 
-const NEW = [{ id: "animedle", name: "AnimeDLE", desc: "Descubra o personagem de anime/desenho pelos atributos (estilo DLE).", icon: "🎌", color: "#f472b6", tint: "#f472b620", cat: "Lógica" }];
+const NEW = [
+  { id: "animedle", name: "AnimeDLE", desc: "Descubra o personagem de anime pelos atributos (estilo DLE).", icon: "🎌", color: "#f472b6", tint: "#f472b620", cat: "Lógica" },
+  { id: "desenhole", name: "DesenhoDLE", desc: "Descubra o personagem de desenho pelos atributos (estilo DLE).", icon: "📺", color: "#38bdf8", tint: "#38bdf820", cat: "Lógica" }];
 NEW.forEach(g => { if (!A.catalog.some(q => q.id === g.id)) A.catalog.push(g); });
 const Lprev = A.launch;
-A.launch = (id, root, end) => id === "animedle" ? (A.stop && A.stop(), window.__animedle = animedle(root, end)) : Lprev(id, root, end);
+A.launch = (id, root, end) => id === "animedle" || id === "desenhole" ? (A.stop && A.stop(), window.__animedle = animedle(root, end, id === "desenhole" ? "desenho" : "anime")) : Lprev(id, root, end);
 })();
