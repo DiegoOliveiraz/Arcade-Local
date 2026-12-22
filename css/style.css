@@ -230,3 +230,10 @@ body{background:#0b1220}
 .dle-hints{display:flex;gap:10px;justify-content:center;margin:12px 0 0;flex-wrap:wrap}
 .dle-hints button{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:800;cursor:pointer}
 .dle-hints button:disabled{opacity:.45;cursor:not-allowed}
+/* AnimeDLE estilo Onepiecedle: quadradinhos */
+.dle-table table{border-spacing:6px;min-width:760px}
+.dle-table th{color:var(--text);font-size:13px;font-weight:900;letter-spacing:.5px}
+.dle-table td{height:86px;min-width:86px;border-radius:10px;font-size:15px;padding:8px 6px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.dle-table td.ok{background:#22a35a;color:#fff}
+.dle-table td.mid{background:#e8c832;color:#1c1917}
+.dle-table td.no{background:#d92b2b;color:#fff}
