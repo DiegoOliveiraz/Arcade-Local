@@ -985,6 +985,10 @@ const pool = arcade({
               }
               if (rel > 0) {
                 a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny;
+                if (firstContact) { // tacada forte: branca segue rolando pra frente (vida real)
+                  const fwd = clamp((rel - 220) / 750, 0, .42);
+                  cue().vx += shotDir.x * rel * fwd; cue().vy += shotDir.y * rel * fwd;
+                }
                 if (rel > 60) sfx(900, .04, "triangle", Math.min(.2, rel / 2500));
               }
             }
