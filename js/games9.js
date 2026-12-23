@@ -682,7 +682,7 @@ const pool = arcade({
   create(api) {
     const x = api.ctx, R = 11, TX = 56, TY = 66, TW = 528, TH = 322, CY = TY + TH / 2;
     const POCKETS = [[TX, TY], [TX + TW / 2, TY], [TX + TW, TY], [TX, TY + TH], [TX + TW / 2, TY + TH], [TX + TW, TY + TH]];
-    let balls, turn, groups, phase, aimAng, presetPower = 460, powerHeld = 0, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit, breakShot, railAfter, breakRails, kitchen;
+    let balls, turn, groups, phase, aimAng, presetPower = 460, powerHeld = 0, powerHoldT = 0, keysHeld, sinkAnims, stickT, aiT, over, endT, result, pottedThisTurn, scratch, score, firstHit, breakShot, railAfter, breakRails, kitchen;
     let spinX = 0, spinY = 0, jumpArmed = false, spinOpen = false, spinPicked = false, shotDir = { x: 1, y: 0 }, shotSpin = { x: 0, y: 0 }, spinKicked = false, airT = 0, airDur = 0, spinT = 0, landHit = false, landBoost = false;
     const cue = () => balls[0];
     // soltar o mouse/tecla fora do canvas também para a força (não fica grudada)
@@ -710,6 +710,7 @@ const pool = arcade({
       breakShot = true; railAfter = false; breakRails = new Set(); kitchen = true;
       hudAll();
     };
+    const snap10 = (p, dir) => { const pct = (p - 120) / 7; const alvo = dir > 0 ? Math.min(100, Math.floor(pct / 10 + .001) * 10 + 10) : Math.max(0, Math.ceil(pct / 10 - .001) * 10 - 10); return 120 + alvo * 7; }; // sem Shift: 0,10,20...100%
     const effPower = p => p * (.55 + .85 * Math.pow(clamp((p - 120) / 700, 0, 1), 2)); // suave embaixo, pancada em 100%
     const shoot = (ang, power, opts = {}) => { power = effPower(power) * (breakShot ? 1.35 : 1); // saída estoura o triângulo
       cue().vx = Math.cos(ang) * power; cue().vy = Math.sin(ang) * power;
@@ -864,8 +865,8 @@ const pool = arcade({
         if ((type === "down" || type === "move") && Math.hypot(px - 562, py - 438) < 34) {
           spinX = clamp((px - 562) / 20, -.85, .85); spinY = clamp((438 - py) / 20, -.85, .85); return; }
         if (type === "up") powerHeld = 0;
-        if (type === "down" && inBtn(px, py, 132, 416, 34)) { powerHeld = -1; presetPower = clamp(presetPower - 10, 120, 820); return; }
-        if (type === "down" && inBtn(px, py, 270, 416, 34)) { powerHeld = 1; presetPower = clamp(presetPower + 10, 120, 820); return; }
+        if (type === "down" && inBtn(px, py, 132, 416, 34)) { powerHeld = -1; presetPower = snap10(presetPower, -1); return; }
+        if (type === "down" && inBtn(px, py, 270, 416, 34)) { powerHeld = 1; presetPower = snap10(presetPower, 1); return; }
         if (type === "down" && inBtn(px, py, 14, 416, 110)) { shoot(aimAng, presetPower); return; }
         if (type === "down" || type === "move") {
           const dx = px - cue().x, dy = py - cue().y;
@@ -886,8 +887,8 @@ const pool = arcade({
         if (phase !== "aim") return false;
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
           keysHeld[e.key] = down; keysHeld.shift = e.shiftKey;
-          if (down && !e.repeat && e.key === "ArrowUp") presetPower = clamp(presetPower + (e.shiftKey ? 7 : 10), 120, 820); // Shift: +1%
-          if (down && !e.repeat && e.key === "ArrowDown") presetPower = clamp(presetPower - (e.shiftKey ? 7 : 10), 120, 820); // Shift: -1%
+          if (down && !e.repeat && e.key === "ArrowUp") presetPower = e.shiftKey ? clamp(presetPower + 7, 120, 820) : snap10(presetPower, 1); // sem Shift +10%, Shift +1%
+          if (down && !e.repeat && e.key === "ArrowDown") presetPower = e.shiftKey ? clamp(presetPower - 7, 120, 820) : snap10(presetPower, -1);
           return true; }
         if (down && (e.key === "e" || e.key === "E")) { spinOpen = !spinOpen; spinPicked = false; return true; }
         if (down && (e.key === "q" || e.key === "Q")) { jumpArmed = !jumpArmed; return true; }
@@ -912,8 +913,13 @@ const pool = arcade({
           if (keysHeld.ArrowLeft) aimAng -= sp;
           if (keysHeld.ArrowRight) aimAng += sp;
           if (phase !== "aim") powerHeld = 0;
-          if (keysHeld.ArrowUp || powerHeld > 0) presetPower = clamp(presetPower + (keysHeld.shift ? 14 : 150) * dt, 120, 820);
-          if (keysHeld.ArrowDown || powerHeld < 0) presetPower = clamp(presetPower - (keysHeld.shift ? 14 : 150) * dt, 120, 820);
+          const holdDir = (keysHeld.ArrowUp || powerHeld > 0) ? 1 : (keysHeld.ArrowDown || powerHeld < 0) ? -1 : 0;
+          if (holdDir && !keysHeld.shift) { powerHoldT += dt; if (powerHoldT > .32) { powerHoldT = 0; presetPower = snap10(presetPower, holdDir); } }
+          else powerHoldT = 0;
+          if (keysHeld.shift) {
+            if (keysHeld.ArrowUp || powerHeld > 0) presetPower = clamp(presetPower + 14 * dt, 120, 820);
+            if (keysHeld.ArrowDown || powerHeld < 0) presetPower = clamp(presetPower - 14 * dt, 120, 820);
+          }
         }
         if (over) { endT += dt; if (endT > 1.5) api.finish(result.score, result.win ? "win" : "loss", { title: result.win ? "VOCÊ VENCEU! 🎱" : "A IA VENCEU 🎱", lines: [result.why, "Suas bolas restantes: " + (groups.player ? remaining(groups.player) : 7)] }); return; }
         if (phase === "aim" && turn === "ai") { aiT -= dt; if (aiT <= 0) aiShoot(); return; }
