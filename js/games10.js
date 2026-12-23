@@ -1214,6 +1214,7 @@ const avatar = c => {
 const CARTOON = new Set(["Bob Esponja","Hora de Aventura","Apenas um Show","Steven Universo","Gravity Falls","Rick and Morty","Os Simpsons","Ben 10","As Meninas Superpoderosas","Scooby-Doo","Tom e Jerry","Looney Tunes","Pica-Pau","O Laboratório de Dexter","Coragem, o Cão Covarde","Turma da Mônica","Disney","O Incrível Mundo de Gumball","Os Padrinhos Mágicos","Danny Phantom"]);
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const franquia = o => o.replace(/ (Clássico|Shippuden|Z|GT|Super)$/, "");
+const ORDEM_ARCO = {"Naruto Clássico": ["Prólogo — País das Ondas", "País das Ondas", "Exame Chunin", "Invasão de Konoha", "Busca por Tsunade", "Kakashi Gaiden"], "Naruto Shippuden": ["Resgate do Kazekage", "Perseguição a Itachi", "Kakashi Gaiden", "Invasão de Pain", "Grande Guerra Ninja"], "One Piece": ["East Blue", "East Blue — Baratie", "Loguetown", "Arco de Drum", "Arco de Alabasta", "Alabasta", "Pós-Alabasta", "Arco de Jaya", "Jaya", "Skypiea", "Long Ring Long Land", "Water 7", "Water Seven", "Enies Lobby", "Thriller Bark", "Arquipélago Sabaody", "Amazon Lily", "Impel Down", "Sabaody", "Pós-Guerra — flashback", "Ilha dos Homens-Peixe", "Punk Hazard", "Dressrosa", "Arco de Zou", "Zou", "Whole Cake", "Reverie", "Wano", "Egghead", "Elbaf"], "Dragon Ball": ["Busca pelas Esferas do Dragão", "21º Torneio de Artes Marciais", "Saga do Exército Red Ribbon", "22º Torneio de Artes Marciais", "Saga do Rei Piccolo"], "Dragon Ball Z": ["23º Torneio de Artes Marciais", "Saga dos Saiyajins", "Filme: Devolva-me Gohan", "Saga de Freeza — Namekusei", "Filme: A Árvore do Poder", "Especial: Bardock, o Pai de Goku", "Saga dos Androides", "Filme: O Retorno de Cooler", "Filme: O Super Saiyajin Goku", "Saga dos Androides/Cell", "Saga de Cell — Cell Games", "Filme: O Retorno dos Androides", "Saga de Majin Boo", "Filme: Batalha nos Dois Mundos", "Filme: O Renascimento da Fusão", "Filme: O Ataque do Dragão"], "Dragon Ball Super": ["Filme — O Lendário Super Saiyajin", "Filme — A Batalha dos Deuses", "Torneio do Universo 6", "Arco de Goku Black", "Saga de Goku Black", "Torneio do Poder", "Filme: Dragon Ball Super — Broly"], "Dragon Ball GT": ["Dragon Ball GT — Esferas Negras", "Saga de Baby (GT)"], "Demon Slayer": ["Seleção Final", "Asakusa", "Mansão Tsuzumi", "Montanha Natagumo", "Reunião dos Hashira", "Filme — Trem Infinito", "Distrito do Entretenimento"], "Berserk": ["Era de Ouro", "Arco da Condenação"], "Vinland Saga": ["Prólogo — Guerra", "Invasão da Inglaterra"], "Chainsaw Man": ["Arco de Introdução", "Arco do Morcego"], "JoJo's Bizarre Adventure": ["Phantom Blood", "Stardust Crusaders"], "Disney": ["Steamboat Willie", "Mickey's Revue", "A Galinha Sábia"], "Nanatsu no Taizai": ["Introdução dos Pecados", "Floresta dos Sonhos Brancos", "Prisão de Baste", "Capital dos Mortos", "Arco de Vaizel", "Arco de Camelot", "Dez Mandamentos"]};
 const ORDEM_OBRA = { "Dragon Ball": 0, "Dragon Ball Z": 1, "Dragon Ball GT": 2, "Dragon Ball Super": 3,
   "Naruto Clássico": 0, "Naruto Shippuden": 1 };
 const MAX = Infinity; // tentativas infinitas (pedido do Diego)
@@ -1309,6 +1310,12 @@ function animedle(root, end, tipo) {
     const t = target;
     const obraCls = g[1] === t[1] ? "ok" : franquia(g[1]) === franquia(t[1]) ? "mid" : "no";
     // mesma franquia, obra diferente: degradê verdinho + seta (antes/depois na cronologia)
+    const arcoDir = (g, t) => {
+      if (g[6] === t[6]) return "";
+      const og = (ORDEM_ARCO[g[1]] || []).indexOf(g[6]), ot = (ORDEM_ARCO[t[1]] || []).indexOf(t[6]);
+      if (g[1] === t[1] && og >= 0 && ot >= 0) return og < ot ? " ⬆" : " ⬇";
+      return g[5] < t[5] ? " ⬆" : g[5] > t[5] ? " ⬇" : "";
+    };
     const obraDir = obraCls === "mid" && franquia(g[1]) === franquia(t[1]) && ORDEM_OBRA[g[1]] !== undefined
       ? (ORDEM_OBRA[t[1]] < ORDEM_OBRA[g[1]] ? " ⬇" : " ⬆") : "";
     const obraCell = cell(g[1] + obraDir, obraCls); // só amarelo + setinha (sem degradê)
@@ -1321,7 +1328,7 @@ function animedle(root, end, tipo) {
       cell(g[3], g[3] === t[3] ? "ok" : "no") +
       cell(g[4], g[4] === t[4] ? "ok" : "no") +
       cell(anoTxt, g[5] === t[5] ? "ok" : "no") +
-      cell((g[6] || "—") + (g[6] === t[6] ? "" : g[5] < t[5] ? " ⬆" : g[5] > t[5] ? " ⬇" : ""), g[6] === t[6] ? "ok" : "no") + // setinha no arco igual ao ano
+      cell((g[6] || "—") + arcoDir(g, t), g[6] === t[6] ? "ok" : "no") + // setinha no arco pela ordem dos arcos da obra
       cell(g[7] || "—", g[7] === t[7] ? "ok" : "no") +
       cell(g[8] || "—", g[8] === t[8] ? "ok" : "no") + "</tr>");
     input.value = ""; list.innerHTML = "";
