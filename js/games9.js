@@ -987,7 +987,7 @@ const pool = arcade({
               if (rel > 0) {
                 a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny;
                 if (firstContact && !spinKicked && shotSpin.y) { spinKicked = true; // avanço/retrocesso DEPOIS de transferir, com teto
-                  const kick = Math.sign(shotSpin.y) * Math.min(300 * Math.abs(shotSpin.y), rel * .55);
+                  const kick = rel > 130 ? Math.sign(shotSpin.y) * Math.min(260 * Math.abs(shotSpin.y), rel * .38) : 0; // retrocesso proporcional, sem arrebatar em tacada fraca
                   cue().vx += shotDir.x * kick; cue().vy += shotDir.y * kick; }
                 if (firstContact) { // tacada forte: branca segue rolando pra frente (vida real)
                   const fwd = clamp((rel - 220) / 750, 0, .42);
