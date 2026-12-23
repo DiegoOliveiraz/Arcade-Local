@@ -1321,7 +1321,7 @@ function animedle(root, end, tipo) {
       cell(g[3], g[3] === t[3] ? "ok" : "no") +
       cell(g[4], g[4] === t[4] ? "ok" : "no") +
       cell(anoTxt, g[5] === t[5] ? "ok" : "no") +
-      cell(g[6] || "—", g[6] === t[6] ? "ok" : "no") +
+      cell((g[6] || "—") + (g[6] === t[6] ? "" : g[5] < t[5] ? " ⬆" : g[5] > t[5] ? " ⬇" : ""), g[6] === t[6] ? "ok" : "no") + // setinha no arco igual ao ano
       cell(g[7] || "—", g[7] === t[7] ? "ok" : "no") +
       cell(g[8] || "—", g[8] === t[8] ? "ok" : "no") + "</tr>");
     input.value = ""; list.innerHTML = "";
