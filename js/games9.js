@@ -927,8 +927,10 @@ const pool = arcade({
               if (airDur) airT += sdt;
               spinT += sdt;
               // efeito lateral faz a branca curvar (massé) e acaba em ~1,5s
-              if (shotSpin.x && spinT < 1.6 && !(airDur && airT < airDur)) {
-                const curve = shotSpin.x * 300 * Math.exp(-spinT * 1.6);
+              const spd0 = Math.hypot(b.vx, b.vy);
+              if (shotSpin.x && spinT < 1.2 && spd0 > 40 && !(airDur && airT < airDur)) {
+                // curva só com a bola andando: morre junto com a velocidade (não arrasta bola lenta/parada)
+                const curve = shotSpin.x * 240 * Math.exp(-spinT * 2.2) * Math.min(1, spd0 / 260);
                 b.vx += -shotDir.y * curve * sdt; b.vy += shotDir.x * curve * sdt;
               }
             }
@@ -941,7 +943,7 @@ const pool = arcade({
             for (const [px, py] of airborne ? [] : POCKETS) {
               const pd = Math.hypot(b.x - px, b.y - py);
               const toward = pd > 0 && (b.vx * (px - b.x) + b.vy * (py - b.y)) / pd > 12; // só cai em movimento pra caçapa
-              if (pd < 17 && toward) {
+              if (pd < 15 && toward) {
                 b.alive = false; b.vx = b.vy = 0; sinkAnims.push({ x: px, y: py, num: b.num, t: 0 });
                 if (b.num === 0) scratch = true; else pottedThisTurn.push(b.num);
                 sfx(520, .12, "triangle", .25);
@@ -949,7 +951,8 @@ const pool = arcade({
             }
             if (!b.alive) continue;
             let railed = false;
-            if (!airborne) {
+            const nearPocket = POCKETS.some(([qx, qy]) => Math.hypot(b.x - qx, b.y - qy) < 30);
+            if (!airborne && !nearPocket) { // perto da caçapa não bate na tabela: entra na boca ou passa
             if (b.x < TX + R) { b.x = TX + R; b.vx = Math.abs(b.vx) * .82; railed = true; }
             if (b.x > TX + TW - R) { b.x = TX + TW - R; b.vx = -Math.abs(b.vx) * .82; railed = true; }
             if (b.y < TY + R) { b.y = TY + R; b.vy = Math.abs(b.vy) * .82; railed = true; }
@@ -1054,7 +1057,8 @@ const pool = arcade({
             tt += sdt;
             const lift = simAir && tt < simAir ? Math.sin(Math.PI * tt / simAir) : 0;
             const airborne = simAir && tt < simAir && lift > .25;
-            if (spinX && tt < 1.6 && !(simAir && tt < simAir)) { const curve = spinX * 300 * Math.exp(-tt * 1.6);
+            const spd2 = Math.hypot(vx2, vy2);
+            if (spinX && tt < 1.2 && spd2 > 40 && !(simAir && tt < simAir)) { const curve = spinX * 240 * Math.exp(-tt * 2.2) * Math.min(1, spd2 / 260);
               vx2 += -dy * curve * sdt; vy2 += dx * curve * sdt; }
             px2 += vx2 * sdt; py2 += vy2 * sdt;
             const fr = Math.pow(.55, sdt); vx2 *= fr; vy2 *= fr;
