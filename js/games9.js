@@ -981,7 +981,8 @@ const pool = arcade({
                 // primeiro contato sempre transfere força: bateu, a bola atingida anda
                 landBoost = false;
                 const spC = Math.hypot(cue().vx, cue().vy);
-                rel = Math.max(rel, spC * .6);
+                // piso só em tacada de verdade: contato devagar transfere só o proporcional
+                if (spC > 90) rel = Math.max(rel, spC * .6);
               }
               if (rel > 0) {
                 a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny;
