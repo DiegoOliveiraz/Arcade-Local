@@ -241,3 +241,6 @@ body{background:#0b1220}
 .dle-table td.no{background:#d92b2b;color:#fff}
 .dle-clue{text-align:center;font-weight:900;font-size:18px;margin:14px 0 0;color:#fde047}
 .dle-clue:empty{display:none}
+
+.game-toolbar .diff-bar .game-btn:first-child{background:transparent;box-shadow:none;color:inherit}
+.game-toolbar .diff-bar .game-btn.on{background:var(--grad);color:#fff;border-color:transparent}
