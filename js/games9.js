@@ -678,7 +678,7 @@ const pool = arcade({
   diffs: { "Fácil": { err: .055 }, "Normal": { err: .03 }, "Difícil": { err: .014 } },
   instr: ["Sinuca 8 Ball contra a IA: a primeira bola encaçapada define seu grupo (lisas 1–7 ou listras 9–15). Encaçape todas as suas e só depois a bola 8 para vencer. Encaçapar a 8 antes da hora perde o jogo!",
     "Para mirar: arraste o dedo/mouse ou use as setinhas ← → (Shift = ajuste fino). Força pré-definida: ↑ aumenta e ↓ diminui (fica guardada); Espaço ou botão TACAR taca nessa força. EFEITO (tecla E): clique na bola para escolher onde bater, clique de novo para fechar — cima avança, baixo volta, lado faz curva. Botão PULO (ou tecla Q): a branca pula por cima das bolas!",
-    "Regras oficiais (WPA): falta dá bola na mão para o ADVERSÁRIO, que coloca a branca onde quiser — encaçapar a branca, não acertar nenhuma bola, acertar primeiro o grupo errado, ou nenhuma bola tocar a tabela depois do contato. Na saída a mesa continua aberta e a 8 encaçapada volta para a mesa. Encaçapar a 8 com falta (ex.: junto com a branca) perde o jogo, mesmo no final."],
+    "Regras oficiais (WPA): falta dá bola na mão para o ADVERSÁRIO, que coloca a branca onde quiser — encaçapar a branca, não acertar nenhuma bola, acertar primeiro o grupo errado, ou nenhuma bola tocar a tabela depois do contato. Na saída a mesa continua aberta — e encaçapar a 8 na saída ganha a partida na hora! Encaçapar a 8 com falta (ex.: junto com a branca) perde o jogo, mesmo no final."],
   create(api) {
     const x = api.ctx, R = 11, TX = 56, TY = 66, TW = 528, TH = 322, CY = TY + TH / 2;
     const POCKETS = [[TX, TY], [TX + TW / 2, TY], [TX + TW, TY], [TX, TY + TH], [TX + TW / 2, TY + TH], [TX + TW, TY + TH]];
@@ -742,12 +742,9 @@ const pool = arcade({
       else if (!pottedThisTurn.length && !railAfter) foul = "nenhuma bola tocou a tabela depois do contato";
       if (wasBreak && !foul && !pottedThisTurn.length && breakRails.size < 4) foul = "saída fraca (menos de 4 bolas na tabela)";
       const potted8 = pottedThisTurn.includes(8);
-      if (potted8 && wasBreak) { // 8 na saída não perde: volta para a marca
-        const b8 = balls.find(b => b.num === 8);
-        b8.alive = true; b8.vx = b8.vy = 0; b8.x = TX + TW - 150; b8.y = CY;
-        for (let k = 0; k < 40 && balls.some(b => b !== b8 && b.alive && Math.hypot(b.x - b8.x, b.y - b8.y) < R * 2 + 1); k++) b8.x -= 6;
-        pottedThisTurn = pottedThisTurn.filter(n => n !== 8);
-        api.msg("Bola 8 na saída: ela volta para a mesa, ninguém perde!");
+      if (potted8 && wasBreak) { // regra do Diego: 8 na saída ganha na hora
+        endGame(me === "player", "Bola 8 na saída! Vitória!");
+        return;
       } else if (potted8) {
         const cleared = groups[me] && remaining(groups[me]) === 0;
         const win = cleared && !foul;
