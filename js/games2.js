@@ -79,8 +79,9 @@ function arcade(cfg) {
     };
     function startOv() {
       api.state = "idle"; const o = showOv();
-      o.append($("div", "g2-title", cfg.title), $("div", "g2-sub", "COMO JOGAR"), instr());
-      const dp = diffPick(); if (dp) o.append(dp);
+      o.append($("div", "g2-title", cfg.title));
+      const dp = diffPick(); if (dp) o.append($("div", "g2-sub", "DIFICULDADE"), dp);
+      o.append($("div", "g2-sub", "COMO JOGAR"), instr());
       const sp = songPick(); if (sp) o.append($("div", "g2-sub", "MÚSICA"), sp);
       const t = $("div", "game-toolbar"); t.append(btn("▶ Começar", begin)); o.append(t); sync();
     }

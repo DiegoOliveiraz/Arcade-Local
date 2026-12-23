@@ -96,7 +96,7 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;ga
 /* ===== Novos jogos (lote 1+): palco, overlays de início/pausa/resultado ===== */
 .g2-stage{position:relative;margin:0 auto;border-radius:16px;overflow:hidden;line-height:0}
 .g2-stage .game-canvas{display:block;width:100%;height:auto}
-.g2-overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;line-height:1.4;color:#e8eefc;background:rgba(7,11,22,.86);backdrop-filter:blur(6px);overflow:auto}
+.g2-overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:18px;text-align:center;line-height:1.4;color:#e8eefc;background:rgba(7,11,22,.86);backdrop-filter:blur(6px);overflow:auto}
 .g2-overlay.show{display:flex}
 .g2-title{font-size:clamp(22px,6vw,32px);font-weight:900;letter-spacing:1px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .g2-sub{font-size:11px;letter-spacing:2.5px;color:#22d3ee;font-weight:700}
