@@ -80,7 +80,6 @@ function arcade(cfg) {
     function startOv() {
       api.state = "idle"; const o = showOv();
       o.append($("div", "g2-title", cfg.title));
-      const dp = diffPick(); if (dp) o.append($("div", "g2-sub", "DIFICULDADE"), dp);
       o.append($("div", "g2-sub", "COMO JOGAR"), instr());
       const sp = songPick(); if (sp) o.append($("div", "g2-sub", "MÚSICA"), sp);
       const t = $("div", "game-toolbar"); t.append(btn("▶ Começar", begin)); o.append(t); sync();
@@ -114,6 +113,7 @@ function arcade(cfg) {
     }
 
     bar.append(btn("▶ Começar", () => { if (api.state === "pause") resume(); else begin(); }), btn("Ⅱ Pausar", () => { api.state === "pause" ? resume() : pause(); }), btn("↻ Reiniciar", begin));
+    const dpBar = diffPick(true); if (dpBar) { dpBar.classList.add("diff-bar"); bar.append($("div", "g2-sub", "DIFICULDADE"), dpBar); }
     const startB = bar.children[0], pauseB = bar.children[1];
 
     // entrada: ponteiro (mouse/toque) e teclado
