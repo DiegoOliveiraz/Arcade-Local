@@ -60,9 +60,8 @@ function arcade(cfg) {
       if (!cfg.diffs) return null;
       const row = $("div", "game-toolbar pick"), bs = Object.keys(cfg.diffs).map(k => {
         const b = btn(k, () => { if (k === api.diff) return; api.diff = k; paint(); if (restart) begin(); });
-        if (restart && k === api.diff) b.disabled = true; // atual marcada e sem clique
         row.append(b); return b; });
-      const paint = () => bs.forEach(b => b.classList.toggle("on", b.textContent === api.diff)); paint(); return row;
+      const paint = () => shell.querySelectorAll(".pick .game-btn").forEach(b => b.classList.toggle("on", b.textContent === api.diff)); paint(); return row;
     };
     const songPick = (restart) => {
       if (!cfg.songs) return null;
