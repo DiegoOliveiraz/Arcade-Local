@@ -244,3 +244,17 @@ body{background:#0b1220}
 
 .game-toolbar .diff-bar .game-btn:first-child{background:transparent;box-shadow:none;color:inherit}
 .game-toolbar .diff-bar .game-btn.on{background:var(--grad);color:#fff;border-color:transparent}
+
+.dle-tiles{display:flex;gap:6px;justify-content:center;margin:6px 0;flex-wrap:wrap}
+.dle-tile{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#1e293b;color:#e2e8f0;font-weight:800;font-size:20px;text-transform:uppercase}
+.dle-tile.ok{background:#16a34a;color:#fff}.dle-tile.mid{background:#eab308;color:#111827}.dle-tile.purple{background:#9333ea;color:#fff}.dle-tile.space{background:transparent;width:18px}
+.dle-board{margin:10px 0}.dle-msg{text-align:center;color:#cbd5e1;font-weight:700}
+.dle-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:10px auto}
+.dle-word{padding:14px 6px;border-radius:10px;border:1px solid var(--line);background:#1e293b;color:#e2e8f0;font-weight:700;cursor:pointer}
+.dle-word.on{background:#f97316;color:#fff}.dle-solved{text-align:center;font-weight:800;color:#22c55e;margin:6px}
+.dle-rank{display:flex;justify-content:space-between;max-width:420px;margin:4px auto;padding:8px 14px;border-radius:8px;background:#1e293b;color:#e2e8f0}
+.dle-rank.ok{background:#16a34a;color:#fff}.dle-rank.mid{background:#713f12}
+.dle-line{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.dle-slot{min-width:86px;padding:16px 6px;border-radius:10px;border:2px dashed #475569;background:transparent;color:#94a3b8;font-weight:700;cursor:pointer}
+.dle-slot.ok{border-style:solid;border-color:#16a34a;background:#14532d;color:#fff}
+.dle-pool{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}

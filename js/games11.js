@@ -1,0 +1,220 @@
+/* Termo + jogos estilo Daydash (Contexto, Conexo, Letroso, Expresso, Ordeno) */
+(() => {
+"use strict";
+const A = window.ArcadeGames;
+const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g,"").trim();
+const seedDay = () => { const d=new Date(); return d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate(); };
+const pick = (arr, daily) => arr[daily ? seedDay()%arr.length : Math.floor(Math.random()*arr.length)];
+const el = (tag, cls, txt) => { const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; };
+
+const PAL5 = ["TERMO", "PRAIA", "LIVRO", "BANCO", "CAMPO", "CARRO", "CARTA", "CASAS", "CEBRA", "CHAVE", "COBRA", "CORDA", "COSTA", "COURO", "CRAVO", "CREME", "CUBOS", "DADOS", "DEDOS", "DELTA", "DENSO", "DENTE", "DIETA", "DISCO", "DOIDO", "DORSO", "DUPLA", "EIXOS", "ELITE", "EMOJI", "EPOCA", "ERROS", "FAROL", "FESTA", "FICHA", "FILHO", "FILME", "FIRME", "FLORA", "FOCOS", "FOLHA", "FORCA", "FORMA", "FORNO", "FORTE", "FOSCO", "FOTOS", "FRACO", "FRASE", "FREIO", "FRIOS", "FRUTA", "FUGIR", "FUMOS", "FUNDO", "FURIA", "GALHO", "GANHO", "GARRA", "GASTO", "GATOS", "GEADA", "GEMAS", "GENIO", "GENTE", "GESTO", "GIRAR", "GLOBO", "GOLPE", "GOMAS", "GORDO", "GOSTO", "GOTAS", "GRAMA", "GRATO", "GRAVE", "GREVE", "GRITO", "GRUPO", "GUIAS", "HASTE", "HERDA", "HEROI", "HINOS", "HIPER", "HONRA", "HORAS", "HORTA", "HOTEL", "HUMOR", "IDEIA", "IDADE", "IDOLO", "IGUAL", "ILHAS", "IMUNE", "INATO", "INDIO", "INFER", "INOVA", "IRADO", "IRMAO", "JAMBO", "JANTA", "JAPAO", "JARRA", "JARRO", "JASPE", "JAULA", "JEANS", "JEITO", "JEJUM", "JESUS", "JINGA", "JOVEM", "JUIZO", "JULHO", "JUNHO", "JUNTA", "JUROS", "JUSTO", "JUVEN"];
+const SECRET5 = [...new Set(PAL5.map(w=>norm(w).toUpperCase()).filter(w=>w.length===5))];
+
+function shell(root, title, sub){
+  root.innerHTML="";
+  const s=el("div","dle"); const h=el("div","dle-head");
+  h.append(el("h3","",title), el("p","dle-sub",sub)); s.append(h);
+  const modes=el("div","dle-modes");
+  const bDia=el("button","dle-mode on","📅 Do dia"), bAle=el("button","dle-mode","🎲 Aleatório");
+  modes.append(bDia,bAle); s.append(modes);
+  const body=el("div","dle-body"); s.append(body); root.append(s);
+  return {s,body,bDia,bAle};
+}
+function modeBtns(sh, start){
+  sh.bDia.onclick=()=>{sh.bDia.classList.add("on");sh.bAle.classList.remove("on");start(true)};
+  sh.bAle.onclick=()=>{sh.bAle.classList.add("on");sh.bDia.classList.remove("on");start(false)};
+}
+function inputRow(body, ph, onGo){
+  const row=el("div","dle-row"); const inp=el("input","dle-input"); inp.placeholder=ph; inp.autocomplete="off";
+  const btn=el("button","dle-go","Chutar"); row.append(inp,btn); body.append(row);
+  const go=()=>{ const v=inp.value; inp.value=""; onGo(v); inp.focus(); };
+  btn.onclick=go; inp.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+  setTimeout(()=>inp.focus(),50); return inp;
+}
+function tiles(word, states){
+  const row=el("div","dle-tiles");
+  [...word].forEach((ch,i)=>{ const t=el("span","dle-tile "+(states?states[i]:""), ch===" "?"":ch); if(ch===" ")t.classList.add("space"); row.append(t); });
+  return row;
+}
+function scoreWord(guess, secret){
+  const st=Array(guess.length).fill("no"), rest={};
+  [...secret].forEach((c,i)=>{ if(guess[i]===c) st[i]="ok"; else rest[c]=(rest[c]||0)+1; });
+  [...guess].forEach((c,i)=>{ if(st[i]!=="ok" && rest[c]>0){ st[i]="mid"; rest[c]--; } });
+  return st;
+}
+
+/* TERMO */
+function termo(root,end){
+  const sh=shell(root,"Termo","Descubra a palavra de 5 letras em 6 tentativas. Verde = lugar certo, amarelo = tem na palavra.");
+  function start(daily){
+    sh.body.innerHTML=""; const secret=pick(SECRET5,daily); let tries=0, over=false;
+    const board=el("div","dle-board"); sh.body.append(board);
+    const msg=el("p","dle-msg",""); sh.body.append(msg);
+    inputRow(sh.body,"Palavra de 5 letras...",v=>{
+      if(over)return; const g=norm(v).toUpperCase().replace(/ /g,"");
+      if(g.length!==5){msg.textContent="Precisa ter 5 letras.";return}
+      tries++; board.append(tiles(g,scoreWord(g,secret)));
+      if(g===secret){over=true;msg.textContent="🎉 Acertou em "+tries+"!";end(Math.max(100,700-tries*100),"win",0)}
+      else if(tries>=6){over=true;msg.textContent="Era "+secret+".";end(0,"loss",0)}
+      else msg.textContent="Tentativa "+tries+" de 6.";
+    });
+  }
+  modeBtns(sh,start); start(true); return {dbg:()=>({})};
+}
+
+/* CONTEXTO: grupos semanticos, rank pela proximidade */
+const CTX = [
+ {w:"praia",g:["mar","areia","onda","sol","verao","surf","barco","ilha","sal","vento","peixe","concha","guarda-sol","bronzeado","mergulho"]},
+ {w:"futebol",g:["gol","bola","campo","jogador","time","camisa","chute","goleiro","torcida","estadio","arbitro","escanteio","penalti","drible","campeonato"]},
+ {w:"escola",g:["aluno","professor","aula","livro","caderno","lapis","prova","quadro","turma","recreio","mochila","biblioteca","nota","licao","diretor"]},
+ {w:"cozinha",g:["fogao","panela","receita","tempero","forno","faca","prato","colher","geladeira","bolo","arroz","feijao","salada","sopa","frigideira"]},
+ {w:"musica",g:["violao","piano","bateria","canto","ritmo","melodia","show","banda","guitarra","baixo","teclado","microfone","palco","album","refrao"]},
+ {w:"inverno",g:["frio","neve","gelo","casaco","cachecol","luvas","chuva","vento","geada","aquecedor","cobertor","cha","sopa","neblina","tempestade"]},
+ {w:"carro",g:["roda","motor","volante","estrada","gasolina","freio","porta","banco","farol","pneu","marcha","buzina","retrovisor","oficina","viagem"]},
+ {w:"jardim",g:["flor","planta","terra","semente","agua","sol","folha","arvore","grama","rosa","vaso","adubo","borboleta","abelha","poda"]},
+];
+function contexto(root,end){
+  const sh=shell(root,"Contexto","Descubra a palavra secreta. Cada chute mostra a posição: quanto menor o número, mais perto. Tentativas infinitas!");
+  function start(daily){
+    sh.body.innerHTML=""; const item=pick(CTX,daily); let tries=0, over=false; const seen=new Set();
+    const list=el("div","dle-list"); const msg=el("p","dle-msg","");
+    inputRow(sh.body,"Digite uma palavra...",v=>{
+      if(over)return; const g=norm(v); if(!g)return;
+      if(seen.has(g)){msg.textContent="Você já chutou essa.";return} seen.add(g); tries++;
+      let rank;
+      if(g===item.w) rank=1;
+      else { const i=item.g.indexOf(g); rank=i>=0? i+2 : 500+(([...g].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%4500); }
+      const row=el("div","dle-rank"+(rank===1?" ok":rank<20?" mid":"")); row.append(el("span","",g),el("strong","",String(rank)));
+      list.prepend(row);
+      if(rank===1){over=true;msg.textContent="🎉 Acertou em "+tries+" tentativas!";end(Math.max(100,1100-tries*20),"win",0)}
+      else msg.textContent=rank<20?"🔥 Tá quente!":"Tentativa "+tries+".";
+    });
+    sh.body.append(msg,list);
+  }
+  modeBtns(sh,start); start(true); return {dbg:()=>({})};
+}
+
+/* CONEXO */
+const CONEXO = [
+ [["Frutas",["maca","banana","uva","pera"]],["Cores",["azul","verde","rosa","preto"]],["Animais",["gato","cachorro","cavalo","pato"]],["Instrumentos",["violao","piano","flauta","tambor"]]],
+ [["Planetas",["marte","venus","jupiter","saturno"]],["Metais",["ouro","prata","ferro","cobre"]],["Esportes",["futebol","tenis","natacao","boxe"]],["Profissões",["medico","professor","bombeiro","cozinheiro"]]],
+ [["Bebidas",["cafe","suco","leite","cha"]],["Móveis",["mesa","cadeira","sofa","cama"]],["Transporte",["onibus","trem","aviao","bicicleta"]],["Roupas",["camisa","calca","vestido","sapato"]]],
+];
+function conexo(root,end){
+  const sh=shell(root,"Conexo","16 palavras, 4 grupos escondidos. Selecione 4 que têm algo em comum.");
+  function start(daily){
+    sh.body.innerHTML=""; const groups=pick(CONEXO,daily);
+    let words=groups.flatMap(g=>g[1]).sort(()=>Math.random()-.5);
+    const sel=new Set(); let errors=0, solved=0;
+    const grid=el("div","dle-grid4"); const msg=el("p","dle-msg","Erros: 0");
+    const btn=el("button","dle-go","Confirmar grupo");
+    function draw(){
+      grid.innerHTML="";
+      words.forEach(w=>{ const b=el("button","dle-word"+(sel.has(w)?" on":""),w);
+        b.onclick=()=>{ sel.has(w)?sel.delete(w):sel.size<4&&sel.add(w); draw(); }; grid.append(b); });
+    }
+    btn.onclick=()=>{
+      if(sel.size!==4){msg.textContent="Selecione 4 palavras.";return}
+      const g=groups.find(g=>g[1].every(w=>sel.has(w)));
+      if(g){ solved++; words=words.filter(w=>!sel.has(w)); sel.clear();
+        const done=el("div","dle-solved",g[0]+": "+g[1].join(", ")); sh.body.insertBefore(done,grid);
+        msg.textContent="Grupo encontrado! Erros: "+errors; draw();
+        if(solved===4){msg.textContent="🎉 Resolveu com "+errors+" erros!";btn.disabled=true;end(Math.max(100,1000-errors*100),"win",0)}
+      } else { errors++; msg.textContent="Não é um grupo. Erros: "+errors; }
+    };
+    sh.body.append(grid,btn,msg); draw();
+  }
+  modeBtns(sh,start); start(true); return {dbg:()=>({})};
+}
+
+/* LETROSO: palavra ate 10 letras, dicas de comeco/fim e letras juntas */
+const LETROSO = ["borboleta","computador","chocolate","biblioteca","girassol","abacaxi","elefante","montanha","cachoeira","bicicleta","sorvete","pipoca","tesoura","guarda-chuva","helicoptero","dinossauro","astronauta","pirulito","carrossel","violoncelo"];
+function letroso(root,end){
+  const sh=shell(root,"Letroso","Descubra a palavra secreta (até 10 letras). Verde = lugar certo, amarelo = tem na palavra, azul = começa/termina igual.");
+  function start(daily){
+    sh.body.innerHTML=""; const secret=norm(pick(LETROSO,daily)).replace(/-/g,""); let tries=0, over=false;
+    const board=el("div","dle-board"); const msg=el("p","dle-msg","A palavra tem "+secret.length+" letras.");
+    inputRow(sh.body,"Palavra de "+secret.length+" letras...",v=>{
+      if(over)return; const g=norm(v).replace(/ /g,"");
+      if(g.length!==secret.length){msg.textContent="Precisa ter "+secret.length+" letras.";return}
+      tries++; const st=scoreWord(g,secret);
+      if(g[0]===secret[0]&&st[0]!=="ok")st[0]="mid";
+      board.append(tiles(g.toUpperCase(),st));
+      if(g===secret){over=true;msg.textContent="🎉 Acertou em "+tries+"!";end(Math.max(100,1100-tries*50),"win",0)}
+      else msg.textContent="Tentativa "+tries+" — continua!";
+    });
+    sh.body.append(board,msg);
+  }
+  modeBtns(sh,start); start(true); return {dbg:()=>({})};
+}
+
+/* EXPRESSO */
+const EXPRESSO = ["pao de acucar","pe na jaca","mao na roda","olho por olho","casa de ferreiro","agua mole","pedra dura","quem cala consente","devagar e sempre","antes tarde","nunca e tarde","tempo e dinheiro","a pressa e inimiga","filho de peixe","peixinho e","de grao em grao","galinha enche o papo"];
+function expresso(root,end){
+  const sh=shell(root,"Expresso","Descubra a expressão secreta. Verde = lugar certo, amarelo = mesma palavra, roxo = outra palavra da expressão.");
+  function start(daily){
+    sh.body.innerHTML=""; const secret=norm(pick(EXPRESSO,daily)); let tries=0, over=false;
+    const board=el("div","dle-board"); const msg=el("p","dle-msg","Expressão: "+secret.split(" ").map(w=>w.length).join(" + ")+" letras.");
+    board.append(tiles(secret.replace(/[a-z]/g,"_").toUpperCase(),null));
+    inputRow(sh.body,"Digite a expressão inteira...",v=>{
+      if(over)return; const g=norm(v);
+      if(g.replace(/ /g,"").length!==secret.replace(/ /g,"").length||g.split(" ").length!==secret.split(" ").length){
+        msg.textContent="Formato: "+secret.split(" ").map(w=>w.length).join(" + ")+" letras.";return}
+      tries++;
+      const gw=g.split(" "), sw=secret.split(" "); const st=[];
+      gw.forEach((w,wi)=>{ const s=scoreWord(w,sw[wi]);
+        [...w].forEach((c,i)=>{ if(s[i]==="no" && sw.some((o,oi)=>oi!==wi&&o.includes(c))) s[i]="purple"; });
+        st.push(...s,"space"); });
+      board.append(tiles(g.toUpperCase(),st));
+      if(g===secret){over=true;msg.textContent="🎉 Acertou em "+tries+"!";end(Math.max(100,1100-tries*50),"win",0)}
+      else msg.textContent="Tentativa "+tries+" — continua!";
+    });
+    sh.body.append(board,msg);
+  }
+  modeBtns(sh,start); start(true); return {dbg:()=>({})};
+}
+
+/* ORDENO */
+const ORDENO = [
+ {criterio:"mais leve → mais pesado",itens:[["Formiga",1],["Pena",2],["Maçã",3],["Livro",4],["Bicicleta",5],["Carro",6],["Elefante",7],["Avião",8]]},
+ {criterio:"mais lento → mais rápido",itens:[["Caracol",1],["Tartaruga",2],["Pessoa andando",3],["Bicicleta",4],["Cavalo",5],["Carro",6],["Avião",7],["Foguete",8]]},
+ {criterio:"menor → maior",itens:[["Formiga",1],["Rato",2],["Gato",3],["Cachorro",4],["Pessoa",5],["Cavalo",6],["Elefante",7],["Baleia",8]]},
+];
+function ordeno(root,end){
+  const sh=shell(root,"Ordeno","Coloque as cartas em ordem. Clique numa carta e depois na posição dela na linha.");
+  function start(daily){
+    sh.body.innerHTML=""; const item=pick(ORDENO,daily);
+    const sorted=[...item.itens].sort((a,b)=>a[1]-b[1]);
+    let pool=[...item.itens].sort(()=>Math.random()-.5);
+    const placed=Array(8).fill(null); let selected=null, errors=0;
+    const msg=el("p","dle-msg",item.criterio+" · Erros: 0");
+    const line=el("div","dle-line"), poolEl=el("div","dle-pool");
+    function draw(){
+      line.innerHTML=""; poolEl.innerHTML="";
+      placed.forEach((p,i)=>{ const b=el("button","dle-slot"+(p?" ok":""),p?p[0]:"?");
+        b.onclick=()=>{ if(!selected||p)return;
+          if(sorted[i][0]===selected){ placed[i]=item.itens.find(x=>x[0]===selected); pool=pool.filter(x=>x[0]!==selected); selected=null;
+            if(pool.length===0){msg.textContent="🎉 Ordenou tudo com "+errors+" erros!";end(Math.max(100,1000-errors*50),"win",0)} }
+          else { errors++; msg.textContent=item.criterio+" · Erros: "+errors; }
+          draw(); };
+        line.append(b); });
+      pool.forEach(([name])=>{ const b=el("button","dle-word"+(selected===name?" on":""),name);
+        b.onclick=()=>{selected=selected===name?null:name;draw()}; poolEl.append(b); });
+    }
+    sh.body.append(msg,line,poolEl); draw();
+  }
+  modeBtns(sh,start); start(true); return {dbg:()=>({})};
+}
+
+const NEW=[
+ {id:"termo",name:"Termo",desc:"Descubra a palavra de 5 letras em 6 tentativas.",icon:"🟩",color:"#22c55e",tint:"#22c55e20",cat:"Lógica",fn:termo},
+ {id:"contexto",name:"Contexto",desc:"Palavra secreta por proximidade de sentido.",icon:"🧠",color:"#38bdf8",tint:"#38bdf820",cat:"Lógica",fn:contexto},
+ {id:"conexo",name:"Conexo",desc:"16 palavras, 4 grupos escondidos.",icon:"🔗",color:"#f59e0b",tint:"#f59e0b20",cat:"Lógica",fn:conexo},
+ {id:"letroso",name:"Letroso",desc:"Descubra a palavra de até 10 letras.",icon:"🔤",color:"#a3e635",tint:"#a3e63520",cat:"Lógica",fn:letroso},
+ {id:"expresso",name:"Expresso",desc:"Descubra a expressão secreta.",icon:"☕",color:"#f472b6",tint:"#f472b620",cat:"Lógica",fn:expresso},
+ {id:"ordeno",name:"Ordeno",desc:"Coloque as cartas na ordem certa.",icon:"↕️",color:"#818cf8",tint:"#818cf820",cat:"Lógica",fn:ordeno},
+];
+NEW.forEach(g=>{ if(!A.catalog.some(q=>q.id===g.id)) A.catalog.push(g); });
+const Lprev=A.launch;
+A.launch=(id,root,end)=>{ const g=NEW.find(x=>x.id===id); return g?(A.stop&&A.stop(),window.__dle11=g.fn(root,end)):Lprev(id,root,end); };
+})();
