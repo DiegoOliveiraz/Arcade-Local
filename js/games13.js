@@ -32,8 +32,8 @@ function eduardo(root,end){
   ["📷 Câmeras",385,486,150,56,()=>{cam=cam<0?lastCam:-1;sfx(600,.08)}]];
  cv.addEventListener("pointerdown",e=>{AC&&AC.resume();const r=cv.getBoundingClientRect();
   const px=(e.clientX-r.left)*920/r.width,py=(e.clientY-r.top)*560/r.height;
-  if(cam>=0){const MP=[[720,330],[720,380],[640,420],[640,470],[720,470],[800,470],[800,420],[860,380],[640,330],[860,330]];
-    const mi=MP.findIndex(m=>px>m[0]&&px<m[0]+58&&py>m[1]&&py<m[1]+34);if(mi>=0){cam=mi;lastCam=mi;sfx(700,.05);return}
+  if(cam>=0){const MP=[[735,320],[735,365],[655,410],[655,460],[735,460],[815,460],[815,410],[875,365],[655,320],[875,320]];
+    const mi=MP.findIndex(m=>px>m[0]&&px<m[0]+48&&py>m[1]&&py<m[1]+28);if(mi>=0){cam=mi;lastCam=mi;sfx(700,.05);return}
     if(py<120){const i=Math.floor(px/92);if(i>=0&&i<10)cam=i;return}}
   btns.forEach(b=>{if(px>b[1]&&px<b[1]+b[3]&&py>b[2]&&py<b[2]+b[4])b[5]()});});
  let scare=null;
@@ -114,18 +114,15 @@ function eduardo(root,end){
    x.restore();
    if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,330)}
    // mapa igual ao original (canto inferior direito)
-   const MP=[[720,330],[720,380],[640,420],[640,470],[720,470],[800,470],[800,420],[860,380],[640,330],[860,330]];
-   x.fillStyle="rgba(0,0,0,.45)";x.fillRect(580,290,310,210);x.strokeStyle="#475569";x.strokeRect(580,290,310,210);
-   x.fillStyle="#fff";x.font="800 14px sans-serif";x.textAlign="left";x.fillText("MAPA — clique numa câmera",590,308);
-   x.strokeStyle="rgba(255,255,255,.65)";x.lineWidth=2;
-   [[0,1],[1,2],[1,8],[1,9],[1,3],[1,5],[3,4],[5,6],[8,0],[9,1]].forEach(([a,b])=>{
-     x.beginPath();x.moveTo(MP[a][0]+29,MP[a][1]+17);x.lineTo(MP[b][0]+29,MP[b][1]+17);x.stroke()});
-   x.strokeRect(600,320,260,120);
-   MP.forEach((m,i)=>{x.fillStyle=i===cam?"#dc2626":"#334155";x.fillRect(m[0],m[1],58,34);
-     x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="center";x.fillText(["1A","1B","1C","2A","2B","3","4A","4B","5","7"][i],m[0]+29,m[1]+22)});
-   x.fillStyle="#f59e0b";x.fillRect(700,470,70,24);x.fillStyle="#000";x.font="900 13px sans-serif";x.fillText("VOCÊ",735,487);
-   CAMS.forEach((c,i)=>{x.fillStyle=i===cam?"#dc2626":"#1e293b";x.fillRect(i*92+4,10,84,44);
-     x.fillStyle="#fff";x.font="800 15px sans-serif";x.textAlign="center";x.fillText("CAM "+(i+1),i*92+46,38)});
+   const MP=[[735,320],[735,365],[655,410],[655,460],[735,460],[815,460],[815,410],[875,365],[655,320],[875,320]];
+   x.fillStyle="rgba(0,0,0,.72)";x.fillRect(630,295,290,215);x.strokeStyle="#64748b";x.strokeRect(630,295,290,215);
+   x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="left";x.fillText("MAPA",640,313);
+   x.strokeStyle="rgba(255,255,255,.8)";x.lineWidth=3;
+   [[8,0],[0,1],[1,2],[1,6],[2,3],[6,5],[3,4],[5,4],[9,1]].forEach(([a,b])=>{
+     x.beginPath();x.moveTo(MP[a][0]+24,MP[a][1]+14);x.lineTo(MP[b][0]+24,MP[b][1]+14);x.stroke()});
+   MP.forEach((m,i)=>{x.fillStyle=i===cam?"#dc2626":"#334155";x.fillRect(m[0],m[1],48,28);
+     x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="center";x.fillText(["1A","1B","1C","2A","2B","3","4A","4B","5","7"][i],m[0]+24,m[1]+19)});
+   x.fillStyle="#f59e0b";x.fillRect(720,492,80,20);x.fillStyle="#000";x.font="900 12px sans-serif";x.textAlign="center";x.fillText("VOCÊ",760,506);
   } else {
    const g=x.createLinearGradient(0,0,0,560);g.addColorStop(0,"#1c1917");g.addColorStop(1,"#0c0a09");
    x.fillStyle=g;x.fillRect(200,60,520,420);
@@ -140,7 +137,7 @@ function eduardo(root,end){
    x.fillStyle="rgba(209,213,219,.75)";
    for(let i=0;i<3;i++){x.save();x.rotate(fa+i*2.09);x.beginPath();x.ellipse(22,0,24,10,.5,0,7);x.fill();x.restore()}
    x.fillStyle="#374151";x.beginPath();x.arc(0,0,8,0,7);x.fill();x.restore();
-   BOTS.forEach((b,i)=>face(b,300+i*105,150,30));
+   face(BOTS[0],460,150,34);
    
    // portas laterais
    [[40,doorL,lightL,"L"],[730,doorR,lightR,"R"]].forEach(([dx,closed,lit,side])=>{
