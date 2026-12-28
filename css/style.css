@@ -295,3 +295,10 @@ body{background:#0b1220}
 
 .dle-list{display:flex;flex-direction:column;gap:10px;max-width:520px;margin:14px auto}
 .dle-rank{position:relative;z-index:0}
+
+.dle-btn{padding:12px 22px;border-radius:12px;border:2px solid #f59e0b;background:#78350f;color:#fde68a;font-weight:900;font-size:16px;cursor:pointer;margin:10px auto;display:block;transition:transform .1s,background .2s}
+.dle-btn:hover{background:#92400e;transform:translateY(-2px)}
+.dle-mode{padding:10px 20px;border-radius:999px;border:2px solid #334155;background:#1e293b;color:#e2e8f0;font-weight:800;cursor:pointer;margin:0 4px}
+.dle-mode.on{background:linear-gradient(90deg,#06b6d4,#f97316);color:#fff;border-color:transparent}
+.dle-body{display:block}
+.dle-list{max-height:none;overflow:visible}

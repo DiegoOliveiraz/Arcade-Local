@@ -4,7 +4,17 @@
 const A = window.ArcadeGames;
 const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g,"").trim();
 const seedDay = () => { const d=new Date(); return d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate(); };
-const pick = (arr, daily) => arr[daily ? seedDay()%arr.length : Math.floor(Math.random()*arr.length)];
+const pick = (arr, daily, key) => {
+  if(daily) return arr[seedDay()%arr.length];
+  const k="dle11-recentes-"+(key||arr.length);
+  let recentes=[]; try{recentes=JSON.parse(localStorage.getItem(k)||"[]")}catch(e){}
+  const livres=arr.map((_,i)=>i).filter(i=>!recentes.includes(i));
+  const pool=livres.length?livres:arr.map((_,i)=>i);
+  const idx=pool[Math.floor(Math.random()*pool.length)];
+  recentes=[idx,...recentes.filter(i=>i!==idx)].slice(0,Math.min(12,arr.length-1));
+  try{localStorage.setItem(k,JSON.stringify(recentes))}catch(e){}
+  return arr[idx];
+};
 const el = (tag, cls, txt) => { const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; };
 
 const PAL5 = ["TERMO", "PRAIA", "LIVRO", "BANCO", "CAMPO", "CARRO", "CARTA", "CASAS", "CEBRA", "CHAVE", "COBRA", "CORDA", "COSTA", "COURO", "CRAVO", "CREME", "CUBOS", "DADOS", "DEDOS", "DELTA", "DENSO", "DENTE", "DIETA", "DISCO", "DOIDO", "DORSO", "DUPLA", "EIXOS", "ELITE", "EMOJI", "EPOCA", "ERROS", "FAROL", "FESTA", "FICHA", "FILHO", "FILME", "FIRME", "FLORA", "FOCOS", "FOLHA", "FORCA", "FORMA", "FORNO", "FORTE", "FOSCO", "FOTOS", "FRACO", "FRASE", "FREIO", "FRIOS", "FRUTA", "FUGIR", "FUMOS", "FUNDO", "FURIA", "GALHO", "GANHO", "GARRA", "GASTO", "GATOS", "GEADA", "GEMAS", "GENIO", "GENTE", "GESTO", "GIRAR", "GLOBO", "GOLPE", "GOMAS", "GORDO", "GOSTO", "GOTAS", "GRAMA", "GRATO", "GRAVE", "GREVE", "GRITO", "GRUPO", "GUIAS", "HASTE", "HERDA", "HEROI", "HINOS", "HIPER", "HONRA", "HORAS", "HORTA", "HOTEL", "HUMOR", "IDEIA", "IDADE", "IDOLO", "IGUAL", "ILHAS", "IMUNE", "INATO", "INDIO", "INFER", "INOVA", "IRADO", "IRMAO", "JAMBO", "JANTA", "JAPAO", "JARRA", "JARRO", "JASPE", "JAULA", "JEANS", "JEITO", "JEJUM", "JESUS", "JINGA", "JOVEM", "JUIZO", "JULHO", "JUNHO", "JUNTA", "JUROS", "JUSTO", "JUVEN"];
@@ -97,7 +107,7 @@ function tileTyper(body, pattern, onSubmit){
 function termo(root,end){
   const sh=shell(root,"TERMO","Descubra a palavra de 5 letras em 6 tentativas.");
   function start(daily){
-    sh.body.innerHTML=""; const secret=pick(SECRET5,daily); let row=0,col=0,over=false;
+    sh.body.innerHTML=""; const secret=pick(SECRET5,daily,"termo"); let row=0,col=0,over=false;
     const grid=[]; const board=el("div","dle-board");
     for(let r=0;r<6;r++){ const tr=el("div","dle-tiles"); grid.push([]);
       for(let c=0;c<5;c++){ const t=el("span","dle-tile",""); const rr=r,cc=c;
@@ -176,7 +186,7 @@ const CTX = [
 function contexto(root,end){
   const sh=shell(root,"Contexto","Descubra a palavra secreta. Cada chute mostra a posição: quanto menor o número, mais perto. Tentativas infinitas!");
   function start(daily){
-    sh.body.innerHTML=""; const item=pick(CTX,daily); let tries=0, over=false; const seen=new Set();
+    sh.body.innerHTML=""; const item=pick(CTX,daily,"contexto"); let tries=0, over=false; const seen=new Set();
     const list=el("div","dle-list"); const msg=el("p","dle-msg","");
     inputRow(sh.body,"Digite uma palavra...",v=>{
       if(over)return; const g=norm(v); if(!g)return;
@@ -208,7 +218,7 @@ const CONEXO = [
 function conexo(root,end){
   const sh=shell(root,"Conexo","16 palavras, 4 grupos escondidos. Selecione 4 que têm algo em comum.");
   function start(daily){
-    sh.body.innerHTML=""; const groups=pick(CONEXO,daily);
+    sh.body.innerHTML=""; const groups=pick(CONEXO,daily,"conexo");
     let words=groups.flatMap(g=>g[1]).sort(()=>Math.random()-.5);
     const sel=new Set(); let errors=0, solved=0;
     const grid=el("div","dle-grid4"); const msg=el("p","dle-msg","Tentativas restantes: 3");
@@ -244,7 +254,7 @@ const LETROSO = ["borboleta","computador","chocolate","biblioteca","girassol","a
 function letroso(root,end){
   const sh=shell(root,"LETROSO","Descubra a palavra secreta. Escreva direto nos quadradinhos.");
   function start(daily){
-    sh.body.innerHTML=""; const secret=norm(pick(LETROSO,daily)); let tries=0, over=false;
+    sh.body.innerHTML=""; const secret=norm(pick(LETROSO,daily,"letroso")); let tries=0, over=false;
     const msg=el("p","dle-msg","A palavra tem "+secret.length+" letras.");
     const tt=tileTyper(sh.body,"_".repeat(secret.length),(g,rowObj)=>{
       if(over)return; tries++; const st=scoreWord(g,secret);
@@ -267,7 +277,7 @@ const EXPRESSO = ["pao de acucar","pe na jaca","mao na roda","olho por olho","ca
 function expresso(root,end){
   const sh=shell(root,"EXPRESSO","Descubra a expressão secreta. Verde = lugar certo, amarelo = mesma palavra, roxo = outra palavra.");
   function start(daily){
-    sh.body.innerHTML=""; const secret=norm(pick(EXPRESSO,daily)); let tries=0, over=false;
+    sh.body.innerHTML=""; const secret=norm(pick(EXPRESSO,daily,"expresso")); let tries=0, over=false;
     const msg=el("p","dle-msg","Expressão: "+secret.split(" ").map(w=>w.length).join(" + ")+" letras.");
     const tt=tileTyper(sh.body,secret.replace(/[a-z]/g,"_"),(g,rowObj)=>{
       if(over)return; tries++;
@@ -298,7 +308,7 @@ const ORDENO = [
 function ordeno(root,end){
   const sh=shell(root,"Ordeno","Coloque as cartas em ordem. Arraste a carta pra posição ou clique nela e depois na posição.");
   function start(daily){
-    sh.body.innerHTML=""; const item=pick(ORDENO,daily);
+    sh.body.innerHTML=""; const item=pick(ORDENO,daily,"ordeno");
     const sorted=[...item.itens].sort((a,b)=>a[1]-b[1]);
     let pool=[...item.itens].sort(()=>Math.random()-.5);
     const placed=Array(8).fill(null); let selected=null, errors=0;
