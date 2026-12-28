@@ -29,7 +29,7 @@ function eduardo(root,end){
   ["💡 Luz Esq.",40,400,150,56,()=>{lightL=!lightL;sfx(900,.05)}],
   ["🚪 Porta Dir.",730,470,150,56,()=>{doorR=!doorR;sfx(120,.2,"square",.2)}],
   ["💡 Luz Dir.",730,400,150,56,()=>{lightR=!lightR;sfx(900,.05)}],
-  ["📷 Câmeras",385,486,150,56,()=>{cam=cam<0?lastCam:-1;sfx(600,.08)}]];
+  ["↻ Reiniciar noite",560,486,170,56,()=>reset(night)],["📷 Câmeras",385,486,150,56,()=>{cam=cam<0?lastCam:-1;sfx(600,.08)}]];
  cv.addEventListener("pointerdown",e=>{AC&&AC.resume();const r=cv.getBoundingClientRect();
   const px=(e.clientX-r.left)*920/r.width,py=(e.clientY-r.top)*560/r.height;
   if(cam>=0){const MP=[[735,320],[735,365],[655,410],[655,460],[735,460],[815,460],[815,410],[875,365],[655,320],[875,320]];
@@ -134,7 +134,7 @@ function eduardo(root,end){
      x.fillStyle="#a8a29e";x.font="700 18px sans-serif";x.textAlign="center";x.fillText("Cabeças reserva — Bastidores",460,140)}
    else if(cam===9){x.fillStyle="#e7e5e4";for(let i=0;i<3;i++){x.fillRect(180+i*220,180,120,200);
        x.strokeStyle="#a8a29e";x.strokeRect(180+i*220,180,120,200)}
-     x.fillStyle="#44403c";x.font="900 22px sans-serif";x.textAlign="center";x.fillText("BANHEIROS",460,140)}
+     x.fillStyle="#44403c";x.font="900 22px sans-serif";x.textAlign="center";x.fillText("BANHEIROS / COZINHA (só áudio 🔊)",460,140)}
    x.restore();
    if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,330)}
    // mapa igual ao original (canto inferior direito)
