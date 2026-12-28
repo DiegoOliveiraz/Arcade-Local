@@ -333,3 +333,6 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#164e63 0%,#0b1220 55%)
 
 
 
+
+.dle-key{overflow:hidden;font-size:13px}
+canvas{object-fit:contain}
