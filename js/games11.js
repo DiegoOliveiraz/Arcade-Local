@@ -43,6 +43,49 @@ function scoreWord(guess, secret){
   return st;
 }
 
+
+function tileTyper(body, pattern, onSubmit){
+  // pattern: ex "_____ ___ ____" espacos fixos
+  const board=el("div","dle-board"); body.append(board);
+  const kb=el("div","dle-kb"); const keyEls={};
+  let current=null;
+  function newRow(){
+    const tr=el("div","dle-tiles"); const cells=[];
+    [...pattern].forEach(ch=>{ const t=el("span","dle-tile"+(ch===" "?" space":""),""); cells.push(t); tr.append(t); });
+    board.append(tr); current={tr,cells,pos:0};
+    while(current.pos<pattern.length&&pattern[current.pos]===" ")current.pos++;
+    return current;
+  }
+  function type(ch){ if(!current)return; const {cells}=current;
+    if(current.pos>=pattern.length)return; cells[current.pos].textContent=ch;
+    current.pos++; while(current.pos<pattern.length&&pattern[current.pos]===" ")current.pos++; }
+  function back(){ if(!current)return; current.pos--;
+    while(current.pos>=0&&pattern[current.pos]===" ")current.pos--;
+    if(current.pos<0){current.pos=0;return} current.cells[current.pos].textContent=""; }
+  function submit(){ if(!current)return;
+    const val=current.cells.map((t,i)=>pattern[i]===" "?" ":t.textContent).join("");
+    if(val.includes("  ")||[...val].some((c,i)=>pattern[i]!==" "&&!c)){
+      current.tr.classList.add("shake"); setTimeout(()=>current.tr.classList.remove("shake"),650); return; }
+    onSubmit(val.toLowerCase(), current); }
+  ["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"].forEach((line,li)=>{
+    const kr=el("div","dle-kb-row");
+    if(li===2){ const e=el("button","dle-key wide","ENTER"); e.onclick=submit; kr.append(e); }
+    [...line].forEach(ch=>{ const b=el("button","dle-key",ch); b.onclick=()=>type(ch); keyEls[ch]=b; kr.append(b); });
+    if(li===2){ const d=el("button","dle-key wide","⌫"); d.onclick=back; kr.append(d); }
+    kb.append(kr);
+  });
+  body.append(kb);
+  const onKey=e=>{ if(!document.body.contains(body)){document.removeEventListener("keydown",onKey);return}
+    if(e.key==="Enter")submit(); else if(e.key==="Backspace")back();
+    else if(/^[a-zA-Z]$/.test(e.key))type(norm(e.key).toUpperCase()); };
+  document.addEventListener("keydown",onKey);
+  return {board,keyEls,newRow,
+    paint(rowObj,states){ rowObj.cells.forEach((t,i)=>{ if(pattern[i]===" ")return;
+      t.style.animationDelay=(i*0.08)+"s"; t.classList.add("flip");
+      setTimeout(()=>{ t.classList.add(states[i]==="ok"?"ok":states[i]==="mid"?"mid":states[i]==="purple"?"purple":"no");
+        const k=keyEls[t.textContent]; if(k&&!k.classList.contains("ok")){k.classList.remove("mid","no","purple");k.classList.add(states[i]==="ok"?"ok":states[i]==="mid"?"mid":states[i]==="purple"?"purple":"no");} },i*80+220); }); }};
+}
+
 /* TERMO */
 function termo(root,end){
   const sh=shell(root,"TERMO","Descubra a palavra de 5 letras em 6 tentativas.");
@@ -146,49 +189,42 @@ function conexo(root,end){
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
 
-/* LETROSO: palavra ate 10 letras, dicas de comeco/fim e letras juntas */
-const LETROSO = ["borboleta","computador","chocolate","biblioteca","girassol","abacaxi","elefante","montanha","cachoeira","bicicleta","sorvete","pipoca","tesoura","guarda-chuva","helicoptero","dinossauro","astronauta","pirulito","carrossel","violoncelo"];
+/* LETROSO: palavra ate 10 letras */
+const LETROSO = ["borboleta","computador","chocolate","biblioteca","girassol","abacaxi","elefante","montanha","cachoeira","bicicleta","sorvete","pipoca","tesoura","helicoptero","dinossauro","astronauta","pirulito","carrossel","violoncelo"];
 function letroso(root,end){
-  const sh=shell(root,"Letroso","Descubra a palavra secreta (até 10 letras). Verde = lugar certo, amarelo = tem na palavra, azul = começa/termina igual.");
+  const sh=shell(root,"LETROSO","Descubra a palavra secreta. Escreva direto nos quadradinhos.");
   function start(daily){
-    sh.body.innerHTML=""; const secret=norm(pick(LETROSO,daily)).replace(/-/g,""); let tries=0, over=false;
-    const board=el("div","dle-board"); const msg=el("p","dle-msg","A palavra tem "+secret.length+" letras.");
-    inputRow(sh.body,"Palavra de "+secret.length+" letras...",v=>{
-      if(over)return; const g=norm(v).replace(/ /g,"");
-      if(g.length!==secret.length){msg.textContent="Precisa ter "+secret.length+" letras.";return}
-      tries++; const st=scoreWord(g,secret);
-      if(g[0]===secret[0]&&st[0]!=="ok")st[0]="mid";
-      board.append(tiles(g.toUpperCase(),st));
-      if(g===secret){over=true;msg.textContent="🎉 Acertou em "+tries+"!";end(Math.max(100,1100-tries*50),"win",0)}
-      else msg.textContent="Tentativa "+tries+" — continua!";
+    sh.body.innerHTML=""; const secret=norm(pick(LETROSO,daily)); let tries=0, over=false;
+    const msg=el("p","dle-msg","A palavra tem "+secret.length+" letras.");
+    const tt=tileTyper(sh.body,"_".repeat(secret.length),(g,rowObj)=>{
+      if(over)return; tries++; const st=scoreWord(g,secret);
+      tt.paint(rowObj,st);
+      if(g===secret){over=true;setTimeout(()=>{msg.textContent="🎉 Acertou em "+tries+"!";end(Math.max(100,1100-tries*50),"win",0)},800)}
+      else { msg.textContent="Tentativa "+tries+" — continua!"; tt.newRow(); }
     });
-    sh.body.append(board,msg);
+    sh.body.insertBefore(msg,tt.board.nextSibling); tt.newRow();
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
 
 /* EXPRESSO */
-const EXPRESSO = ["pao de acucar","pe na jaca","mao na roda","olho por olho","casa de ferreiro","agua mole","pedra dura","quem cala consente","devagar e sempre","antes tarde","nunca e tarde","tempo e dinheiro","a pressa e inimiga","filho de peixe","peixinho e","de grao em grao","galinha enche o papo"];
+const EXPRESSO = ["pao de acucar","pe na jaca","mao na roda","olho por olho","casa de ferreiro","agua mole pedra dura","quem cala consente","devagar e sempre","antes tarde do que nunca","tempo e dinheiro","filho de peixe","de grao em grao","chutar o balde","estar lascado","mao na massa","pe no chao"];
 function expresso(root,end){
-  const sh=shell(root,"Expresso","Descubra a expressão secreta. Verde = lugar certo, amarelo = mesma palavra, roxo = outra palavra da expressão.");
+  const sh=shell(root,"EXPRESSO","Descubra a expressão secreta. Verde = lugar certo, amarelo = mesma palavra, roxo = outra palavra.");
   function start(daily){
     sh.body.innerHTML=""; const secret=norm(pick(EXPRESSO,daily)); let tries=0, over=false;
-    const board=el("div","dle-board"); const msg=el("p","dle-msg","Expressão: "+secret.split(" ").map(w=>w.length).join(" + ")+" letras.");
-    board.append(tiles(secret.replace(/[a-z]/g,"_").toUpperCase(),null));
-    inputRow(sh.body,"Digite a expressão inteira...",v=>{
-      if(over)return; const g=norm(v);
-      if(g.replace(/ /g,"").length!==secret.replace(/ /g,"").length||g.split(" ").length!==secret.split(" ").length){
-        msg.textContent="Formato: "+secret.split(" ").map(w=>w.length).join(" + ")+" letras.";return}
-      tries++;
+    const msg=el("p","dle-msg","Expressão: "+secret.split(" ").map(w=>w.length).join(" + ")+" letras.");
+    const tt=tileTyper(sh.body,secret.replace(/[a-z]/g,"_"),(g,rowObj)=>{
+      if(over)return; tries++;
       const gw=g.split(" "), sw=secret.split(" "); const st=[];
-      gw.forEach((w,wi)=>{ const s=scoreWord(w,sw[wi]);
-        [...w].forEach((c,i)=>{ if(s[i]==="no" && sw.some((o,oi)=>oi!==wi&&o.includes(c))) s[i]="purple"; });
-        st.push(...s,"space"); });
-      board.append(tiles(g.toUpperCase(),st));
-      if(g===secret){over=true;msg.textContent="🎉 Acertou em "+tries+"!";end(Math.max(100,1100-tries*50),"win",0)}
-      else msg.textContent="Tentativa "+tries+" — continua!";
+      gw.forEach((w,wi)=>{ const sc=scoreWord(w,sw[wi]);
+        [...w].forEach((c,i)=>{ if(sc[i]==="no" && sw.some((o,oi)=>oi!==wi&&o.includes(c))) sc[i]="purple"; });
+        st.push(...sc,"space"); });
+      tt.paint(rowObj,st);
+      if(g===secret){over=true;setTimeout(()=>{msg.textContent="🎉 Acertou em "+tries+"!";end(Math.max(100,1100-tries*50),"win",0)},900)}
+      else { msg.textContent="Tentativa "+tries+" — continua!"; tt.newRow(); }
     });
-    sh.body.append(board,msg);
+    sh.body.insertBefore(msg,tt.board.nextSibling); tt.newRow();
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
