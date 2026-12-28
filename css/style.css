@@ -56,7 +56,6 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:34px cla
 .hud-box small{display:block;font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:3px}
 .hud-box strong{font-size:21px;font-variant-numeric:tabular-nums;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .game-message{min-height:22px;font-size:14px;font-weight:700;color:var(--cyan);text-align:center}
-.game-toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .game-btn{border:1px solid var(--line);background:var(--panel);padding:11px 20px;border-radius:12px;cursor:pointer;font-weight:700;font-size:14px;transition:.18s}
 .game-btn:hover{border-color:var(--cyan);transform:translateY(-1px)}.game-btn:active{transform:scale(.97)}.game-btn.on{border-color:var(--cyan);color:var(--cyan)}
 .game-toolbar:not(.pick) .game-btn:first-child{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 20px #f9731655}
@@ -135,18 +134,13 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;ga
   #gameView .game-heading button{pointer-events:auto}
   .game-hud{position:fixed;left:-152px;top:64px;z-index:30;flex-direction:column;width:132px}
   .hud-box{background:rgba(2,6,23,.78)}
-  .game-toolbar .diff-bar{position:static;flex-direction:column;align-items:stretch;width:auto}
-  .game-toolbar{position:fixed;right:-152px;top:64px;z-index:30;flex-direction:column;align-items:stretch;width:150px}
-  .game-message{position:fixed;left:-152px;bottom:10px;z-index:30;width:132px;background:rgba(2,6,23,.72);padding:6px 10px;border-radius:12px;text-align:left}
+  .game-toolbar     .game-message{position:fixed;left:-152px;bottom:10px;z-index:30;width:132px;background:rgba(2,6,23,.72);padding:6px 10px;border-radius:12px;text-align:left}
   .game-mount{padding:2px;border:none;background:transparent;box-shadow:none}
   .game-board,.sd-grid{zoom:1.8}
   .g48{--bw:min(70vh,560px)}
   .g2-title{font-size:38px}.g2-instr{max-width:460px;font-size:15px}
 }
-.game-mount:fullscreen{overflow:auto;background:var(--bg);border-radius:0;padding:14px}
-.game-mount:fullscreen .fit{width:min(98vw,calc((100vh - 165px)*var(--w)/var(--h)))}
-.game-mount:fullscreen .tetris-fit{width:min(60vw,calc((100vh - 165px)*var(--w)/var(--h)))}
-
+.game-mount.game-mount.game-mount
 /* 2048 com animação de deslize */
 .g48{--bw:min(92vw,400px);--gap:8px;--cs:calc((var(--bw) - 5 * var(--gap)) / 4);position:relative;width:var(--bw);height:var(--bw);background:#34445e;border-radius:12px;margin:0 auto;user-select:none}
 .g48-bg{position:absolute;left:0;top:0;width:var(--cs);height:var(--cs);border-radius:9px;background:#26354d}
@@ -337,13 +331,5 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#164e63 0%,#0b1220 55%)
 .game-icon{font-size:44px!important;line-height:1;overflow:hidden}
 .game-card{overflow:hidden;padding:14px 8px}
 
-.game-mount canvas{width:auto!important;height:min(92vh,900px)!important;max-width:98vw;object-fit:contain}
-.diff-bar{position:static!important;display:flex;flex-direction:column;gap:6px}
 
-.game-toolbar{position:relative!important;display:flex;flex-direction:column;gap:8px;align-items:stretch}
-.game-toolbar .pick{position:static!important}
 
-:fullscreen .game-mount canvas{width:100vw!important;height:100vh!important;object-fit:contain}
-
-.game-mount{width:100%;display:flex;justify-content:center}
-.game-mount canvas{max-width:100vw}
