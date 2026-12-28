@@ -5,9 +5,9 @@ const A=window.ArcadeGames;
 const CAMS=["Palco","Bastidores","Salão","Banheiros","Cozinha","Corredor Oeste","Corredor Leste","Despensa","Arrecadação","Pirata"];
 const BOTS=[
  {n:"Eduardo",icon:"🐻",col:"#92400e",path:[0,2,6,6],side:"R"},
- {n:"Bonnie",icon:"🐰",col:"#7c3aed",path:[0,1,5,5],side:"L"},
- {n:"Chica",icon:"🐥",col:"#eab308",path:[0,3,6,6],side:"R"},
- {n:"Foxy",icon:"🦊",col:"#ea580c",path:[9,9,5,5],side:"L"},
+ {n:"Bento",icon:"🐰",col:"#7c3aed",path:[0,1,5,5],side:"L"},
+ {n:"Cacau",icon:"🐥",col:"#eab308",path:[0,3,6,6],side:"R"},
+ {n:"Raposo",icon:"🦊",col:"#ea580c",path:[9,9,5,5],side:"L"},
 ];
 function eduardo(root,end){
  root.innerHTML="";
@@ -32,9 +32,12 @@ function eduardo(root,end){
   ["📷 Câmeras",385,486,150,56,()=>{cam=cam<0?0:-1;sfx(600,.08)}]];
  cv.addEventListener("pointerdown",e=>{AC&&AC.resume();const r=cv.getBoundingClientRect();
   const px=(e.clientX-r.left)*920/r.width,py=(e.clientY-r.top)*560/r.height;
-  if(cam>=0&&py<120){const i=Math.floor(px/92);if(i>=0&&i<10)cam=i;return}
+  if(cam>=0){const MP=[[660,300],[660,350],[590,350],[590,440],[660,440],[730,440],[730,390],[800,350],[590,300],[800,300]];
+    const mi=MP.findIndex(m=>px>m[0]&&px<m[0]+58&&py>m[1]&&py<m[1]+34);if(mi>=0){cam=mi;sfx(700,.05);return}
+    if(py<120){const i=Math.floor(px/92);if(i>=0&&i<10)cam=i;return}}
   btns.forEach(b=>{if(px>b[1]&&px<b[1]+b[3]&&py>b[2]&&py<b[2]+b[4])b[5]()});});
- function jumpscare(b){over=true;shake=30;sfx(80,1,"sawtooth",.4);msg=b.icon+" "+b.n+" TE PEGOU!";
+ let scare=null;
+ function jumpscare(b){over=true;shake=40;scare=b;sfx(60,1.2,"sawtooth",.9);sfx(1200,.8,"square",.6);sfx(90,1,"square",.9);msg=b.icon+" "+b.n+" TE PEGOU!";
   setTimeout(()=>end(Math.floor(time*10+night*100),"loss",Math.floor(time)),1400)}
  let shake=0;
  function frame(now){
@@ -43,7 +46,7 @@ function eduardo(root,end){
   if(!over){
    time+=dt; const hour=Math.floor(time/45);
    const use=1+(doorL?1:0)+(doorR?1:0)+(lightL?.5:0)+(lightR?.5:0)+(cam>=0?1:0);
-   power-=dt*use*.55;
+   power-=dt*use*.16;
    if(power<=0){power=0;doorL=doorR=lightL=lightR=false;cam=-1;msg="⚠️ SEM ENERGIA!"}
    if(hour>=6){over=true;msg="🎉 6h! Você sobreviveu à noite "+night+"!";sfx(880,.5,"triangle",.25);
      setTimeout(()=>end(1000+night*500+Math.floor(power*5),"win",Math.floor(time)),1200)}
@@ -65,7 +68,16 @@ function eduardo(root,end){
    const here=bots.filter(b=>b.path[b.pos]===cam);
    here.forEach((b,i)=>{x.font="130px sans-serif";x.textAlign="center";x.fillText(b.icon,300+i*280,360);
      x.fillStyle=b.col;x.font="900 26px sans-serif";x.fillText(b.n,300+i*280,410)});
-   if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,300)}
+   const SCENE=["🎭🎤🎸","📦🧸🔧","🍕🪑🎈","🚻🪞","🍳🔪🍕","🚪🌑","🌑🚪","🧹📦","🎁🧸","🏴‍☠️🦊⛵"][cam];
+   x.font="64px sans-serif";x.textAlign="center";x.globalAlpha=.5;x.fillText(SCENE,460,220);x.globalAlpha=1;
+   if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,330)}
+   // mapa igual ao original (canto inferior direito)
+   const MP=[[660,300],[660,350],[590,350],[590,440],[660,440],[730,440],[730,390],[800,350],[590,300],[800,300]];
+   x.fillStyle="rgba(0,0,0,.75)";x.fillRect(580,290,310,210);x.strokeStyle="#475569";x.strokeRect(580,290,310,210);
+   x.fillStyle="#fff";x.font="800 14px sans-serif";x.textAlign="left";x.fillText("MAPA — clique numa câmera",590,308);
+   MP.forEach((m,i)=>{x.fillStyle=i===cam?"#dc2626":"#334155";x.fillRect(m[0],m[1],58,34);
+     x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="center";x.fillText(["1A","1B","1C","2A","2B","3","4A","4B","5","7"][i],m[0]+29,m[1]+22)});
+   x.fillStyle="#f59e0b";x.fillRect(700,470,70,24);x.fillStyle="#000";x.font="900 13px sans-serif";x.fillText("VOCÊ",735,487);
    CAMS.forEach((c,i)=>{x.fillStyle=i===cam?"#dc2626":"#1e293b";x.fillRect(i*92+4,10,84,44);
      x.fillStyle="#fff";x.font="800 15px sans-serif";x.textAlign="center";x.fillText("CAM "+(i+1),i*92+46,38)});
   } else {
@@ -94,9 +106,12 @@ function eduardo(root,end){
     x.fillStyle="#fff";x.font="800 19px sans-serif";x.textAlign="center";x.fillText(b[0],b[1]+b[3]/2,b[2]+36)});
   if(doorL){x.fillStyle="#ef4444";x.fillText("FECHADA",115,465)}
   if(doorR){x.fillStyle="#ef4444";x.fillText("FECHADA",805,465)}
+  if(scare){x.fillStyle="#000";x.fillRect(0,0,920,560);x.font="420px sans-serif";x.textAlign="center";
+    x.fillText(scare.icon,460+(Math.random()-.5)*40,430+(Math.random()-.5)*40);
+    x.fillStyle="#ef4444";x.font="900 54px sans-serif";x.fillText(scare.n.toUpperCase()+" TE PEGOU!",460,80);}
   x.restore();raf=requestAnimationFrame(frame);
  }
- reset(1);raf=requestAnimationFrame(frame);
+ reset(1);scare=null;raf=requestAnimationFrame(frame);
  return {dbg:()=>({night,power,time,bots:bots.map(b=>b.pos)})};
 }
 const G={id:"cinco-noites-eduardo",name:"Cinco Noites com Eduardo",desc:"Sobreviva às 5 noites na pizzaria.",icon:"🐻",color:"#92400e",tint:"#92400e20",cat:"Ação",fn:eduardo};
