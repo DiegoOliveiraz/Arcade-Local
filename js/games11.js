@@ -51,14 +51,17 @@ function tileTyper(body, pattern, onSubmit){
   let current=null;
   function newRow(){
     const tr=el("div","dle-tiles"); const cells=[];
-    [...pattern].forEach(ch=>{ const t=el("span","dle-tile"+(ch===" "?" space":""),""); cells.push(t); tr.append(t); });
-    board.append(tr); current={tr,cells,pos:0};
+    [...pattern].forEach((ch,i)=>{ const t=el("span","dle-tile"+(ch===" "?" space":""),"");
+      if(ch!==" ")t.onclick=()=>{ if(current&&current.tr===tr){current.pos=i;paintSel();} };
+      cells.push(t); tr.append(t); });
+    board.append(tr); if(current)current.cells.forEach(t=>t.classList.remove("sel")); current={tr,cells,pos:0};
     while(current.pos<pattern.length&&pattern[current.pos]===" ")current.pos++;
-    return current;
+    paintSel(); return current;
   }
+  function paintSel(){ if(!current)return; current.cells.forEach((t,i)=>t.classList.toggle("sel",i===current.pos)); }
   function type(ch){ if(!current)return; const {cells}=current;
     if(current.pos>=pattern.length)return; cells[current.pos].textContent=ch;
-    current.pos++; while(current.pos<pattern.length&&pattern[current.pos]===" ")current.pos++; }
+    current.pos++; while(current.pos<pattern.length&&pattern[current.pos]===" ")current.pos++; paintSel(); }
   function back(){ if(!current)return; current.pos--;
     while(current.pos>=0&&pattern[current.pos]===" ")current.pos--;
     if(current.pos<0){current.pos=0;return} current.cells[current.pos].textContent=""; }
@@ -240,7 +243,7 @@ const ORDENO = [
  {criterio:"menor → maior",itens:[["Formiga",1],["Rato",2],["Gato",3],["Cachorro",4],["Pessoa",5],["Cavalo",6],["Elefante",7],["Baleia",8]]},
 ];
 function ordeno(root,end){
-  const sh=shell(root,"Ordeno","Coloque as cartas em ordem. Clique numa carta e depois na posição dela na linha.");
+  const sh=shell(root,"Ordeno","Coloque as cartas em ordem. Arraste a carta pra posição ou clique nela e depois na posição.");
   function start(daily){
     sh.body.innerHTML=""; const item=pick(ORDENO,daily);
     const sorted=[...item.itens].sort((a,b)=>a[1]-b[1]);
@@ -251,6 +254,8 @@ function ordeno(root,end){
     function draw(){
       line.innerHTML=""; poolEl.innerHTML="";
       placed.forEach((p,i)=>{ const b=el("button","dle-slot"+(p?" ok":""),p?p[0]:"?");
+        b.ondragover=e=>e.preventDefault();
+        b.ondrop=e=>{e.preventDefault(); const w=e.dataTransfer.getData("text/plain"); if(w&&!p){selected=w;b.onclick();}};
         b.onclick=()=>{ if(!selected||p)return;
           if(sorted[i][0]===selected){ placed[i]=item.itens.find(x=>x[0]===selected); pool=pool.filter(x=>x[0]!==selected); selected=null;
             if(pool.length===0){msg.textContent="🎉 Ordenou tudo! Pontos: "+(1000-errors*200);end(Math.max(100,1000-errors*200),"win",0)} }
@@ -262,6 +267,7 @@ function ordeno(root,end){
           draw(); };
         line.append(b); });
       pool.forEach(([name])=>{ const b=el("button","dle-word"+(selected===name?" on":""),name);
+        b.draggable=true; b.ondragstart=e=>e.dataTransfer.setData("text/plain",name);
         b.onclick=()=>{selected=selected===name?null:name;draw()}; poolEl.append(b); });
     }
     sh.body.append(msg,line,poolEl); draw();

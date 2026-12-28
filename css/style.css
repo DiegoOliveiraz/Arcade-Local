@@ -283,7 +283,11 @@ body{background:#0b1220}
 .dle-key:active{transform:scale(.92)}
 .dle-key.ok{background:#16a34a}.dle-key.mid{background:#eab308;color:#111827}.dle-key.no{background:#1f2937;color:#6b7280}
 .dle-key.wide{min-width:76px;font-size:13px}
-.dle-rank{position:relative;overflow:hidden}
+.dle-rank{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:480px;margin:6px auto;padding:12px 16px;background:#1e293b;border-radius:10px;font-size:17px;text-align:left}
+.dle-rank strong{font-size:19px}
+.dle-tile.sel{outline:3px solid #f97316;outline-offset:2px}
+.dle-tile{cursor:pointer}
+.dle-card[draggable=true]{cursor:grab}
 .dle-rank::before{content:"";position:absolute;inset:0;width:var(--fill,10%);background:linear-gradient(90deg,#16a34a55,#eab30833);transition:width .5s ease}
 .dle-rank span,.dle-rank strong{position:relative}
 .dle-word{transition:transform .12s,background .2s}.dle-word:hover{transform:translateY(-2px)}

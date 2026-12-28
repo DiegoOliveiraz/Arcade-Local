@@ -951,7 +951,7 @@ const pool = arcade({
               if (pd >= 16 && pd < 24 && spd > 30) { // sucção bem pouquinha, só quase dentro
                 b.vx += (px - b.x) / pd * 55 * sdt; b.vy += (py - b.y) / pd * 55 * sdt;
               }
-              if (pd < 16 && toward) {
+              if (pd < 20 && toward) {
                 b.alive = false; b.vx = b.vy = 0; sinkAnims.push({ x: px, y: py, num: b.num, t: 0 });
                 if (b.num === 0) scratch = true; else pottedThisTurn.push(b.num);
                 sfx(520, .12, "triangle", .25);
