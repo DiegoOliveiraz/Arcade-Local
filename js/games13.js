@@ -15,7 +15,7 @@ function eduardo(root,end){
  wrap.innerHTML=`<h3 style="font-size:32px;margin:6px">🐻 Cinco Noites com Eduardo</h3>
  <p style="color:#cbd5e1">Sobreviva das 12h às 6h. Feche as portas, use as luzes e olhe as câmeras. Energia acaba = sem portas!</p>
  <div style="display:flex;gap:8px;justify-content:center;margin:8px">${[1,2,3,4,5].map(n=>`<button class="dle-mode${n===1?" on":""}" data-n="${n}">Noite ${n}</button>`).join("")}</div>`;
- const cv=document.createElement("canvas");cv.width=920;cv.height=560;
+ const cv=document.createElement("canvas");cv.width=920;cv.height=560;cv.style.width="min(98vw,1500px)";cv.style.height="auto";
  cv.style.cssText="width:100%;max-width:920px;border-radius:16px;touch-action:none;background:#020617";
  wrap.append(cv);root.append(wrap);
  const x=cv.getContext("2d");
@@ -142,7 +142,7 @@ function eduardo(root,end){
    x.fillStyle="rgba(0,0,0,.72)";x.fillRect(630,295,290,215);x.strokeStyle="#64748b";x.strokeRect(630,295,290,215);
    x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="left";x.fillText("MAPA",640,313);
    x.strokeStyle="rgba(255,255,255,.8)";x.lineWidth=3;
-   [[8,0],[0,1],[1,2],[1,6],[2,3],[6,5],[3,4],[5,4],[9,1]].forEach(([a,b])=>{
+   [[8,0],[0,1],[1,2],[1,6],[2,3],[6,5],[3,4],[5,4],[9,1],[3,4]].forEach(([a,b])=>{
      x.beginPath();x.moveTo(MP[a][0]+24,MP[a][1]+14);x.lineTo(MP[b][0]+24,MP[b][1]+14);x.stroke()});
    MP.forEach((m,i)=>{x.fillStyle=i===cam?"#dc2626":"#334155";x.fillRect(m[0],m[1],48,28);
      x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="center";x.fillText(["1A","1B","1C","2A","2B","3","4A","4B","5","7"][i],m[0]+24,m[1]+19)});
@@ -188,7 +188,7 @@ function eduardo(root,end){
   const usoB=1+(doorL?1:0)+(doorR?1:0)+(lightL?1:0)+(lightR?1:0)+(cam>=0?1:0);
   x.fillStyle="#fff";x.font="700 15px sans-serif";x.fillText("Uso:",24,78);
   for(let i=0;i<usoB;i++){x.fillStyle=i<2?"#4ade80":i<4?"#facc15":"#ef4444";x.fillRect(72+i*24,64,20,18)}
-  x.fillStyle="#fde047";x.font="800 20px sans-serif";x.textAlign="center";x.fillText(msg,460,478);
+  x.fillStyle="#fde047";x.font="800 20px sans-serif";x.textAlign="center";x.fillText(msg,460,92);
   btns.forEach(b=>{if(cam>=0&&!b[0].includes("Câmeras"))return;x.fillStyle="#1e293b";x.strokeStyle="#f59e0b";x.lineWidth=2;
     x.beginPath();x.roundRect(b[1],b[2],b[3],b[4],12);x.fill();x.stroke();
     x.fillStyle="#fff";x.font="800 19px sans-serif";x.textAlign="center";x.fillText(b[0],b[1]+b[3]/2,b[2]+36)});
