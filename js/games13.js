@@ -22,7 +22,7 @@ function eduardo(root,end){
  let lastCam=0,night=1,time=0,power=100,doorL=false,doorR=false,lightL=false,lightR=false,cam=-1,over=false,bots=[],last=performance.now(),raf,msg="";
  const AC=window.AudioContext?new AudioContext():null;
  function sfx(f,d,type="sine",v=.15){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
- function reset(n){night=n;time=0;power=100;doorL=doorR=lightL=lightR=false;cam=-1;over=false;msg="Noite "+n+" — boa sorte!";
+ function reset(n){night=n;time=0;power=100;doorL=doorR=lightL=lightR=false;cam=-1;over=false;msg="Noite "+n+" — Em 1987 a pizzaria fechou. Eduardo e os outros nunca foram desligados...";
   bots=BOTS.map((b,i)=>({...b,pos:0,timer:4+Math.random()*8-i,ai:[[0,0,0,0],[0,3,1,1],[1,0,5,2],[2,2,4,6],[3,5,7,5]][n-1][i]}));}
  wrap.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{wrap.querySelectorAll("[data-n]").forEach(q=>q.classList.remove("on"));b.classList.add("on");reset(+b.dataset.n)});
  const btns=[["🚪 Porta Esq.",40,470,150,56,()=>{doorL=!doorL;sfx(120,.2,"square",.2)}],
@@ -138,6 +138,8 @@ function eduardo(root,end){
    for(let i=0;i<3;i++){x.save();x.rotate(fa+i*2.09);x.beginPath();x.ellipse(22,0,24,10,.5,0,7);x.fill();x.restore()}
    x.fillStyle="#374151";x.beginPath();x.arc(0,0,8,0,7);x.fill();x.restore();
    face(BOTS[0],460,150,34);
+   if(Math.random()<0.0006){x.fillStyle="#facc15";x.font="900 90px sans-serif";x.textAlign="center";x.fillText("🐻",460,330);
+     x.fillStyle="#ef4444";x.font="900 28px sans-serif";x.fillText("É ELE...",460,380)}
    
    // portas laterais
    [[40,doorL,lightL,"L"],[730,doorR,lightR,"R"]].forEach(([dx,closed,lit,side])=>{
