@@ -339,3 +339,6 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#164e63 0%,#0b1220 55%)
 
 .game-mount canvas{width:min(98vw,1600px)!important;height:auto!important;max-height:92vh}
 .diff-bar{position:static!important;display:flex;flex-direction:column;gap:6px}
+
+.game-toolbar{position:relative!important;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.game-toolbar .pick{position:static!important}
