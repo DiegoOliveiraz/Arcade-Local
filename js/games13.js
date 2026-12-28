@@ -54,7 +54,7 @@ function eduardo(root,end){
   if(b.n==="Lampião"){x.fillStyle="#fff7ed";x.beginPath();x.ellipse(0,R*.45,R*.55,R*.4,0,0,7);x.fill()}
   // olhos pretos com brilho
   [-.38,.38].forEach(o=>{x.fillStyle="#000";x.beginPath();x.ellipse(o*R,-R*.18,R*.2,R*.26,0,0,7);x.fill();
-    x.fillStyle="#fff";x.beginPath();x.arc(o*R,-R*.18,R*.055,0,7);x.fill()});
+    x.fillStyle="#ef4444";x.shadowColor="#ef4444";x.shadowBlur=18;x.beginPath();x.arc(o*R,-R*.18,R*.07,0,7);x.fill();x.shadowBlur=0});
   // boca com dentes
   x.fillStyle="#1a0505";x.beginPath();x.ellipse(0,R*.48,R*.52,R*.3,0,0,7);x.fill();
   x.fillStyle="#fefce8";for(let i=-4;i<=4;i++){x.fillRect(i*R*.11-R*.04,R*.28,R*.08,R*.2);
@@ -107,6 +107,10 @@ function eduardo(root,end){
    const MP=[[660,300],[660,350],[590,350],[590,440],[660,440],[730,440],[730,390],[800,350],[590,300],[800,300]];
    x.fillStyle="rgba(0,0,0,.75)";x.fillRect(580,290,310,210);x.strokeStyle="#475569";x.strokeRect(580,290,310,210);
    x.fillStyle="#fff";x.font="800 14px sans-serif";x.textAlign="left";x.fillText("MAPA — clique numa câmera",590,308);
+   x.strokeStyle="rgba(255,255,255,.65)";x.lineWidth=2;
+   [[0,1],[1,2],[1,8],[1,9],[1,3],[1,5],[3,4],[5,6],[8,0],[9,1]].forEach(([a,b])=>{
+     x.beginPath();x.moveTo(MP[a][0]+29,MP[a][1]+17);x.lineTo(MP[b][0]+29,MP[b][1]+17);x.stroke()});
+   x.strokeRect(600,320,260,120);
    MP.forEach((m,i)=>{x.fillStyle=i===cam?"#dc2626":"#334155";x.fillRect(m[0],m[1],58,34);
      x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="center";x.fillText(["1A","1B","1C","2A","2B","3","4A","4B","5","7"][i],m[0]+29,m[1]+22)});
    x.fillStyle="#f59e0b";x.fillRect(700,470,70,24);x.fillStyle="#000";x.font="900 13px sans-serif";x.fillText("VOCÊ",735,487);
