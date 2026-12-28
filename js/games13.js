@@ -114,7 +114,7 @@ function eduardo(root,end){
  reset(1);scare=null;raf=requestAnimationFrame(frame);
  return {dbg:()=>({night,power,time,bots:bots.map(b=>b.pos)})};
 }
-const G={id:"cinco-noites-eduardo",name:"Cinco Noites com Eduardo",desc:"Sobreviva às 5 noites na pizzaria.",icon:"🐻",color:"#92400e",tint:"#92400e20",cat:"Ação",fn:eduardo};
+const G={id:"cinco-noites-eduardo",name:"Cinco Noites com Eduardo",desc:"Sobreviva às 5 noites na pizzaria.",icon:"🐻",color:"#92400e",tint:"#92400e20",cat:"Terror",fn:eduardo};
 if(!A.catalog.some(q=>q.id===G.id))A.catalog.push(G);
 const prev=A.launch;
 A.launch=(id,root,end)=>id===G.id?(A.stop&&A.stop(),window.__edu=G.fn(root,end)):prev(id,root,end);

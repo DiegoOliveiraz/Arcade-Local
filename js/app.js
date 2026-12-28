@@ -1,7 +1,7 @@
 (() => {
 const $=id=>document.getElementById(id),store=window.ArcadeStore,catalog=window.ArcadeGames.catalog;
 let active=null,activeCat=store.get().settings.catFilter||"Todos";
-const CAT_ORDER=["Futebol","Arcade","Ação","Esportes","Estratégia","Lógica","Reflexo","Ritmo"];
+const CAT_ORDER=["Futebol","Arcade","Ação","Esportes","Estratégia","Lógica","Reflexo","Ritmo","Terror"];
 function categories(){const present=[...new Set(catalog.map(g=>g.cat||"Outros"))];return["Todos",...CAT_ORDER.filter(c=>present.includes(c)),...present.filter(c=>!CAT_ORDER.includes(c))]}
 function renderFilter(){if(!categories().includes(activeCat))activeCat="Todos";const box=$("catFilter");if(!box)return;box.innerHTML="";categories().forEach(cat=>{const n=cat==="Todos"?catalog.length:catalog.filter(g=>(g.cat||"Outros")===cat).length;const b=document.createElement("button");b.className="cat-chip"+(cat===activeCat?" active":"");b.setAttribute("aria-pressed",cat===activeCat?"true":"false");b.innerHTML=cat+" <small>"+n+"</small>";b.onclick=()=>{activeCat=cat;store.saveSettings({catFilter:cat});renderFilter();renderCards()};box.append(b)})}
 function show(view){if(view!=="game")window.ArcadeGames.stop();document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(view+"View").classList.add("active");document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===view));if(view==="ranking")renderRanking();if(view==="stats")renderStats();if(view==="settings")loadSettings();window.scrollTo({top:0,behavior:"smooth"})}
