@@ -15,14 +15,14 @@ function eduardo(root,end){
  wrap.innerHTML=`<h3 style="font-size:32px;margin:6px">🐻 Cinco Noites com Eduardo</h3>
  <p style="color:#cbd5e1">Sobreviva das 12h às 6h. Feche as portas, use as luzes e olhe as câmeras. Energia acaba = sem portas!</p>
  <div style="display:flex;gap:8px;justify-content:center;margin:8px">${[1,2,3,4,5].map(n=>`<button class="dle-mode${n===1?" on":""}" data-n="${n}">Noite ${n}</button>`).join("")}</div>`;
- const cv=document.createElement("canvas");cv.width=920;cv.height=560;cv.style.width="min(98vw,1500px)";cv.style.height="auto";
+ const cv=document.createElement("canvas");cv.width=920;cv.height=560;cv.style.width="98vw";cv.style.height="auto";
  cv.style.cssText="width:100%;max-width:920px;border-radius:16px;touch-action:none;background:#020617";
  wrap.append(cv);root.append(wrap);
  const x=cv.getContext("2d");
  let powerOutT=0,lastCam=0,night=1,time=0,power=100,doorL=false,doorR=false,lightL=false,lightR=false,cam=-1,over=false,bots=[],last=performance.now(),raf,msg="";
  const AC=window.AudioContext?new AudioContext():null;
  function sfx(f,d,type="sine",v=.15){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
- function reset(n){night=n;time=0;power=100;doorL=doorR=lightL=lightR=false;cam=-1;over=false;msg=["","Noite 1 — Em 1987 a pizzaria fechou. Eduardo nunca foi desligado...","Noite 2 — Severino anda pelo lado esquerdo. Não deixe ele entrar.","Noite 3 — Maria Bonita espreita a cozinha. O Cangaceiro observa da cortina.","Noite 4 — Eles ficam mais rápidos. Economize energia.","Noite 5 — A última noite. Se sobreviver, você nunca mais volta."][n];
+ function reset(n){night=n;time=0;power=100;doorL=doorR=lightL=lightR=false;cam=-1;over=false;msg="Noite "+n;
   bots=BOTS.map((b,i)=>({...b,pos:0,timer:4+Math.random()*8-i,ai:[[0,0,0,0],[0,3,1,1],[1,0,5,2],[2,2,4,6],[3,5,7,5]][n-1][i]}));}
  wrap.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{wrap.querySelectorAll("[data-n]").forEach(q=>q.classList.remove("on"));b.classList.add("on");reset(+b.dataset.n)});
  const btns=[["🚪 Porta Esq.",40,470,150,56,()=>{doorL=!doorL;sfx(120,.2,"square",.2)}],
