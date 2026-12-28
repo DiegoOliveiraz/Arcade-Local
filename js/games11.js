@@ -20,6 +20,10 @@ const el = (tag, cls, txt) => { const e=document.createElement(tag); if(cls)e.cl
 const PAL5 = ["TERMO", "PRAIA", "LIVRO", "BANCO", "CAMPO", "CARRO", "CARTA", "CASAS", "CEBRA", "CHAVE", "COBRA", "CORDA", "COSTA", "COURO", "CRAVO", "CREME", "CUBOS", "DADOS", "DEDOS", "DELTA", "DENSO", "DENTE", "DIETA", "DISCO", "DOIDO", "DORSO", "DUPLA", "EIXOS", "ELITE", "EMOJI", "EPOCA", "ERROS", "FAROL", "FESTA", "FICHA", "FILHO", "FILME", "FIRME", "FLORA", "FOCOS", "FOLHA", "FORCA", "FORMA", "FORNO", "FORTE", "FOSCO", "FOTOS", "FRACO", "FRASE", "FREIO", "FRIOS", "FRUTA", "FUGIR", "FUMOS", "FUNDO", "FURIA", "GALHO", "GANHO", "GARRA", "GASTO", "GATOS", "GEADA", "GEMAS", "GENIO", "GENTE", "GESTO", "GIRAR", "GLOBO", "GOLPE", "GOMAS", "GORDO", "GOSTO", "GOTAS", "GRAMA", "GRATO", "GRAVE", "GREVE", "GRITO", "GRUPO", "GUIAS", "HASTE", "HERDA", "HEROI", "HINOS", "HIPER", "HONRA", "HORAS", "HORTA", "HOTEL", "HUMOR", "IDEIA", "IDADE", "IDOLO", "IGUAL", "ILHAS", "IMUNE", "INATO", "INDIO", "INFER", "INOVA", "IRADO", "IRMAO", "JAMBO", "JANTA", "JAPAO", "JARRA", "JARRO", "JASPE", "JAULA", "JEANS", "JEITO", "JEJUM", "JESUS", "JINGA", "JOVEM", "JUIZO", "JULHO", "JUNHO", "JUNTA", "JUROS", "JUSTO", "JUVEN","ZUMBI","XENON","QUASE","VEXAME".slice(0,5),"FUGIU","JUROS","HIFEN","OXIDO","VODKA","WAFER","YOGUR".slice(0,5),"ZEBRA","JIBOIA".slice(0,5),"QUOTA","VEXAR","XINGU","ZANGA","JURAR","VIGOR","HEROI","ZINCO","XEROX","QUILO","VAPOR","JUNTA"];
 const SECRET5 = [...new Set(PAL5.map(w=>norm(w).toUpperCase()).filter(w=>w.length===5))];
 
+
+const DIC = new Set(("casa carro livro mesa cadeira porta janela escola aluno professor aula prova turma nota recreio mochila biblioteca diretor praia mar areia onda sol verao surf barco ilha sal vento peixe concha mergulho futebol gol bola campo jogador time camisa chute goleiro torcida estadio arbitro penalti drible cozinha fogao panela receita tempero forno faca prato colher geladeira bolo arroz feijao salada sopa musica violao piano bateria canto ritmo melodia show banda guitarra baixo teclado microfone palco album refrao inverno frio neve gelo casaco cachecol luvas chuva geada cobertor cha neblina tempestade jardim flor planta terra semente agua folha arvore grama rosa vaso borboleta abelha hospital medico enfermeiro paciente remedio cirurgia exame doenca cura ambulancia vacina sangue fazenda vaca cavalo galinha porco milho trator plantacao leite ovo celeiro cerca colheita boi pasto cidade rua predio onibus transito praca loja ponte semaforo bairro mercado metro avenida shopping parque cinema filme pipoca tela ator diretor sessao ingresso cena roteiro camera estreia montanha pico trilha rocha escalada vale cume floresta rio acampamento vista serra caverna computador teclado mouse internet programa arquivo senha rede jogo site email dados memoria aplicativo roupa camisa calca vestido sapato chapeu meia saia blusa cinto luva tenis pijama terno animal cachorro gato passaro leao elefante macaco cobra formiga lobo urso tigre fruta maca banana laranja uva morango abacaxi manga limao pera melancia kiwi pessego ameixa caju goiaba esporte corrida natacao ciclismo boxe judo tenis volei basquete atletismo ginastica surfe skate esqui golfe remo viagem aviao hotel mala passaporte mapa turista aeroporto voo destino foto guia reserva estrada ferias livro pagina autor historia capitulo leitura romance poesia capa editora personagem texto dinheiro banco moeda nota cartao preco conta salario investimento juros compra venda bolsa credito debito familia mae pai filho filha irmao irma avo tio primo bebe casamento amor geracao sobrinho trabalho escritorio reuniao chefe equipe projeto prazo empresa cliente relatorio carreira contrato meta tarefa ceu nuvem lua estrela trovao relampago azul festa danca convidado presente balao decoracao aniversario comida bebida alegria vela brinde confete transporte trem bicicleta moto metro caminhao helicoptero taxi estacao porto corpo cabeca mao pe olho boca nariz orelha braco perna coracao osso pele cabelo dedo quarto sala banheiro telhado parede sofa cama garagem escada natureza pedra lago carta dado tabuleiro vitoria derrota pontos regra campeonato premio desafio nivel recorde beijo abraco namoro paixao carinho romance saudade companhia afeto alianca marca altura carta porta letra palavra tempo vida mundo homem mulher crianca pessoa coisa lugar forma parte grupo ponto nivel sistema processo programa governo estado cidade pais guerra historia arte musica ciencia educacao saude trabalho dinheiro familia amigo amor morte corpo agua terra fogo vento luz som cor nome numero dia noite ano mes semana hora minuto segundo").split(" "));
+function palavraExiste(w){ return DIC.has(w) || SECRET5.includes(w.toUpperCase()) || LETROSO.includes(w) || CTX.some(t=>t.w===w||t.g.includes(w)); }
+
 function shell(root, title, sub){
   root.innerHTML="";
   const s=el("div","dle"); const h=el("div","dle-head");
@@ -194,7 +198,9 @@ function contexto(root,end){
     const list=el("div","dle-ctxlist"); const msg=el("p","dle-msg","");
     inputRow(sh.body,"Digite uma palavra...",v=>{
       if(over)return; const g=norm(v); if(!g)return;
-      if(seen.has(g)){msg.textContent="Você já chutou essa.";return} seen.add(g); tries++;
+      if(seen.has(g)){msg.textContent="Você já chutou essa.";return}
+      if(!palavraExiste(g)){msg.textContent="❌ \""+g+"\" não é uma palavra que existe!";return}
+      seen.add(g); tries++;
       let rank;
       if(g===item.w) rank=1;
       else { const i=item.g.indexOf(g); rank=i>=0? i+2 : 2000+(([...g].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%8000); }
@@ -273,7 +279,9 @@ function letroso(root,end){
       board.append(curRow);
     }
     function submit(){
-      if(over||!cur)return; tries++; const g=cur;
+      if(over||!cur)return; const g=cur;
+      if(!palavraExiste(g)){ msg.textContent="❌ \""+g+"\" não é uma palavra que existe!"; return; }
+      tries++;
       const tr=el("div","dle-tiles");
       [...g].forEach((ch,i)=>{ const st = secret[i]===ch?"ok":secret.includes(ch)?"mid":"no";
         const t=el("span","dle-tile flip "+st+(i===0?" first":"")+(i===g.length-1?" last":""),ch.toUpperCase()); t.style.animationDelay=(i*0.08)+"s"; tr.append(t); });
