@@ -62,9 +62,13 @@ function tileTyper(body, pattern, onSubmit){
   function type(ch){ if(!current)return; const {cells}=current;
     if(current.pos>=pattern.length)return; cells[current.pos].textContent=ch;
     current.pos++; while(current.pos<pattern.length&&pattern[current.pos]===" ")current.pos++; paintSel(); }
-  function back(){ if(!current)return; current.pos--;
+  function back(){ if(!current)return;
+    if(current.cells[current.pos]&&current.cells[current.pos].textContent){
+      current.cells[current.pos].textContent=""; paintSel(); return; }
+    current.pos--;
     while(current.pos>=0&&pattern[current.pos]===" ")current.pos--;
-    if(current.pos<0){current.pos=0;return} current.cells[current.pos].textContent=""; }
+    if(current.pos<0){current.pos=0;paintSel();return}
+    current.cells[current.pos].textContent=""; paintSel(); }
   function submit(){ if(!current)return;
     const val=current.cells.map((t,i)=>pattern[i]===" "?" ":t.textContent).join("");
     if(val.includes("  ")||[...val].some((c,i)=>pattern[i]!==" "&&!c)){
