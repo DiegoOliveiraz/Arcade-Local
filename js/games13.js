@@ -23,7 +23,7 @@ function eduardo(root,end){
  const AC=window.AudioContext?new AudioContext():null;
  function sfx(f,d,type="sine",v=.15){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
  function reset(n){night=n;time=0;power=100;doorL=doorR=lightL=lightR=false;cam=-1;over=false;msg="Noite "+n+" — boa sorte!";
-  bots=BOTS.map((b,i)=>({...b,pos:0,timer:4+Math.random()*8-i,ai:Math.min(20,(n*3)+(i===3?n*2:i*2))}));}
+  bots=BOTS.map((b,i)=>({...b,pos:0,timer:4+Math.random()*8-i,ai:[[0,0,0,0],[0,3,1,1],[1,0,5,2],[2,2,4,6],[3,5,7,5]][n-1][i]}));}
  wrap.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{wrap.querySelectorAll("[data-n]").forEach(q=>q.classList.remove("on"));b.classList.add("on");reset(+b.dataset.n)});
  const btns=[["🚪 Porta Esq.",40,470,150,56,()=>{doorL=!doorL;sfx(120,.2,"square",.2)}],
   ["💡 Luz Esq.",40,400,150,56,()=>{lightL=!lightL;sfx(900,.05)}],
@@ -46,7 +46,7 @@ function eduardo(root,end){
   if(!over){
    time+=dt; const hour=Math.floor(time/45);
    const use=1+(doorL?1:0)+(doorR?1:0)+(lightL?.5:0)+(lightR?.5:0)+(cam>=0?1:0);
-   power-=dt*use*.16;
+   power-=dt*(use*.104*2+[0,0,1.5,1.8,2.25,3][night]/45);
    if(power<=0){power=0;doorL=doorR=lightL=lightR=false;cam=-1;msg="⚠️ SEM ENERGIA!"}
    if(hour>=6){over=true;msg="🎉 6h! Você sobreviveu à noite "+night+"!";sfx(880,.5,"triangle",.25);
      setTimeout(()=>end(1000+night*500+Math.floor(power*5),"win",Math.floor(time)),1200)}
