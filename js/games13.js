@@ -32,7 +32,7 @@ function eduardo(root,end){
   ["📷 Câmeras",385,486,150,56,()=>{cam=cam<0?0:-1;sfx(600,.08)}]];
  cv.addEventListener("pointerdown",e=>{AC&&AC.resume();const r=cv.getBoundingClientRect();
   const px=(e.clientX-r.left)*920/r.width,py=(e.clientY-r.top)*560/r.height;
-  if(cam>=0){const MP=[[660,300],[660,350],[590,350],[590,440],[660,440],[730,440],[730,390],[800,350],[590,300],[800,300]];
+  if(cam>=0){const MP=[[700,300],[700,350],[630,390],[630,450],[700,450],[770,450],[770,390],[830,350],[630,300],[830,300]];
     const mi=MP.findIndex(m=>px>m[0]&&px<m[0]+58&&py>m[1]&&py<m[1]+34);if(mi>=0){cam=mi;sfx(700,.05);return}
     if(py<120){const i=Math.floor(px/92);if(i>=0&&i<10)cam=i;return}}
   btns.forEach(b=>{if(px>b[1]&&px<b[1]+b[3]&&py>b[2]&&py<b[2]+b[4])b[5]()});});
@@ -104,7 +104,7 @@ function eduardo(root,end){
    x.restore();
    if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,330)}
    // mapa igual ao original (canto inferior direito)
-   const MP=[[660,300],[660,350],[590,350],[590,440],[660,440],[730,440],[730,390],[800,350],[590,300],[800,300]];
+   const MP=[[700,300],[700,350],[630,390],[630,450],[700,450],[770,450],[770,390],[830,350],[630,300],[830,300]];
    x.fillStyle="rgba(0,0,0,.45)";x.fillRect(580,290,310,210);x.strokeStyle="#475569";x.strokeRect(580,290,310,210);
    x.fillStyle="#fff";x.font="800 14px sans-serif";x.textAlign="left";x.fillText("MAPA — clique numa câmera",590,308);
    x.strokeStyle="rgba(255,255,255,.65)";x.lineWidth=2;
