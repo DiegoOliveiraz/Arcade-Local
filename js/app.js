@@ -18,6 +18,6 @@ document.addEventListener("keyup",e=>{if(e.key===" "&&$("gameView").classList.co
 document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=()=>show(b.dataset.view));$("homeLink").onclick=e=>{e.preventDefault();show("home")};$("fullBtn").onclick=()=>{const m=$("gameMount");if(document.fullscreenElement)document.exitFullscreen();else if(m.requestFullscreen)m.requestFullscreen()};$("backHome").onclick=()=>show("home");const pf=$("playFeatured");if(pf)pf.onclick=()=>openGame("snake");
 $("themeSelect").onchange=e=>{store.saveSettings({theme:e.target.value});applyTheme(e.target.value)};$("volumeRange").oninput=e=>{$("volumeValue").textContent=e.target.value+"%";store.saveSettings({volume:+e.target.value})};
 $("clearData").onclick=()=>{if(confirm("Apagar todos os recordes, estatísticas e configurações?")){store.clear();store.reset();applyTheme("dark");activeCat="Todos";renderFilter();renderCards();loadSettings();toast("Dados locais apagados.")}};
-$("gameCount").textContent=String(catalog.length).padStart(2,"0")+" JOGOS DISPONÍVEIS";document.querySelector(".hero-core span").textContent=catalog.length;
+$("gameCount").textContent=String(catalog.length).padStart(2,"0")+" JOGOS DISPONÍVEIS";const hc=document.querySelector(".hero-core span");if(hc)hc.textContent=catalog.length;
 const s=store.get().settings;applyTheme(s.theme||"dark");renderFilter();renderCards();
 })();
