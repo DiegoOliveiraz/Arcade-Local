@@ -190,6 +190,14 @@ const CTX = [
  {w:"natureza",g:["arvore","rio","montanha","flor","animal","chuva","sol","vento","terra","mar","floresta","pedra","lago","ceu","planta"]},
  {w:"jogo",g:["bola","carta","dado","tabuleiro","jogador","vitoria","derrota","pontos","regra","time","campeonato","premio","desafio","nivel","recorde"]},
  {w:"amor",g:["coracao","beijo","abraco","namoro","casamento","paixao","carinho","romance","flor","carta","saudade","companhia","afeto","declaracao","alianca"]},
+ {w:"tempo",g:["chuva","sol","vento","nuvem","tempestade","frio","calor","neve","trovao","relampago","clima","estacao","verao","inverno","outono"]},
+ {w:"profissao",g:["medico","professor","engenheiro","advogado","bombeiro","policial","cozinheiro","motorista","enfermeiro","arquiteto","jornalista","artista","musico","atleta","cientista"]},
+ {w:"tecnologia",g:["computador","celular","internet","software","robotica","inteligencia","dados","rede","aplicativo","site","email","senha","tela","teclado","camera"]},
+ {w:"comida",g:["arroz","feijao","carne","frango","peixe","salada","sopa","pizza","hamburguer","sushi","bolo","fruta","queijo","pao","macarrao"]},
+ {w:"bebida",g:["agua","cafe","suco","leite","cha","refrigerante","cerveja","vinho","vitamina","limonada","achocolatado","energetico","cha","suco","agua"]},
+ {w:"sentimento",g:["amor","alegria","tristeza","raiva","medo","surpresa","vergonha","orgulho","saudade","esperanca","ansiedade","calma","felicidade","odio","compaixao"]},
+ {w:"arte",g:["pintura","musica","danca","teatro","cinema","literatura","escultura","fotografia","poesia","desenho","arquitetura","opera","bale","grafite","museu"]},
+ {w:"ciencia",g:["fisica","quimica","biologia","matematica","astronomia","geologia","medicina","ecologia","genetica","robotica","experimento","teoria","laboratorio","pesquisa","descoberta"]},
 ];
 function contexto(root,end){
   const sh=shell(root,"Contexto","Descubra a palavra secreta. Cada chute mostra a posição: quanto menor o número, mais perto. Tentativas infinitas!");
@@ -205,15 +213,25 @@ function contexto(root,end){
       if(g===item.w) rank=1;
       else { const i=item.g.indexOf(g); rank=i>=0? i+2 : 2000+(([...g].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%8000); }
       const row=el("div","dle-rank"+(rank===1?" ok":rank<20?" mid":"")); row.style.setProperty("--fill",Math.max(4,100-Math.log10(rank)*28)+"%"); row.append(el("span","",g),el("strong","",String(rank)));
-      list.append(row); row.scrollIntoView({behavior:"smooth",block:"nearest"});
+      row.dataset.rank=rank;
+      const rows=[...list.children]; const before=rows.find(r=>+r.dataset.rank>rank);
+      before?list.insertBefore(row,before):list.append(row);
       if(rank===1){over=true;msg.textContent="🎉 Acertou em "+tries+" tentativas!";end(Math.max(100,1100-tries*20),"win",0)}
       else msg.textContent=rank<20?"🔥 Tá quente!":"Tentativa "+tries+".";
     });
     const hint=el("button","dle-btn","💡 Dica"); let hints=0;
     hint.onclick=()=>{ hints++;
-      msg.textContent = hints===1 ? "💡 Começa com a letra "+item.w[0].toUpperCase()
-        : hints===2 ? "💡 Uma palavra bem perto: "+item.g[0]
-        : "💡 Outra perto: "+item.g[1]+" · começa com "+item.w[0].toUpperCase(); };
+      const candidatas=item.g.filter(w=>!seen.has(w));
+      if(!candidatas.length){msg.textContent="💡 Sem mais dicas de palavra perto.";return}
+      const w=candidatas[Math.min(hints+2,candidatas.length-1)];
+      seen.add(w); tries++;
+      const rank=80+Math.floor(Math.random()*320);
+      const row=el("div","dle-rank"); row.dataset.rank=rank;
+      row.style.setProperty("--fill",Math.max(4,100-Math.log10(rank)*28)+"%");
+      row.append(el("span","","💡 "+w),el("strong","",String(rank)));
+      const rows=[...list.children]; const before=rows.find(r=>+r.dataset.rank>rank);
+      before?list.insertBefore(row,before):list.append(row);
+      msg.textContent="💡 Dica colocou uma palavra próxima na lista."; };
     sh.body.append(msg,hint,list);
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
