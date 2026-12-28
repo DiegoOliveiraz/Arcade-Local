@@ -127,7 +127,11 @@ function termo(root,end){
     function submit(){
       if(over)return;
       if(grid[row].some(t=>!t.textContent)){ board.children[row].classList.add("shake"); setTimeout(()=>board.children[row].classList.remove("shake"),650); msg.textContent="Complete as 5 letras."; return; }
-      const g=grid[row].map(t=>t.textContent).join(""); const st=scoreWord(g,secret);
+      const g=grid[row].map(t=>t.textContent).join("");
+      if(!SECRET5.includes(g)){ board.children[row].classList.add("shake");
+        setTimeout(()=>board.children[row].classList.remove("shake"),650);
+        msg.textContent="❌ \""+g+"\" não é uma palavra que existe. Tenta outra!"; return; }
+      const st=scoreWord(g,secret);
       grid[row].forEach((t,i)=>{ t.style.animationDelay=(i*0.12)+"s"; t.classList.add("flip");
         setTimeout(()=>{ t.classList.add(st[i]==="ok"?"ok":st[i]==="mid"?"mid":"no");
           const k=keyEls[g[i]]; if(k&&!k.classList.contains("ok")){ k.classList.remove("mid","no"); k.classList.add(st[i]==="ok"?"ok":st[i]==="mid"?"mid":"no"); } }, i*120+220); });
