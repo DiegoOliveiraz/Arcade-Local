@@ -45,19 +45,38 @@ function scoreWord(guess, secret){
 
 /* TERMO */
 function termo(root,end){
-  const sh=shell(root,"Termo","Descubra a palavra de 5 letras em 6 tentativas. Verde = lugar certo, amarelo = tem na palavra.");
+  const sh=shell(root,"TERMO","Descubra a palavra de 5 letras em 6 tentativas.");
   function start(daily){
-    sh.body.innerHTML=""; const secret=pick(SECRET5,daily); let tries=0, over=false;
-    const board=el("div","dle-board"); sh.body.append(board);
-    const msg=el("p","dle-msg",""); sh.body.append(msg);
-    inputRow(sh.body,"Palavra de 5 letras...",v=>{
-      if(over)return; const g=norm(v).toUpperCase().replace(/ /g,"");
-      if(g.length!==5){msg.textContent="Precisa ter 5 letras.";return}
-      tries++; board.append(tiles(g,scoreWord(g,secret)));
-      if(g===secret){over=true;msg.textContent="🎉 Acertou em "+tries+"!";end(Math.max(100,700-tries*100),"win",0)}
-      else if(tries>=6){over=true;msg.textContent="Era "+secret+".";end(0,"loss",0)}
-      else msg.textContent="Tentativa "+tries+" de 6.";
+    sh.body.innerHTML=""; const secret=pick(SECRET5,daily); let row=0,col=0,over=false;
+    const grid=[]; const board=el("div","dle-board");
+    for(let r=0;r<6;r++){ const tr=el("div","dle-tiles"); grid.push([]);
+      for(let c=0;c<5;c++){ const t=el("span","dle-tile",""); grid[r].push(t); tr.append(t); } board.append(tr); }
+    const msg=el("p","dle-msg",""); const kb=el("div","dle-kb"); const keyEls={};
+    ["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"].forEach((line,li)=>{
+      const kr=el("div","dle-kb-row");
+      if(li===2){ const e=el("button","dle-key wide","ENTER"); e.onclick=submit; kr.append(e); }
+      [...line].forEach(ch=>{ const b=el("button","dle-key",ch); b.onclick=()=>type(ch); keyEls[ch]=b; kr.append(b); });
+      if(li===2){ const d=el("button","dle-key wide","⌫"); d.onclick=back; kr.append(d); }
+      kb.append(kr);
     });
+    function type(ch){ if(over||col>=5)return; grid[row][col].textContent=ch; grid[row][col].style.animation="none"; void grid[row][col].offsetWidth; grid[row][col].style.animation=""; col++; }
+    function back(){ if(over||col===0)return; col--; grid[row][col].textContent=""; }
+    function submit(){
+      if(over)return;
+      if(col<5){ board.children[row].classList.add("shake"); setTimeout(()=>board.children[row].classList.remove("shake"),650); msg.textContent="Complete as 5 letras."; return; }
+      const g=grid[row].map(t=>t.textContent).join(""); const st=scoreWord(g,secret);
+      grid[row].forEach((t,i)=>{ t.style.animationDelay=(i*0.12)+"s"; t.classList.add("flip");
+        setTimeout(()=>{ t.classList.add(st[i]==="ok"?"ok":st[i]==="mid"?"mid":"no");
+          const k=keyEls[g[i]]; if(k&&!k.classList.contains("ok")){ k.classList.remove("mid","no"); k.classList.add(st[i]==="ok"?"ok":st[i]==="mid"?"mid":"no"); } }, i*120+220); });
+      row++; col=0;
+      if(g===secret){ over=true; setTimeout(()=>{msg.textContent="🎉 Acertou em "+row+"!"; end(Math.max(100,700-row*100),"win",0);},900); }
+      else if(row>=6){ over=true; setTimeout(()=>{msg.textContent="Era "+secret+"."; end(0,"loss",0);},900); }
+    }
+    const onKey=e=>{ if(!document.body.contains(sh.s)){document.removeEventListener("keydown",onKey);return}
+      if(e.key==="Enter")submit(); else if(e.key==="Backspace")back();
+      else if(/^[a-zA-Z]$/.test(e.key))type(norm(e.key).toUpperCase()); };
+    document.addEventListener("keydown",onKey);
+    sh.body.append(board,msg,kb);
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
@@ -84,7 +103,7 @@ function contexto(root,end){
       let rank;
       if(g===item.w) rank=1;
       else { const i=item.g.indexOf(g); rank=i>=0? i+2 : 500+(([...g].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%4500); }
-      const row=el("div","dle-rank"+(rank===1?" ok":rank<20?" mid":"")); row.append(el("span","",g),el("strong","",String(rank)));
+      const row=el("div","dle-rank"+(rank===1?" ok":rank<20?" mid":"")); row.style.setProperty("--fill",Math.max(4,100-Math.log10(rank)*28)+"%"); row.append(el("span","",g),el("strong","",String(rank)));
       list.prepend(row);
       if(rank===1){over=true;msg.textContent="🎉 Acertou em "+tries+" tentativas!";end(Math.max(100,1100-tries*20),"win",0)}
       else msg.textContent=rank<20?"🔥 Tá quente!":"Tentativa "+tries+".";
