@@ -273,7 +273,7 @@ function letroso(root,end){
       if(curRow)curRow.remove();
       curRow=el("div","dle-tiles");
       const n=Math.max(1,cur.length+1);
-      for(let i=0;i<n;i++){ const t=el("span","dle-tile"+(i===cur.length?" sel":"")+(i===0?" first":"")+(i===n-1&&cur.length>0?" last":""),cur[i]?cur[i].toUpperCase():"");
+      for(let i=0;i<n;i++){ const t=el("span","dle-tile"+(i===cur.length?" sel":""),cur[i]?cur[i].toUpperCase():"");
         const ii=i; t.onclick=()=>{cur=cur.slice(0,ii);drawCur()};
         curRow.append(t); }
       board.append(curRow);
@@ -283,8 +283,11 @@ function letroso(root,end){
       if(!palavraExiste(g)){ msg.textContent="❌ \""+g+"\" não é uma palavra que existe!"; return; }
       tries++;
       const tr=el("div","dle-tiles");
-      [...g].forEach((ch,i)=>{ const st = secret[i]===ch?"ok":secret.includes(ch)?"mid":"no";
-        const t=el("span","dle-tile flip "+st+(i===0?" first":"")+(i===g.length-1?" last":""),ch.toUpperCase()); t.style.animationDelay=(i*0.08)+"s"; tr.append(t); });
+      [...g].forEach((ch,i)=>{
+        const firstOk = i===0 && ch===secret[0];
+        const lastOk = i===g.length-1 && ch===secret[secret.length-1];
+        const st = (secret[i]===ch||firstOk||lastOk)?"ok":secret.includes(ch)?"mid":"no";
+        const t=el("span","dle-tile flip "+st+(firstOk?" first":"")+(lastOk?" last":""),ch.toUpperCase()); t.style.animationDelay=(i*0.08)+"s"; tr.append(t); });
       board.insertBefore(tr,curRow); cur="";
       if(g===secret){over=true;msg.textContent="🎉 Acertou em "+tries+"! Era "+secret.toUpperCase()+".";end(Math.max(100,1100-tries*50),"win",0)}
       else msg.textContent = "Tentativa "+tries+" — continua!";
@@ -304,9 +307,8 @@ function letroso(root,end){
     document.addEventListener("keydown",onKey);
     const hint=el("button","dle-btn","💡 Dica"); let hints=0;
     hint.onclick=()=>{hints++;
-      msg.textContent = hints===1 ? "💡 Começa com "+secret[0].toUpperCase()+" e termina com "+secret[secret.length-1].toUpperCase()
-        : hints===2 ? "💡 Tem "+secret.length+" letras: "+secret[0].toUpperCase()+"_" .repeat(secret.length-2)+secret[secret.length-1].toUpperCase()
-        : "💡 Letras do meio: "+secret.slice(1,-1).toUpperCase();};
+      const pos=[0,secret.length-1,1,secret.length-2,2][Math.min(hints-1,4)];
+      msg.textContent = "💡 A letra "+(pos+1)+" é "+secret[pos].toUpperCase();};
     sh.body.append(board,msg,hint,kb); drawCur();
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
