@@ -140,7 +140,7 @@ function eduardo(root,end){
    x.fillStyle="rgba(209,213,219,.75)";
    for(let i=0;i<3;i++){x.save();x.rotate(fa+i*2.09);x.beginPath();x.ellipse(22,0,24,10,.5,0,7);x.fill();x.restore()}
    x.fillStyle="#374151";x.beginPath();x.arc(0,0,8,0,7);x.fill();x.restore();
-   BOTS.forEach((b,i)=>face(b,330+i*62,355,24));
+   BOTS.forEach((b,i)=>face(b,300+i*105,150,30));
    
    // portas laterais
    [[40,doorL,lightL,"L"],[730,doorR,lightR,"R"]].forEach(([dx,closed,lit,side])=>{
@@ -148,6 +148,9 @@ function eduardo(root,end){
      const atDoor=bots.find(b=>b.side===side&&b.pos===b.path.length-1);
      if(lit&&atDoor){face(atDoor,dx+75,250,72)}
      if(closed){x.fillStyle="#475569";x.fillRect(dx,110,150,300);
+       if(atDoor){x.fillStyle="#000";x.fillRect(dx+45,180,60,44);
+         x.fillStyle="#ef4444";x.beginPath();x.arc(dx+62,202,5,0,7);x.arc(dx+88,202,5,0,7);x.fill();
+         x.fillStyle="#fde047";x.font="800 14px sans-serif";x.textAlign="center";x.fillText("ELE ESTÁ AÍ!",dx+75,245)}}
        x.strokeStyle="#94a3b8";for(let i=0;i<6;i++){x.beginPath();x.moveTo(dx,150+i*45);x.lineTo(dx+150,150+i*45);x.stroke()}}
    });
   }

@@ -333,3 +333,6 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#164e63 0%,#0b1220 55%)
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
 .game-card{border-radius:18px}
 .game-icon{font-size:56px}
+
+.game-icon{font-size:44px!important;line-height:1;overflow:hidden}
+.game-card{overflow:hidden;padding:14px 8px}
