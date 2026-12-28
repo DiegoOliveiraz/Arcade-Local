@@ -102,17 +102,36 @@ function eduardo(root,end){
    const here=bots.filter(b=>b.path[b.pos]===cam);
    here.forEach((b,i)=>{face(b,300+i*280,300,85);x.textAlign="center";
      x.fillStyle=b.col;x.font="900 26px sans-serif";x.fillText(b.n,300+i*280,410)});
-   // cenario desenhado a mao por sala
    x.save();
-   if(cam===0){x.fillStyle="#7f1d1d";x.fillRect(60,90,130,360);x.fillRect(730,90,130,360);
-     x.fillStyle="#991b1b";for(let i=0;i<5;i++){x.fillRect(80+i*24,90,10,360);x.fillRect(750+i*24,90,10,360)}
-     x.fillStyle="#451a03";x.fillRect(60,420,800,30)}
-   else if(cam===2){x.fillStyle="#1f2937";for(let i=0;i<4;i++){x.fillRect(120+i*190,350,130,16);x.fillRect(140+i*190,366,12,60);x.fillRect(220+i*190,366,12,60);
-     x.fillStyle="#f59e0b";x.beginPath();x.arc(185+i*190,340,26,0,7);x.fill();x.fillStyle="#1f2937"}}
-   else if(cam===9){x.fillStyle="#7f1d1d";x.fillRect(300,110,320,300);
-     x.fillStyle="#fbbf24";x.font="900 34px sans-serif";x.textAlign="center";x.fillText("★ FORA DE SERVIÇO ★",460,260)}
-   else{x.fillStyle="#1f2937";x.fillRect(100,380,720,14);
-     x.strokeStyle="#374151";for(let i=0;i<6;i++){x.strokeRect(120+i*120,180,90,200)}}
+   const room=(fn)=>fn();
+   if(cam===0){x.fillStyle="#7f1d1d";x.fillRect(40,80,150,380);x.fillRect(730,80,150,380);
+     x.fillStyle="#991b1b";for(let i=0;i<6;i++){x.fillRect(60+i*22,80,9,380);x.fillRect(750+i*22,80,9,380)}
+     x.fillStyle="#451a03";x.fillRect(40,430,840,26);x.fillStyle="#fbbf24";x.font="900 20px sans-serif";x.textAlign="center";x.fillText("★ PALCO ★",460,120)}
+   else if(cam===1){for(let r=0;r<2;r++)for(let i=0;i<4;i++){const tx=110+i*200,ty=300+r*110;
+       x.fillStyle="#e7e5e4";x.beginPath();x.ellipse(tx+60,ty,70,20,0,0,7);x.fill();
+       x.fillStyle="#44403c";x.fillRect(tx+52,ty,16,60);
+       x.fillStyle="#dc2626";x.beginPath();x.arc(tx+60,ty-14,16,0,7);x.fill()}}
+   else if(cam===2){x.fillStyle="#7f1d1d";x.fillRect(280,90,360,360);
+     x.fillStyle="#991b1b";for(let i=0;i<8;i++)x.fillRect(300+i*42,90,16,360);
+     x.fillStyle="#fef3c7";x.fillRect(360,220,200,70);x.fillStyle="#000";x.font="900 22px sans-serif";x.textAlign="center";
+     x.fillText("FORA DE",460,248);x.fillText("SERVIÇO",460,276)}
+   else if(cam===3||cam===6){x.fillStyle="#292524";x.fillRect(330,60,260,420);
+     x.strokeStyle="#57534e";x.lineWidth=6;x.strokeRect(330,60,260,420);
+     x.fillStyle="#1c1917";x.fillRect(410,140,100,340);
+     x.fillStyle="#fbbf24";x.font="900 18px sans-serif";x.textAlign="center";x.fillText(cam===3?"CORREDOR OESTE":"CORREDOR LESTE",460,110)}
+   else if(cam===4||cam===7){x.fillStyle="#1c1917";x.fillRect(120,90,300,330);
+     x.fillStyle="#fde68a";x.font="900 44px sans-serif";x.textAlign="center";x.fillText("★",270,240);
+     x.fillStyle="#a8a29e";x.font="700 18px sans-serif";x.fillText("Canto "+(cam===4?"Oeste":"Leste"),460,120)}
+   else if(cam===5){x.strokeStyle="#78716c";x.lineWidth=5;
+     for(let i=0;i<3;i++){x.strokeRect(140,140+i*110,640,90)}
+     x.fillStyle="#d6d3d1";x.font="700 20px sans-serif";x.textAlign="left";
+     x.fillText("🧹 vassouras   📦 caixas   🧴 produtos",170,195);x.fillText("🍕 ingredientes",170,305);x.fillText("🔧 ferramentas",170,415)}
+   else if(cam===8){x.fillStyle="#292524";x.fillRect(100,120,720,300);
+     BOTS.forEach((b,i)=>face(b,220+i*160,250,52));
+     x.fillStyle="#a8a29e";x.font="700 18px sans-serif";x.textAlign="center";x.fillText("Cabeças reserva — Bastidores",460,140)}
+   else if(cam===9){x.fillStyle="#e7e5e4";for(let i=0;i<3;i++){x.fillRect(180+i*220,180,120,200);
+       x.strokeStyle="#a8a29e";x.strokeRect(180+i*220,180,120,200)}
+     x.fillStyle="#44403c";x.font="900 22px sans-serif";x.textAlign="center";x.fillText("BANHEIROS",460,140)}
    x.restore();
    if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,330)}
    // mapa igual ao original (canto inferior direito)
