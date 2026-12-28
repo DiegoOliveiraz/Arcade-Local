@@ -39,6 +39,28 @@ function eduardo(root,end){
  let scare=null;
  function jumpscare(b){over=true;shake=40;scare=b;sfx(60,1.2,"sawtooth",.9);sfx(1200,.8,"square",.6);sfx(90,1,"square",.9);msg=b.icon+" "+b.n+" TE PEGOU!";
   setTimeout(()=>end(Math.floor(time*10+night*100),"loss",Math.floor(time)),1400)}
+
+ function face(b,cx,cy,R){
+  x.save();x.translate(cx,cy);
+  const g=x.createRadialGradient(-R*.3,-R*.3,R*.1,0,0,R);g.addColorStop(0,"#fff8");g.addColorStop(.25,b.col);g.addColorStop(1,"#000");
+  x.fillStyle=g;x.beginPath();x.ellipse(0,0,R,R*.92,0,0,7);x.fill();
+  // orelhas
+  x.fillStyle=b.col;
+  if(b.n==="Bento"){[-.45,.45].forEach(o=>{x.beginPath();x.ellipse(o*R,-R*1.25,R*.22,R*.75,o*.2,0,7);x.fill();
+    x.fillStyle="#f9a8d4";x.beginPath();x.ellipse(o*R,-R*1.25,R*.1,R*.5,o*.2,0,7);x.fill();x.fillStyle=b.col})}
+  else{[-.75,.75].forEach(o=>{x.beginPath();x.arc(o*R,-R*.75,R*.34,0,7);x.fill();
+    x.fillStyle="#0008";x.beginPath();x.arc(o*R,-R*.75,R*.17,0,7);x.fill();x.fillStyle=b.col})}
+  if(b.n==="Cacau"){x.fillStyle="#f97316";x.beginPath();x.moveTo(-R*.35,R*.05);x.lineTo(R*.35,R*.05);x.lineTo(0,R*.55);x.closePath();x.fill()}
+  if(b.n==="Raposo"){x.fillStyle="#fff7ed";x.beginPath();x.ellipse(0,R*.45,R*.55,R*.4,0,0,7);x.fill()}
+  // olhos pretos com brilho
+  [-.38,.38].forEach(o=>{x.fillStyle="#000";x.beginPath();x.ellipse(o*R,-R*.18,R*.2,R*.26,0,0,7);x.fill();
+    x.fillStyle="#fff";x.beginPath();x.arc(o*R,-R*.18,R*.055,0,7);x.fill()});
+  // boca com dentes
+  x.fillStyle="#1a0505";x.beginPath();x.ellipse(0,R*.48,R*.52,R*.3,0,0,7);x.fill();
+  x.fillStyle="#fefce8";for(let i=-4;i<=4;i++){x.fillRect(i*R*.11-R*.04,R*.28,R*.08,R*.2);
+    x.fillRect(i*R*.11-R*.04,R*.58,R*.08,R*.16)}
+  x.restore();
+ }
  let shake=0;
  function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -66,7 +88,7 @@ function eduardo(root,end){
    x.strokeStyle="rgba(255,255,255,.15)";for(let i=0;i<12;i++){x.beginPath();x.moveTo(60,90+i*32+Math.random()*3);x.lineTo(860,90+i*32);x.stroke()}
    x.fillStyle="#f87171";x.font="900 24px monospace";x.textAlign="left";x.fillText("● REC  CAM "+(cam+1)+" — "+CAMS[cam],80,130);
    const here=bots.filter(b=>b.path[b.pos]===cam);
-   here.forEach((b,i)=>{x.font="130px sans-serif";x.textAlign="center";x.fillText(b.icon,300+i*280,360);
+   here.forEach((b,i)=>{face(b,300+i*280,300,85);x.textAlign="center";
      x.fillStyle=b.col;x.font="900 26px sans-serif";x.fillText(b.n,300+i*280,410)});
    const SCENE=["🎭🎤🎸","📦🧸🔧","🍕🪑🎈","🚻🪞","🍳🔪🍕","🚪🌑","🌑🚪","🧹📦","🎁🧸","🏴‍☠️🦊⛵"][cam];
    x.font="64px sans-serif";x.textAlign="center";x.globalAlpha=.5;x.fillText(SCENE,460,220);x.globalAlpha=1;
@@ -107,7 +129,7 @@ function eduardo(root,end){
   if(doorL){x.fillStyle="#ef4444";x.fillText("FECHADA",115,465)}
   if(doorR){x.fillStyle="#ef4444";x.fillText("FECHADA",805,465)}
   if(scare){x.fillStyle="#000";x.fillRect(0,0,920,560);x.font="420px sans-serif";x.textAlign="center";
-    x.fillText(scare.icon,460+(Math.random()-.5)*40,430+(Math.random()-.5)*40);
+    face(scare,460+(Math.random()-.5)*50,320+(Math.random()-.5)*50,230);
     x.fillStyle="#ef4444";x.font="900 54px sans-serif";x.fillText(scare.n.toUpperCase()+" TE PEGOU!",460,80);}
   x.restore();raf=requestAnimationFrame(frame);
  }

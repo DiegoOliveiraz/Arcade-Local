@@ -55,6 +55,12 @@ function ninjaFruta(root,end){
       x.strokeStyle="#713f12";x.lineWidth=4;x.beginPath();x.moveTo(0,-o.r*.85);x.lineTo(3,-o.r-8);x.stroke();
       x.fillStyle="rgba(255,255,255,.55)";x.beginPath();x.ellipse(-o.r*.35,-o.r*.4,o.r*.22,o.r*.12,-.6,0,7);x.fill();
       if(o.f.n==="melancia"){x.strokeStyle="#14532d";x.lineWidth=5;for(let i=-2;i<=2;i++){x.beginPath();x.ellipse(i*o.r*.35,0,o.r*.16,o.r*.9,0,0,7);x.stroke()}}
+      if(o.f.n==="laranja"||o.f.n==="limao"){x.fillStyle="rgba(0,0,0,.18)";for(let i=0;i<26;i++){const a=i*2.4,d=o.r*(.25+.65*((i*37)%10)/10);x.beginPath();x.arc(Math.cos(a)*d,Math.sin(a)*d*.92,1.8,0,7);x.fill()}}
+      if(o.f.n==="morango"){x.fillStyle="#fef9c3";for(let i=0;i<18;i++){const a=i*2.1,d=o.r*(.3+.6*((i*29)%10)/10);x.beginPath();x.ellipse(Math.cos(a)*d,Math.sin(a)*d*.9,2,3.4,a,0,7);x.fill()}}
+      if(o.f.n==="abacaxi"){x.strokeStyle="rgba(113,63,18,.55)";x.lineWidth=2;for(let i=-3;i<=3;i++){x.beginPath();x.moveTo(i*o.r*.3,-o.r);x.lineTo(i*o.r*.3+o.r*.5,o.r);x.stroke();x.beginPath();x.moveTo(i*o.r*.3,-o.r);x.lineTo(i*o.r*.3-o.r*.5,o.r);x.stroke()}}
+      if(o.f.n==="kiwi"){x.strokeStyle="rgba(69,26,3,.5)";for(let i=0;i<40;i++){const a=i*1.7;x.beginPath();x.moveTo(Math.cos(a)*o.r*.92,Math.sin(a)*o.r*.85);x.lineTo(Math.cos(a)*o.r*1.02,Math.sin(a)*o.r*.94);x.stroke()}}
+      if(o.f.n==="banana"){x.strokeStyle="rgba(161,98,7,.6)";x.lineWidth=3;x.beginPath();x.arc(0,-o.r*.2,o.r*.75,.4,2.7);x.stroke()}
+      x.fillStyle="rgba(0,0,0,.16)";x.beginPath();x.ellipse(o.r*.3,o.r*.55,o.r*.55,o.r*.3,-.5,0,7);x.fill();
     }
     x.restore();
   }
@@ -92,7 +98,7 @@ function ninjaFruta(root,end){
     if(!over){ time+=dt; if(timer>0){timer-=dt;if(timer<=0){over=true;end(score,"win",Math.floor(time))}}
       freeze=Math.max(0,freeze-dt);doubleT=Math.max(0,doubleT-dt);frenzy=Math.max(0,frenzy-dt);
       comboT-=dt; if(comboT<=0)combo=0;
-      spawn-=dt; const rate=frenzy>0?.12:Math.max(.35,.95-time*.008);
+      spawn-=dt; const rate=frenzy>0?.12:Math.max(.6,1.2-time*.005);
       if(spawn<=0){spawn=rate;const n=frenzy>0?3:1+Math.floor(Math.random()*(time>40?4:3));for(let i=0;i<n;i++)launch()}
     }
     x.save(); if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85}
