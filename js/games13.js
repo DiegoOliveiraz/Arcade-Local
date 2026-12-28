@@ -19,7 +19,7 @@ function eduardo(root,end){
  cv.style.cssText="width:100%;max-width:920px;border-radius:16px;touch-action:none;background:#020617";
  wrap.append(cv);root.append(wrap);
  const x=cv.getContext("2d");
- let lastCam=0,night=1,time=0,power=100,doorL=false,doorR=false,lightL=false,lightR=false,cam=-1,over=false,bots=[],last=performance.now(),raf,msg="";
+ let powerOutT=0,lastCam=0,night=1,time=0,power=100,doorL=false,doorR=false,lightL=false,lightR=false,cam=-1,over=false,bots=[],last=performance.now(),raf,msg="";
  const AC=window.AudioContext?new AudioContext():null;
  function sfx(f,d,type="sine",v=.15){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
  function reset(n){night=n;time=0;power=100;doorL=doorR=lightL=lightR=false;cam=-1;over=false;msg="Noite "+n+" — Em 1987 a pizzaria fechou. Eduardo e os outros nunca foram desligados...";
@@ -79,7 +79,9 @@ function eduardo(root,end){
    time+=dt; const hour=Math.floor(time/45);
    const use=1+(doorL?1:0)+(doorR?1:0)+(lightL?.5:0)+(lightR?.5:0)+(cam>=0?1:0);
    power-=dt*(use*.104*2+[0,0,1.5,1.8,2.25,3][night]/45);
-   if(power<=0){power=0;doorL=doorR=lightL=lightR=false;cam=-1;msg="⚠️ SEM ENERGIA!"}
+   if(power<=0&&!over){power=0;doorL=doorR=lightL=lightR=false;cam=-1;msg="⚠️ SEM ENERGIA!";
+     if(!powerOutT){powerOutT=performance.now();sfx(523,.4);setTimeout(()=>sfx(659,.4),450);setTimeout(()=>sfx(784,.6),900)}
+     if(performance.now()-powerOutT>4200){jumpscare(BOTS[0])}}
    if(hour>=6){over=true;msg="🎉 6h! Você sobreviveu à noite "+night+"!";sfx(880,.5,"triangle",.25);
      setTimeout(()=>end(1000+night*500+Math.floor(power*5),"win",Math.floor(time)),1200)}
    bots.forEach(b=>{ b.timer-=dt;
@@ -131,13 +133,16 @@ function eduardo(root,end){
    x.fillStyle="#3f2d1d";x.fillRect(300,380,320,22);x.fillRect(330,402,18,80);x.fillRect(572,402,18,80);
    x.fillStyle="#111827";x.fillRect(520,300,110,80);x.fillStyle="#14532d";x.fillRect(528,308,94,64);
    x.fillStyle="#000";x.fillRect(320,350,60,30);
-   const fa=performance.now()/28;
+   const fa=power>0?performance.now()/28:0.7;
    x.strokeStyle="#9ca3af";x.lineWidth=5;x.beginPath();x.moveTo(400,380);x.lineTo(400,330);x.stroke();
    x.save();x.translate(400,305);x.strokeStyle="#d1d5db";x.lineWidth=3;x.beginPath();x.arc(0,0,42,0,7);x.stroke();
    x.fillStyle="rgba(209,213,219,.75)";
    for(let i=0;i<3;i++){x.save();x.rotate(fa+i*2.09);x.beginPath();x.ellipse(22,0,24,10,.5,0,7);x.fill();x.restore()}
    x.fillStyle="#374151";x.beginPath();x.arc(0,0,8,0,7);x.fill();x.restore();
    face(BOTS[0],460,150,34);
+   if(power<=0){x.fillStyle="rgba(0,0,0,.88)";x.fillRect(0,0,920,560);
+     if(Math.floor(performance.now()/500)%2===0){face(BOTS[0],120,300,80)}
+     x.fillStyle="#fff";x.font="italic 20px serif";x.textAlign="center";x.fillText("🎵 ...",460,120)}
    if(Math.random()<0.0006){x.fillStyle="#facc15";x.font="900 90px sans-serif";x.textAlign="center";x.fillText("🐻",460,330);
      x.fillStyle="#ef4444";x.font="900 28px sans-serif";x.fillText("É ELE...",460,380)}
    
