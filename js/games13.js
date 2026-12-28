@@ -1,0 +1,106 @@
+/* Cinco Noites com Eduardo - terror de cameras/portas */
+(() => {
+"use strict";
+const A=window.ArcadeGames;
+const CAMS=["Palco","Bastidores","Salão","Banheiros","Cozinha","Corredor Oeste","Corredor Leste","Despensa","Arrecadação","Pirata"];
+const BOTS=[
+ {n:"Eduardo",icon:"🐻",col:"#92400e",path:[0,2,6,6],side:"R"},
+ {n:"Bonnie",icon:"🐰",col:"#7c3aed",path:[0,1,5,5],side:"L"},
+ {n:"Chica",icon:"🐥",col:"#eab308",path:[0,3,6,6],side:"R"},
+ {n:"Foxy",icon:"🦊",col:"#ea580c",path:[9,9,5,5],side:"L"},
+];
+function eduardo(root,end){
+ root.innerHTML="";
+ const wrap=document.createElement("div");wrap.style.cssText="text-align:center;max-width:960px;margin:0 auto";
+ wrap.innerHTML=`<h3 style="font-size:32px;margin:6px">🐻 Cinco Noites com Eduardo</h3>
+ <p style="color:#cbd5e1">Sobreviva das 12h às 6h. Feche as portas, use as luzes e olhe as câmeras. Energia acaba = sem portas!</p>
+ <div style="display:flex;gap:8px;justify-content:center;margin:8px">${[1,2,3,4,5].map(n=>`<button class="dle-mode${n===1?" on":""}" data-n="${n}">Noite ${n}</button>`).join("")}</div>`;
+ const cv=document.createElement("canvas");cv.width=920;cv.height=560;
+ cv.style.cssText="width:100%;max-width:920px;border-radius:16px;touch-action:none;background:#020617";
+ wrap.append(cv);root.append(wrap);
+ const x=cv.getContext("2d");
+ let night=1,time=0,power=100,doorL=false,doorR=false,lightL=false,lightR=false,cam=-1,over=false,bots=[],last=performance.now(),raf,msg="";
+ const AC=window.AudioContext?new AudioContext():null;
+ function sfx(f,d,type="sine",v=.15){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+ function reset(n){night=n;time=0;power=100;doorL=doorR=lightL=lightR=false;cam=-1;over=false;msg="Noite "+n+" — boa sorte!";
+  bots=BOTS.map((b,i)=>({...b,pos:0,timer:4+Math.random()*8-i,ai:Math.min(20,(n*3)+(i===3?n*2:i*2))}));}
+ wrap.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{wrap.querySelectorAll("[data-n]").forEach(q=>q.classList.remove("on"));b.classList.add("on");reset(+b.dataset.n)});
+ const btns=[["🚪 Porta Esq.",40,470,150,56,()=>{doorL=!doorL;sfx(120,.2,"square",.2)}],
+  ["💡 Luz Esq.",40,400,150,56,()=>{lightL=!lightL;sfx(900,.05)}],
+  ["🚪 Porta Dir.",730,470,150,56,()=>{doorR=!doorR;sfx(120,.2,"square",.2)}],
+  ["💡 Luz Dir.",730,400,150,56,()=>{lightR=!lightR;sfx(900,.05)}],
+  ["📷 Câmeras",385,486,150,56,()=>{cam=cam<0?0:-1;sfx(600,.08)}]];
+ cv.addEventListener("pointerdown",e=>{AC&&AC.resume();const r=cv.getBoundingClientRect();
+  const px=(e.clientX-r.left)*920/r.width,py=(e.clientY-r.top)*560/r.height;
+  if(cam>=0&&py<120){const i=Math.floor(px/92);if(i>=0&&i<10)cam=i;return}
+  btns.forEach(b=>{if(px>b[1]&&px<b[1]+b[3]&&py>b[2]&&py<b[2]+b[4])b[5]()});});
+ function jumpscare(b){over=true;shake=30;sfx(80,1,"sawtooth",.4);msg=b.icon+" "+b.n+" TE PEGOU!";
+  setTimeout(()=>end(Math.floor(time*10+night*100),"loss",Math.floor(time)),1400)}
+ let shake=0;
+ function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!document.body.contains(cv)){cancelAnimationFrame(raf);return}
+  if(!over){
+   time+=dt; const hour=Math.floor(time/45);
+   const use=1+(doorL?1:0)+(doorR?1:0)+(lightL?.5:0)+(lightR?.5:0)+(cam>=0?1:0);
+   power-=dt*use*.55;
+   if(power<=0){power=0;doorL=doorR=lightL=lightR=false;cam=-1;msg="⚠️ SEM ENERGIA!"}
+   if(hour>=6){over=true;msg="🎉 6h! Você sobreviveu à noite "+night+"!";sfx(880,.5,"triangle",.25);
+     setTimeout(()=>end(1000+night*500+Math.floor(power*5),"win",Math.floor(time)),1200)}
+   bots.forEach(b=>{ b.timer-=dt;
+     if(b.timer<=0){ b.timer=3.5+Math.random()*4;
+       if(Math.random()*20<b.ai){
+         if(b.pos<b.path.length-1)b.pos++;
+         else { const closed=b.side==="L"?doorL:doorR;
+           if(closed){b.pos=Math.max(0,b.pos-2);sfx(200,.2,"square",.15);msg="💥 "+b.n+" bateu na porta!"}
+           else jumpscare(b); }
+       } }});
+  }
+  x.save();if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.9}
+  x.fillStyle="#020617";x.fillRect(-20,-20,960,600);
+  if(cam>=0){
+   x.fillStyle="#111827";x.fillRect(60,90,800,360);
+   x.strokeStyle="rgba(255,255,255,.15)";for(let i=0;i<12;i++){x.beginPath();x.moveTo(60,90+i*32+Math.random()*3);x.lineTo(860,90+i*32);x.stroke()}
+   x.fillStyle="#f87171";x.font="900 24px monospace";x.textAlign="left";x.fillText("● REC  CAM "+(cam+1)+" — "+CAMS[cam],80,130);
+   const here=bots.filter(b=>b.path[b.pos]===cam);
+   here.forEach((b,i)=>{x.font="130px sans-serif";x.textAlign="center";x.fillText(b.icon,300+i*280,360);
+     x.fillStyle=b.col;x.font="900 26px sans-serif";x.fillText(b.n,300+i*280,410)});
+   if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,300)}
+   CAMS.forEach((c,i)=>{x.fillStyle=i===cam?"#dc2626":"#1e293b";x.fillRect(i*92+4,10,84,44);
+     x.fillStyle="#fff";x.font="800 15px sans-serif";x.textAlign="center";x.fillText("CAM "+(i+1),i*92+46,38)});
+  } else {
+   const g=x.createLinearGradient(0,0,0,560);g.addColorStop(0,"#1c1917");g.addColorStop(1,"#0c0a09");
+   x.fillStyle=g;x.fillRect(200,60,520,420);
+   x.fillStyle="#292524";x.fillRect(230,110,150,220);x.fillRect(540,110,150,220);
+   x.font="70px sans-serif";x.textAlign="center";x.fillText("🐻",460,210);
+   x.fillStyle="#fbbf24";x.font="900 22px sans-serif";x.fillText("PIZZARIA DO EDUARDO",460,260);
+   // portas laterais
+   [[40,doorL,lightL,"L"],[730,doorR,lightR,"R"]].forEach(([dx,closed,lit,side])=>{
+     x.fillStyle=lit?"#fef9c3":"#000";x.fillRect(dx,110,150,300);
+     const atDoor=bots.find(b=>b.side===side&&b.pos===b.path.length-1);
+     if(lit&&atDoor){x.font="110px sans-serif";x.fillText(atDoor.icon,dx+75,300)}
+     if(closed){x.fillStyle="#475569";x.fillRect(dx,110,150,300);
+       x.strokeStyle="#94a3b8";for(let i=0;i<6;i++){x.beginPath();x.moveTo(dx,150+i*45);x.lineTo(dx+150,150+i*45);x.stroke()}}
+   });
+  }
+  const hour=Math.min(6,Math.floor(time/45));
+  x.fillStyle="#fff";x.font="900 30px monospace";x.textAlign="right";
+  x.fillText((hour===0?12:hour)+" AM",900,50);
+  x.textAlign="left";x.fillStyle=power<20?"#ef4444":"#4ade80";
+  x.fillText("⚡ "+Math.ceil(power)+"%",24,50);
+  x.fillStyle="#fde047";x.font="800 20px sans-serif";x.textAlign="center";x.fillText(msg,460,478);
+  btns.forEach(b=>{x.fillStyle="#1e293b";x.strokeStyle="#f59e0b";x.lineWidth=2;
+    x.beginPath();x.roundRect(b[1],b[2],b[3],b[4],12);x.fill();x.stroke();
+    x.fillStyle="#fff";x.font="800 19px sans-serif";x.textAlign="center";x.fillText(b[0],b[1]+b[3]/2,b[2]+36)});
+  if(doorL){x.fillStyle="#ef4444";x.fillText("FECHADA",115,465)}
+  if(doorR){x.fillStyle="#ef4444";x.fillText("FECHADA",805,465)}
+  x.restore();raf=requestAnimationFrame(frame);
+ }
+ reset(1);raf=requestAnimationFrame(frame);
+ return {dbg:()=>({night,power,time,bots:bots.map(b=>b.pos)})};
+}
+const G={id:"cinco-noites-eduardo",name:"Cinco Noites com Eduardo",desc:"Sobreviva às 5 noites na pizzaria.",icon:"🐻",color:"#92400e",tint:"#92400e20",cat:"Ação",fn:eduardo};
+if(!A.catalog.some(q=>q.id===G.id))A.catalog.push(G);
+const prev=A.launch;
+A.launch=(id,root,end)=>id===G.id?(A.stop&&A.stop(),window.__edu=G.fn(root,end)):prev(id,root,end);
+})();
