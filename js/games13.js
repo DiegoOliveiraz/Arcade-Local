@@ -81,8 +81,8 @@ function eduardo(root,end){
    power-=dt*(use*.104*2+[0,0,1.5,1.8,2.25,3][night]/45);
    if(power<=0&&!over){power=0;doorL=doorR=lightL=lightR=false;cam=-1;msg="⚠️ SEM ENERGIA!";
      if(!powerOutT){powerOutT=performance.now();sfx(523,.4);setTimeout(()=>sfx(659,.4),450);setTimeout(()=>sfx(784,.6),900)}
-     if(performance.now()-powerOutT>4200){jumpscare(BOTS[0])}}
-   if(hour>=6){over=true;msg="🎉 6h! Você sobreviveu à noite "+night+"!";sfx(880,.5,"triangle",.25);
+     if(performance.now()-powerOutT>3000+Math.random()*5000){jumpscare(BOTS[0])}}
+   if(hour>=6){over=true;msg="🎉 6 AM — VOCÊ SOBREVIVEU À NOITE "+night+"! 🎉";sfx(880,.5,"triangle",.25);
      setTimeout(()=>end(1000+night*500+Math.floor(power*5),"win",Math.floor(time)),1200)}
    bots.forEach(b=>{ b.timer-=dt;
      if(b.timer<=0){ b.timer=3.5+Math.random()*4;
