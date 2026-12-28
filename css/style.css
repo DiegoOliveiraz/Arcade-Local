@@ -292,3 +292,6 @@ body{background:#0b1220}
 .dle-rank span,.dle-rank strong{position:relative}
 .dle-word{transition:transform .12s,background .2s}.dle-word:hover{transform:translateY(-2px)}
 .dle-solved{animation:tilePop .35s ease}
+
+.dle-list{display:block;max-width:520px;margin:10px auto}
+.dle-rank{position:relative;z-index:0}

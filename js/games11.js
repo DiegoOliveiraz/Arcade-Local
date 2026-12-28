@@ -96,7 +96,9 @@ function termo(root,end){
     sh.body.innerHTML=""; const secret=pick(SECRET5,daily); let row=0,col=0,over=false;
     const grid=[]; const board=el("div","dle-board");
     for(let r=0;r<6;r++){ const tr=el("div","dle-tiles"); grid.push([]);
-      for(let c=0;c<5;c++){ const t=el("span","dle-tile",""); grid[r].push(t); tr.append(t); } board.append(tr); }
+      for(let c=0;c<5;c++){ const t=el("span","dle-tile",""); const rr=r,cc=c;
+        t.onclick=()=>{ if(!over&&rr===row){col=cc;paintSel();} };
+        grid[r].push(t); tr.append(t); } board.append(tr); }
     const msg=el("p","dle-msg",""); const kb=el("div","dle-kb"); const keyEls={};
     ["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"].forEach((line,li)=>{
       const kr=el("div","dle-kb-row");
@@ -105,16 +107,17 @@ function termo(root,end){
       if(li===2){ const d=el("button","dle-key wide","⌫"); d.onclick=back; kr.append(d); }
       kb.append(kr);
     });
-    function type(ch){ if(over||col>=5)return; grid[row][col].textContent=ch; grid[row][col].style.animation="none"; void grid[row][col].offsetWidth; grid[row][col].style.animation=""; col++; }
-    function back(){ if(over||col===0)return; col--; grid[row][col].textContent=""; }
+    function paintSel(){ grid.forEach((r,ri)=>r.forEach((t,ci)=>t.classList.toggle("sel",ri===row&&ci===col&&!over))); }
+    function type(ch){ if(over||col>=5)return; grid[row][col].textContent=ch; grid[row][col].style.animation="none"; void grid[row][col].offsetWidth; grid[row][col].style.animation=""; col++; paintSel(); }
+    function back(){ if(over)return; if(grid[row][col]&&grid[row][col].textContent){grid[row][col].textContent="";paintSel();return} if(col===0)return; col--; grid[row][col].textContent=""; paintSel(); }
     function submit(){
       if(over)return;
-      if(col<5){ board.children[row].classList.add("shake"); setTimeout(()=>board.children[row].classList.remove("shake"),650); msg.textContent="Complete as 5 letras."; return; }
+      if(grid[row].some(t=>!t.textContent)){ board.children[row].classList.add("shake"); setTimeout(()=>board.children[row].classList.remove("shake"),650); msg.textContent="Complete as 5 letras."; return; }
       const g=grid[row].map(t=>t.textContent).join(""); const st=scoreWord(g,secret);
       grid[row].forEach((t,i)=>{ t.style.animationDelay=(i*0.12)+"s"; t.classList.add("flip");
         setTimeout(()=>{ t.classList.add(st[i]==="ok"?"ok":st[i]==="mid"?"mid":"no");
           const k=keyEls[g[i]]; if(k&&!k.classList.contains("ok")){ k.classList.remove("mid","no"); k.classList.add(st[i]==="ok"?"ok":st[i]==="mid"?"mid":"no"); } }, i*120+220); });
-      row++; col=0;
+      grid[row].forEach(t=>t.classList.remove("sel")); row++; col=0; paintSel();
       if(g===secret){ over=true; setTimeout(()=>{msg.textContent="🎉 Acertou em "+row+"!"; end(Math.max(100,700-row*100),"win",0);},900); }
       else if(row>=6){ over=true; setTimeout(()=>{msg.textContent="Era "+secret+"."; end(0,"loss",0);},900); }
     }
@@ -122,7 +125,7 @@ function termo(root,end){
       if(e.key==="Enter")submit(); else if(e.key==="Backspace")back();
       else if(/^[a-zA-Z]$/.test(e.key))type(norm(e.key).toUpperCase()); };
     document.addEventListener("keydown",onKey);
-    sh.body.append(board,msg,kb);
+    sh.body.append(board,msg,kb); paintSel();
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
@@ -137,6 +140,30 @@ const CTX = [
  {w:"inverno",g:["frio","neve","gelo","casaco","cachecol","luvas","chuva","vento","geada","aquecedor","cobertor","cha","sopa","neblina","tempestade"]},
  {w:"carro",g:["roda","motor","volante","estrada","gasolina","freio","porta","banco","farol","pneu","marcha","buzina","retrovisor","oficina","viagem"]},
  {w:"jardim",g:["flor","planta","terra","semente","agua","sol","folha","arvore","grama","rosa","vaso","adubo","borboleta","abelha","poda"]},
+ {w:"hospital",g:["medico","enfermeiro","paciente","remedio","cirurgia","leito","exame","doenca","cura","ambulancia","vacina","sangue","termometro","receita","emergencia"]},
+ {w:"fazenda",g:["vaca","cavalo","galinha","porco","milho","trator","terra","plantacao","leite","ovo","celeiro","cerca","colheita","boi","pasto"]},
+ {w:"cidade",g:["rua","predio","onibus","transito","praca","loja","ponte","semaforo","bairro","mercado","metro","calcada","avenida","shopping","parque"]},
+ {w:"cinema",g:["filme","pipoca","tela","ator","diretor","sessao","ingresso","cena","roteiro","camera","estreia","genero","bilheteria","trailer","poltrona"]},
+ {w:"montanha",g:["pico","trilha","neve","rocha","escalada","vale","altitude","cume","floresta","rio","acampamento","vista","serra","caverna","vento"]},
+ {w:"computador",g:["teclado","mouse","tela","internet","programa","arquivo","senha","rede","jogo","site","email","dados","memoria","processador","aplicativo"]},
+ {w:"roupa",g:["camisa","calca","vestido","sapato","chapeu","casaco","meia","saia","blusa","cinto","luva","cachecol","tenis","pijama","terno"]},
+ {w:"animal",g:["cachorro","gato","cavalo","passaro","peixe","leao","elefante","macaco","cobra","borboleta","abelha","formiga","lobo","urso","tigre"]},
+ {w:"fruta",g:["maca","banana","laranja","uva","morango","abacaxi","manga","limao","pera","melancia","kiwi","pessego","ameixa","caju","goiaba"]},
+ {w:"esporte",g:["corrida","natacao","ciclismo","boxe","judo","tenis","volei","basquete","atletismo","ginastica","surfe","skate","esqui","golfe","remo"]},
+ {w:"viagem",g:["aviao","hotel","mala","passaporte","mapa","turista","praia","aeroporto","voo","destino","foto","guia","reserva","estrada","ferias"]},
+ {w:"livro",g:["pagina","autor","historia","capitulo","leitura","biblioteca","romance","poesia","capa","editora","personagem","narrativa","texto","genero","lancamento"]},
+ {w:"dinheiro",g:["banco","moeda","nota","cartao","preco","conta","salario","investimento","juros","compra","venda","mercado","bolsa","credito","debito"]},
+ {w:"familia",g:["mae","pai","filho","filha","irmao","irma","avo","tio","primo","bebe","casamento","casa","amor","geracao","sobrinho"]},
+ {w:"trabalho",g:["escritorio","reuniao","chefe","equipe","projeto","prazo","salario","empresa","cliente","relatorio","computador","carreira","contrato","meta","tarefa"]},
+ {w:"ceu",g:["nuvem","sol","lua","estrela","chuva","vento","trovao","relampago","arco-iris","azul","passaro","aviao","tempestade","amanhecer","por-do-sol"]},
+ {w:"mar",g:["onda","peixe","barco","praia","sal","areia","tubarao","concha","mergulho","ilha","navio","farol","correnteza","alga","coral"]},
+ {w:"festa",g:["bolo","musica","danca","convidado","presente","balao","decoracao","aniversario","comida","bebida","foto","alegria","vela","brinde","confete"]},
+ {w:"transporte",g:["carro","onibus","trem","aviao","bicicleta","moto","barco","metro","caminhao","helicoptero","taxi","estrada","estacao","porto","aeroporto"]},
+ {w:"corpo",g:["cabeca","mao","pe","olho","boca","nariz","orelha","braco","perna","coracao","sangue","osso","pele","cabelo","dedo"]},
+ {w:"casa",g:["porta","janela","quarto","sala","cozinha","banheiro","telhado","parede","sofa","cama","mesa","cadeira","jardim","garagem","escada"]},
+ {w:"natureza",g:["arvore","rio","montanha","flor","animal","chuva","sol","vento","terra","mar","floresta","pedra","lago","ceu","planta"]},
+ {w:"jogo",g:["bola","carta","dado","tabuleiro","jogador","vitoria","derrota","pontos","regra","time","campeonato","premio","desafio","nivel","recorde"]},
+ {w:"amor",g:["coracao","beijo","abraco","namoro","casamento","paixao","carinho","romance","flor","carta","saudade","companhia","afeto","declaracao","alianca"]},
 ];
 function contexto(root,end){
   const sh=shell(root,"Contexto","Descubra a palavra secreta. Cada chute mostra a posição: quanto menor o número, mais perto. Tentativas infinitas!");
@@ -150,11 +177,16 @@ function contexto(root,end){
       if(g===item.w) rank=1;
       else { const i=item.g.indexOf(g); rank=i>=0? i+2 : 500+(([...g].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%4500); }
       const row=el("div","dle-rank"+(rank===1?" ok":rank<20?" mid":"")); row.style.setProperty("--fill",Math.max(4,100-Math.log10(rank)*28)+"%"); row.append(el("span","",g),el("strong","",String(rank)));
-      list.prepend(row);
+      list.append(row); row.scrollIntoView({behavior:"smooth",block:"nearest"});
       if(rank===1){over=true;msg.textContent="🎉 Acertou em "+tries+" tentativas!";end(Math.max(100,1100-tries*20),"win",0)}
       else msg.textContent=rank<20?"🔥 Tá quente!":"Tentativa "+tries+".";
     });
-    sh.body.append(msg,list);
+    const hint=el("button","dle-btn","💡 Dica"); let hints=0;
+    hint.onclick=()=>{ hints++;
+      msg.textContent = hints===1 ? "💡 Começa com a letra "+item.w[0].toUpperCase()
+        : hints===2 ? "💡 Uma palavra bem perto: "+item.g[0]
+        : "💡 Outra perto: "+item.g[1]+" · começa com "+item.w[0].toUpperCase(); };
+    sh.body.append(msg,hint,list);
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
