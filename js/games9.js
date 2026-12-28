@@ -41,7 +41,7 @@ const queens = arcade({
   hud: [["RAINHAS", "0/8"], ["TEMPO", "0:00"], ["PONTOS", "0"]],
   diffs: { "Fácil": { n: 7 }, "Normal": { n: 8 }, "Difícil": { n: 9 } },
   instr: ["Coloque uma rainha 👑 em cada linha, cada coluna e cada região colorida. Rainhas não podem se tocar, nem na diagonal.",
-    "Toque numa casa para marcar ✕ (onde não vai rainha), toque de novo para pôr a rainha, e de novo para limpar. Rainhas em conflito ficam vermelhas. O botão Dica coloca uma rainha certa, mas custa 50 pontos."],
+    "Botão esquerdo marca ✕ (segure e arraste pra marcar vários). Botão direito coloca a coroa 👑. No celular: toque marca ✕, toque de novo põe a coroa. Dica custa 50 pontos."],
   create(api) {
     const x = api.ctx, n = api.D.n, CS = Math.min(56, Math.floor(420 / n)), OX = (480 - CS * n) / 2, OY = 96;
     let reg, sol, st, tm, over, endT, hints, score;
@@ -56,8 +56,17 @@ const queens = arcade({
     return {
       start() { init(); api.msg(""); }, idle() { init(); },
       dbg: () => ({ n, reg, sol, st, over, queens: queensAt().length, bad: bad().size }),
-      ptr(type, px, py) {
-        if (type !== "down" || over) return;
+      ptr(type, px, py, e) {
+        if (over) return;
+        if (type === "up") { this._paint = null; return; }
+        if (type === "move") {
+          if (this._paint == null) return;
+          const c = Math.floor((px - OX) / CS), r = Math.floor((py - OY) / CS);
+          if (r < 0 || r >= n || c < 0 || c >= n || st[r][c] === 2) return;
+          if (st[r][c] !== this._paint) { st[r][c] = this._paint; check(); }
+          return;
+        }
+        if (type !== "down") return;
         if (inBtn(px, py, 170, 572, 140)) { // dica
           const rows = sol.map((c, r) => r).filter(r => st[r][sol[r]] !== 2);
           if (!rows.length) return;
@@ -66,7 +75,11 @@ const queens = arcade({
         }
         const c = Math.floor((px - OX) / CS), r = Math.floor((py - OY) / CS);
         if (r < 0 || r >= n || c < 0 || c >= n) return;
-        st[r][c] = (st[r][c] + 1) % 3; sfx(st[r][c] === 2 ? 740 : 420, .05, "triangle", .15); check();
+        if (e && e.button === 2) { st[r][c] = st[r][c] === 2 ? 0 : 2; sfx(740, .05, "triangle", .15); check(); return; }
+        if (e && e.pointerType === "touch") { st[r][c] = (st[r][c] + 1) % 3; check(); return; }
+        if (st[r][c] === 2) return;
+        this._paint = st[r][c] === 1 ? 0 : 1; st[r][c] = this._paint;
+        sfx(420, .05, "triangle", .15); check();
       },
       update(dt) { if (!over) { tm += dt; api.hud(1, fmtT(tm)); }
         if (over) { endT += dt; if (endT > 1.2) api.finish(score, "win", { title: "QUEENS RESOLVIDO! 👑", lines: ["Tempo: " + fmtT(tm) + "  •  Dicas usadas: " + hints] }); } },

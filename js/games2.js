@@ -117,7 +117,7 @@ function arcade(cfg) {
 
     // entrada: ponteiro (mouse/toque) e teclado
     const ptr = type => e => { if (api.state !== "run") return; if (type !== "move") e.preventDefault(); if (type === "down") canvas.setPointerCapture?.(e.pointerId); G.ptr?.(type, ...api.pos(e), e); };
-    on(canvas, "pointerdown", ptr("down")); on(canvas, "pointermove", ptr("move")); on(canvas, "pointerup", ptr("up")); on(canvas, "pointercancel", ptr("up"));
+    on(canvas, "contextmenu", e => e.preventDefault()); on(canvas, "pointerdown", ptr("down")); on(canvas, "pointermove", ptr("move")); on(canvas, "pointerup", ptr("up")); on(canvas, "pointercancel", ptr("up"));
     const key = down => e => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === " " && api.state !== "run") { // Espaço: começar / continuar / jogar novamente
