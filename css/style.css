@@ -338,3 +338,5 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#164e63 0%,#0b1220 55%)
 canvas{object-fit:contain}
 
 canvas{aspect-ratio:auto}
+
+:fullscreen canvas{max-height:100vh!important;width:auto!important}
