@@ -119,7 +119,9 @@ function eduardo(root,end){
    else if(cam===3||cam===6){x.fillStyle="#292524";x.fillRect(330,60,260,420);
      x.strokeStyle="#57534e";x.lineWidth=6;x.strokeRect(330,60,260,420);
      x.fillStyle="#1c1917";x.fillRect(410,140,100,340);
-     x.fillStyle="#fbbf24";x.font="900 18px sans-serif";x.textAlign="center";x.fillText(cam===3?"CORREDOR OESTE":"CORREDOR LESTE",460,110)}
+     x.fillStyle="#fbbf24";x.font="900 18px sans-serif";x.textAlign="center";x.fillText(cam===3?"CORREDOR OESTE":"CORREDOR LESTE",460,110);
+     if(cam===3&&cang.pos>=2){const run=(performance.now()/6)%700;face(cang,120+run,330,54);
+       x.fillStyle="#ef4444";x.font="900 24px sans-serif";x.fillText("O CANGACEIRO ESTÁ CORRENDO! FECHA A PORTA!",460,470)}}
    else if(cam===4||cam===7){x.fillStyle="#1c1917";x.fillRect(120,90,300,330);
      x.fillStyle="#fde68a";x.font="900 44px sans-serif";x.textAlign="center";x.fillText("★",270,240);
      x.fillStyle="#a8a29e";x.font="700 18px sans-serif";x.fillText("Canto "+(cam===4?"Oeste":"Leste"),460,120)}
