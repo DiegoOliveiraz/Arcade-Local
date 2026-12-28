@@ -19,7 +19,7 @@ function eduardo(root,end){
  cv.style.cssText="width:100%;max-width:920px;border-radius:16px;touch-action:none;background:#020617";
  wrap.append(cv);root.append(wrap);
  const x=cv.getContext("2d");
- let night=1,time=0,power=100,doorL=false,doorR=false,lightL=false,lightR=false,cam=-1,over=false,bots=[],last=performance.now(),raf,msg="";
+ let lastCam=0,night=1,time=0,power=100,doorL=false,doorR=false,lightL=false,lightR=false,cam=-1,over=false,bots=[],last=performance.now(),raf,msg="";
  const AC=window.AudioContext?new AudioContext():null;
  function sfx(f,d,type="sine",v=.15){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
  function reset(n){night=n;time=0;power=100;doorL=doorR=lightL=lightR=false;cam=-1;over=false;msg="Noite "+n+" — boa sorte!";
@@ -29,11 +29,11 @@ function eduardo(root,end){
   ["💡 Luz Esq.",40,400,150,56,()=>{lightL=!lightL;sfx(900,.05)}],
   ["🚪 Porta Dir.",730,470,150,56,()=>{doorR=!doorR;sfx(120,.2,"square",.2)}],
   ["💡 Luz Dir.",730,400,150,56,()=>{lightR=!lightR;sfx(900,.05)}],
-  ["📷 Câmeras",385,486,150,56,()=>{cam=cam<0?0:-1;sfx(600,.08)}]];
+  ["📷 Câmeras",385,486,150,56,()=>{cam=cam<0?lastCam:-1;sfx(600,.08)}]];
  cv.addEventListener("pointerdown",e=>{AC&&AC.resume();const r=cv.getBoundingClientRect();
   const px=(e.clientX-r.left)*920/r.width,py=(e.clientY-r.top)*560/r.height;
-  if(cam>=0){const MP=[[700,300],[700,350],[630,390],[630,450],[700,450],[770,450],[770,390],[830,350],[630,300],[830,300]];
-    const mi=MP.findIndex(m=>px>m[0]&&px<m[0]+58&&py>m[1]&&py<m[1]+34);if(mi>=0){cam=mi;sfx(700,.05);return}
+  if(cam>=0){const MP=[[720,330],[720,380],[640,420],[640,470],[720,470],[800,470],[800,420],[860,380],[640,330],[860,330]];
+    const mi=MP.findIndex(m=>px>m[0]&&px<m[0]+58&&py>m[1]&&py<m[1]+34);if(mi>=0){cam=mi;lastCam=mi;sfx(700,.05);return}
     if(py<120){const i=Math.floor(px/92);if(i>=0&&i<10)cam=i;return}}
   btns.forEach(b=>{if(px>b[1]&&px<b[1]+b[3]&&py>b[2]&&py<b[2]+b[4])b[5]()});});
  let scare=null;
@@ -114,7 +114,7 @@ function eduardo(root,end){
    x.restore();
    if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,330)}
    // mapa igual ao original (canto inferior direito)
-   const MP=[[700,300],[700,350],[630,390],[630,450],[700,450],[770,450],[770,390],[830,350],[630,300],[830,300]];
+   const MP=[[720,330],[720,380],[640,420],[640,470],[720,470],[800,470],[800,420],[860,380],[640,330],[860,330]];
    x.fillStyle="rgba(0,0,0,.45)";x.fillRect(580,290,310,210);x.strokeStyle="#475569";x.strokeRect(580,290,310,210);
    x.fillStyle="#fff";x.font="800 14px sans-serif";x.textAlign="left";x.fillText("MAPA — clique numa câmera",590,308);
    x.strokeStyle="rgba(255,255,255,.65)";x.lineWidth=2;
