@@ -302,3 +302,5 @@ body{background:#0b1220}
 .dle-mode.on{background:linear-gradient(90deg,#06b6d4,#f97316);color:#fff;border-color:transparent}
 .dle-body{display:block}
 .dle-list{max-height:none;overflow:visible}
+
+.dle-ctxlist{display:flex;flex-direction:column;gap:10px;max-width:560px;margin:14px auto;width:100%}

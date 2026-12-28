@@ -191,7 +191,7 @@ function contexto(root,end){
   const sh=shell(root,"Contexto","Descubra a palavra secreta. Cada chute mostra a posição: quanto menor o número, mais perto. Tentativas infinitas!");
   function start(daily){
     sh.body.innerHTML=""; const item=pick(CTX,daily,"contexto"); let tries=0, over=false; const seen=new Set();
-    const list=el("div","dle-list"); const msg=el("p","dle-msg","");
+    const list=el("div","dle-ctxlist"); const msg=el("p","dle-msg","");
     inputRow(sh.body,"Digite uma palavra...",v=>{
       if(over)return; const g=norm(v); if(!g)return;
       if(seen.has(g)){msg.textContent="Você já chutou essa.";return} seen.add(g); tries++;
@@ -253,25 +253,52 @@ function conexo(root,end){
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
 
-/* LETROSO: palavra ate 10 letras */
+/* LETROSO: tamanho secreto, quadradinhos crescem */
 const LETROSO = ["borboleta","computador","chocolate","biblioteca","girassol","abacaxi","elefante","montanha","cachoeira","bicicleta","sorvete","pipoca","tesoura","helicoptero","dinossauro","astronauta","pirulito","carrossel","violoncelo"];
 function letroso(root,end){
-  const sh=shell(root,"LETROSO","Descubra a palavra secreta. Escreva direto nos quadradinhos.");
+  const sh=shell(root,"LETROSO","Descubra a palavra secreta. Escreva nos quadradinhos — eles crescem conforme você digita.");
   function start(daily){
     sh.body.innerHTML=""; const secret=norm(pick(LETROSO,daily,"letroso")); let tries=0, over=false;
-    const msg=el("p","dle-msg","A palavra tem "+secret.length+" letras.");
-    const tt=tileTyper(sh.body,"_".repeat(secret.length),(g,rowObj)=>{
-      if(over)return; tries++; const st=scoreWord(g,secret);
-      tt.paint(rowObj,st);
-      if(g===secret){over=true;setTimeout(()=>{msg.textContent="🎉 Acertou em "+tries+"!";end(Math.max(100,1100-tries*50),"win",0)},800)}
-      else { msg.textContent="Tentativa "+tries+" — continua!"; tt.newRow(); }
+    const board=el("div","dle-board"); const msg=el("p","dle-msg","Quantos letras será? Chuta uma palavra!");
+    let cur="", curRow=null;
+    function drawCur(){
+      if(curRow)curRow.remove();
+      curRow=el("div","dle-tiles");
+      const n=Math.max(5,cur.length+1);
+      for(let i=0;i<n;i++){ const t=el("span","dle-tile"+(i===cur.length?" sel":""),cur[i]?cur[i].toUpperCase():"");
+        const ii=i; t.onclick=()=>{cur=cur.slice(0,ii);drawCur()};
+        curRow.append(t); }
+      board.append(curRow);
+    }
+    function submit(){
+      if(over||!cur)return; tries++; const g=cur;
+      const tr=el("div","dle-tiles");
+      [...g].forEach((ch,i)=>{ const st = secret[i]===ch?"ok":secret.includes(ch)?"mid":"no";
+        const t=el("span","dle-tile flip "+st,ch.toUpperCase()); t.style.animationDelay=(i*0.08)+"s"; tr.append(t); });
+      board.insertBefore(tr,curRow); cur="";
+      if(g===secret){over=true;msg.textContent="🎉 Acertou em "+tries+"! Era "+secret.toUpperCase()+".";end(Math.max(100,1100-tries*50),"win",0)}
+      else msg.textContent = g.length<secret.length ? "Tentativa "+tries+" — a secreta é MAIOR que essa."
+        : g.length>secret.length ? "Tentativa "+tries+" — a secreta é MENOR que essa."
+        : "Tentativa "+tries+" — mesmo tamanho! Continua!";
+      drawCur();
+    }
+    const kb=el("div","dle-kb");
+    ["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"].forEach((line,li)=>{
+      const kr=el("div","dle-kb-row");
+      if(li===2){const e=el("button","dle-key wide","ENTER");e.onclick=submit;kr.append(e)}
+      [...line].forEach(ch=>{const b=el("button","dle-key",ch);b.onclick=()=>{if(cur.length<14){cur+=ch.toLowerCase();drawCur()}};kr.append(b)});
+      if(li===2){const d=el("button","dle-key wide","⌫");d.onclick=()=>{cur=cur.slice(0,-1);drawCur()};kr.append(d)}
+      kb.append(kr);
     });
+    const onKey=e=>{ if(!document.body.contains(sh.s)){document.removeEventListener("keydown",onKey);return}
+      if(e.key==="Enter")submit(); else if(e.key==="Backspace"){cur=cur.slice(0,-1);drawCur()}
+      else if(/^[a-zA-Z]$/.test(e.key)&&cur.length<14){cur+=norm(e.key);drawCur()} };
+    document.addEventListener("keydown",onKey);
     const hint=el("button","dle-btn","💡 Dica"); let hints=0;
-    hint.onclick=()=>{ hints++;
-      msg.textContent = hints===1 ? "💡 Começa com "+secret[0].toUpperCase()
-        : hints===2 ? "💡 Termina com "+secret[secret.length-1].toUpperCase()
-        : "💡 Segunda letra: "+secret[1].toUpperCase(); };
-    sh.body.insertBefore(msg,tt.board.nextSibling); msg.after(hint); tt.newRow();
+    hint.onclick=()=>{hints++;msg.textContent=hints===1?"💡 Começa com "+secret[0].toUpperCase()
+      :hints===2?"💡 Termina com "+secret[secret.length-1].toUpperCase()
+      :"💡 Tem "+secret.length+" letras";};
+    sh.body.append(board,msg,hint,kb); drawCur();
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
