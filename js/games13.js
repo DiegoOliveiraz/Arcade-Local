@@ -114,7 +114,7 @@ function eduardo(root,end){
    else if(cam===2){x.fillStyle="#7f1d1d";x.fillRect(280,90,360,360);
      x.fillStyle="#991b1b";for(let i=0;i<8;i++)x.fillRect(300+i*42,90,16,360);
      x.fillStyle="#fef3c7";x.fillRect(360,220,200,70);x.fillStyle="#000";x.font="900 22px sans-serif";x.textAlign="center";
-     x.fillText(cang.pos===0?"FORA DE":"ELE SAIU!",460,248);x.fillText(cang.pos===0?"SERVIÇO":"CORRE!",460,276);
+     x.fillText(cang.pos>=3?"NÃO HÁ NINGUÉM AQUI":"FORA DE SERVIÇO",460,260);
      const ab=Math.min(1,cang.pos/2);x.fillStyle="#450a0a";x.fillRect(280,90,180*ab,360);x.fillRect(640-180*ab,90,180*ab,360)}
    else if(cam===3||cam===6){x.fillStyle="#292524";x.fillRect(330,60,260,420);
      x.strokeStyle="#57534e";x.lineWidth=6;x.strokeRect(330,60,260,420);
