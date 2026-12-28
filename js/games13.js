@@ -150,7 +150,7 @@ function eduardo(root,end){
      if(closed){x.fillStyle="#475569";x.fillRect(dx,110,150,300);
        if(atDoor){x.fillStyle="#000";x.fillRect(dx+45,180,60,44);
          x.fillStyle="#ef4444";x.beginPath();x.arc(dx+62,202,5,0,7);x.arc(dx+88,202,5,0,7);x.fill();
-         x.fillStyle="#fde047";x.font="800 14px sans-serif";x.textAlign="center";x.fillText("ELE ESTÁ AÍ!",dx+75,245)}}
+         x.fillStyle="#fde047";x.font="800 14px sans-serif";x.textAlign="center";x.fillText("ELE ESTÁ AÍ!",dx+75,245)}
        x.strokeStyle="#94a3b8";for(let i=0;i<6;i++){x.beginPath();x.moveTo(dx,150+i*45);x.lineTo(dx+150,150+i*45);x.stroke()}}
    });
   }
