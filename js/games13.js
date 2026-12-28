@@ -183,6 +183,9 @@ function eduardo(root,end){
   x.fillText((hour===0?12:hour)+" AM",900,50);
   x.textAlign="left";x.fillStyle=power<20?"#ef4444":"#4ade80";
   x.fillText("⚡ "+Math.ceil(power)+"%",24,50);
+  const usoB=1+(doorL?1:0)+(doorR?1:0)+(lightL?1:0)+(lightR?1:0)+(cam>=0?1:0);
+  x.fillStyle="#fff";x.font="700 15px sans-serif";x.fillText("Uso:",24,78);
+  for(let i=0;i<usoB;i++){x.fillStyle=i<2?"#4ade80":i<4?"#facc15":"#ef4444";x.fillRect(72+i*24,64,20,18)}
   x.fillStyle="#fde047";x.font="800 20px sans-serif";x.textAlign="center";x.fillText(msg,460,478);
   btns.forEach(b=>{if(cam>=0&&!b[0].includes("Câmeras"))return;x.fillStyle="#1e293b";x.strokeStyle="#f59e0b";x.lineWidth=2;
     x.beginPath();x.roundRect(b[1],b[2],b[3],b[4],12);x.fill();x.stroke();
