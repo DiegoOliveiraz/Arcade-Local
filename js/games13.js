@@ -22,7 +22,7 @@ function eduardo(root,end){
  let powerOutT=0,lastCam=0,night=1,time=0,power=100,doorL=false,doorR=false,lightL=false,lightR=false,cam=-1,over=false,bots=[],last=performance.now(),raf,msg="";
  const AC=window.AudioContext?new AudioContext():null;
  function sfx(f,d,type="sine",v=.15){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
- function reset(n){night=n;time=0;power=100;doorL=doorR=lightL=lightR=false;cam=-1;over=false;msg="Noite "+n+" — Em 1987 a pizzaria fechou. Eduardo e os outros nunca foram desligados...";
+ function reset(n){night=n;time=0;power=100;doorL=doorR=lightL=lightR=false;cam=-1;over=false;msg=["","Noite 1 — Em 1987 a pizzaria fechou. Eduardo nunca foi desligado...","Noite 2 — Severino anda pelo lado esquerdo. Não deixe ele entrar.","Noite 3 — Maria Bonita espreita a cozinha. O Cangaceiro observa da cortina.","Noite 4 — Eles ficam mais rápidos. Economize energia.","Noite 5 — A última noite. Se sobreviver, você nunca mais volta."][n];
   bots=BOTS.map((b,i)=>({...b,pos:0,timer:4+Math.random()*8-i,ai:[[0,0,0,0],[0,3,1,1],[1,0,5,2],[2,2,4,6],[3,5,7,5]][n-1][i]}));}
  wrap.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{wrap.querySelectorAll("[data-n]").forEach(q=>q.classList.remove("on"));b.classList.add("on");reset(+b.dataset.n)});
  const btns=[["🚪 Porta Esq.",40,470,150,56,()=>{doorL=!doorL;sfx(120,.2,"square",.2)}],
@@ -102,7 +102,7 @@ function eduardo(root,end){
    const here=bots.filter(b=>b.path[b.pos]===cam);
    here.forEach((b,i)=>{face(b,300+i*280,300,85);x.textAlign="center";
      x.fillStyle=b.col;x.font="900 26px sans-serif";x.fillText(b.n,300+i*280,410)});
-   x.save();
+   x.save();const cang=bots[3]||{pos:0};
    const room=(fn)=>fn();
    if(cam===0){x.fillStyle="#7f1d1d";x.fillRect(40,80,150,380);x.fillRect(730,80,150,380);
      x.fillStyle="#991b1b";for(let i=0;i<6;i++){x.fillRect(60+i*22,80,9,380);x.fillRect(750+i*22,80,9,380)}
@@ -114,7 +114,8 @@ function eduardo(root,end){
    else if(cam===2){x.fillStyle="#7f1d1d";x.fillRect(280,90,360,360);
      x.fillStyle="#991b1b";for(let i=0;i<8;i++)x.fillRect(300+i*42,90,16,360);
      x.fillStyle="#fef3c7";x.fillRect(360,220,200,70);x.fillStyle="#000";x.font="900 22px sans-serif";x.textAlign="center";
-     x.fillText("FORA DE",460,248);x.fillText("SERVIÇO",460,276)}
+     x.fillText(cang.pos===0?"FORA DE":"ELE SAIU!",460,248);x.fillText(cang.pos===0?"SERVIÇO":"CORRE!",460,276);
+     const ab=Math.min(1,cang.pos/2);x.fillStyle="#450a0a";x.fillRect(280,90,180*ab,360);x.fillRect(640-180*ab,90,180*ab,360)}
    else if(cam===3||cam===6){x.fillStyle="#292524";x.fillRect(330,60,260,420);
      x.strokeStyle="#57534e";x.lineWidth=6;x.strokeRect(330,60,260,420);
      x.fillStyle="#1c1917";x.fillRect(410,140,100,340);
