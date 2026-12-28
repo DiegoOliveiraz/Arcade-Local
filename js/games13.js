@@ -105,7 +105,7 @@ function eduardo(root,end){
    if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,330)}
    // mapa igual ao original (canto inferior direito)
    const MP=[[660,300],[660,350],[590,350],[590,440],[660,440],[730,440],[730,390],[800,350],[590,300],[800,300]];
-   x.fillStyle="rgba(0,0,0,.75)";x.fillRect(580,290,310,210);x.strokeStyle="#475569";x.strokeRect(580,290,310,210);
+   x.fillStyle="rgba(0,0,0,.45)";x.fillRect(580,290,310,210);x.strokeStyle="#475569";x.strokeRect(580,290,310,210);
    x.fillStyle="#fff";x.font="800 14px sans-serif";x.textAlign="left";x.fillText("MAPA — clique numa câmera",590,308);
    x.strokeStyle="rgba(255,255,255,.65)";x.lineWidth=2;
    [[0,1],[1,2],[1,8],[1,9],[1,3],[1,5],[3,4],[5,6],[8,0],[9,1]].forEach(([a,b])=>{
@@ -130,8 +130,8 @@ function eduardo(root,end){
    x.fillStyle="rgba(209,213,219,.75)";
    for(let i=0;i<3;i++){x.save();x.rotate(fa+i*2.09);x.beginPath();x.ellipse(22,0,24,10,.5,0,7);x.fill();x.restore()}
    x.fillStyle="#374151";x.beginPath();x.arc(0,0,8,0,7);x.fill();x.restore();
-   x.font="46px sans-serif";x.textAlign="center";x.fillText("🐻",460,210);
-   x.fillStyle="#fbbf24";x.font="900 22px sans-serif";x.fillText("PIZZARIA DO EDUARDO",460,260);
+   BOTS.forEach((b,i)=>face(b,330+i*62,355,24));
+   
    // portas laterais
    [[40,doorL,lightL,"L"],[730,doorR,lightR,"R"]].forEach(([dx,closed,lit,side])=>{
      x.fillStyle=lit?"#fef9c3":"#000";x.fillRect(dx,110,150,300);
