@@ -432,7 +432,7 @@ function sudoku(root,end){
    if(v&&v!==sol[i])k+=" err";const b=$("button",k,v||"");b.onclick=()=>{sel=i;render()};grid.append(b)});
   fl.textContent=cells.filter(Boolean).length+"/81";er.textContent=errors};
  const put=v=>{if(!playing||sel<0||given[sel])return;cells[sel]=v;if(v&&v!==sol[sel]){errors++;g.msg.textContent="Número errado: −3 pontos (erros ilimitados)"}else if(v)g.msg.textContent="";
-  else if(cells.every((q,i)=>q===sol[i])){playing=false;g.msg.textContent="Sudoku completo!";g.finish(Math.max(100,1000-sec-errors*3),"win")}render()};
+  if(cells.every((q,i)=>q===sol[i])){playing=false;g.msg.textContent="Sudoku completo!";g.finish(Math.max(100,1000-sec-errors*3),"win")}render()};
  for(let n=1;n<=9;n++){const b=$("button","key",n);b.onclick=()=>put(n);pad.append(b)}const del=$("button","key","⌫");del.onclick=()=>put(0);pad.append(del);
  const begin=()=>{[sol,cells]=make(pick());cells=cells.slice();given=cells.map(Boolean);sel=-1;errors=0;sec=0;tm.textContent="0:00";playing=true;g.rearm();g.msg.textContent="";render()};
  every(()=>{if(playing){sec++;tm.textContent=(sec/60|0)+":"+String(sec%60).padStart(2,"0")}},1000);

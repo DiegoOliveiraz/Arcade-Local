@@ -17,7 +17,7 @@ const pick = (arr, daily, key) => {
 };
 const el = (tag, cls, txt) => { const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; };
 
-const PAL5 = ["TERMO", "PRAIA", "LIVRO", "BANCO", "CAMPO", "CARRO", "CARTA", "CASAS", "CEBRA", "CHAVE", "COBRA", "CORDA", "COSTA", "COURO", "CRAVO", "CREME", "CUBOS", "DADOS", "DEDOS", "DELTA", "DENSO", "DENTE", "DIETA", "DISCO", "DOIDO", "DORSO", "DUPLA", "EIXOS", "ELITE", "EMOJI", "EPOCA", "ERROS", "FAROL", "FESTA", "FICHA", "FILHO", "FILME", "FIRME", "FLORA", "FOCOS", "FOLHA", "FORCA", "FORMA", "FORNO", "FORTE", "FOSCO", "FOTOS", "FRACO", "FRASE", "FREIO", "FRIOS", "FRUTA", "FUGIR", "FUMOS", "FUNDO", "FURIA", "GALHO", "GANHO", "GARRA", "GASTO", "GATOS", "GEADA", "GEMAS", "GENIO", "GENTE", "GESTO", "GIRAR", "GLOBO", "GOLPE", "GOMAS", "GORDO", "GOSTO", "GOTAS", "GRAMA", "GRATO", "GRAVE", "GREVE", "GRITO", "GRUPO", "GUIAS", "HASTE", "HERDA", "HEROI", "HINOS", "HIPER", "HONRA", "HORAS", "HORTA", "HOTEL", "HUMOR", "IDEIA", "IDADE", "IDOLO", "IGUAL", "ILHAS", "IMUNE", "INATO", "INDIO", "INFER", "INOVA", "IRADO", "IRMAO", "JAMBO", "JANTA", "JAPAO", "JARRA", "JARRO", "JASPE", "JAULA", "JEANS", "JEITO", "JEJUM", "JESUS", "JINGA", "JOVEM", "JUIZO", "JULHO", "JUNHO", "JUNTA", "JUROS", "JUSTO", "JUVEN","ZUMBI","XENON","QUASE","VEXAME".slice(0,5),"FUGIU","JUROS","HIFEN","OXIDO","VODKA","WAFER","YOGUR".slice(0,5),"ZEBRA","JIBOIA".slice(0,5),"QUOTA","VEXAR","XINGU","ZANGA","JURAR","VIGOR","HEROI","ZINCO","XEROX","QUILO","VAPOR","JUNTA"];
+const PAL5 = ["TERMO", "PRAIA", "LIVRO", "BANCO", "CAMPO", "CARRO", "CARTA", "CASAS", "CEBRA", "CHAVE", "COBRA", "CORDA", "COSTA", "COURO", "CRAVO", "CREME", "CUBOS", "DADOS", "DEDOS", "DELTA", "DENSO", "DENTE", "DIETA", "DISCO", "DOIDO", "DORSO", "DUPLA", "EIXOS", "ELITE", "EMOJI", "EPOCA", "ERROS", "FAROL", "FESTA", "FICHA", "FILHO", "FILME", "FIRME", "FLORA", "FOCOS", "FOLHA", "FORCA", "FORMA", "FORNO", "FORTE", "FOSCO", "FOTOS", "FRACO", "FRASE", "FREIO", "FRIOS", "FRUTA", "FUGIR", "FUMOS", "FUNDO", "FURIA", "GALHO", "GANHO", "GARRA", "GASTO", "GATOS", "GEADA", "GEMAS", "GENIO", "GENTE", "GESTO", "GIRAR", "GLOBO", "GOLPE", "GOMAS", "GORDO", "GOSTO", "GOTAS", "GRAMA", "GRATO", "GRAVE", "GREVE", "GRITO", "GRUPO", "GUIAS", "HASTE", "HERDA", "HEROI", "HINOS", "HIPER", "HONRA", "HORAS", "HORTA", "HOTEL", "HUMOR", "IDEIA", "IDADE", "IDOLO", "IGUAL", "ILHAS", "IMUNE", "INATO", "INDIO", "INOVA", "IRADO", "IRMAO", "JAMBO", "JANTA", "JAPAO", "JARRA", "JARRO", "JASPE", "JAULA", "JEANS", "JEITO", "JEJUM", "JESUS", "JINGA", "JOVEM", "JUIZO", "JULHO", "JUNHO", "JUNTA", "JUROS", "JUSTO", "ZUMBI","XENON","QUASE","FUGIU","JUROS","HIFEN","OXIDO","VODKA","WAFER","ZEBRA","QUOTA","VEXAR","XINGU","ZANGA","JURAR","VIGOR","HEROI","ZINCO","XEROX","QUILO","VAPOR","JUNTA"];
 const SECRET5 = [...new Set(PAL5.map(w=>norm(w).toUpperCase()).filter(w=>w.length===5))];
 
 
@@ -132,7 +132,7 @@ function termo(root,end){
       if(over)return;
       if(grid[row].some(t=>!t.textContent)){ board.children[row].classList.add("shake"); setTimeout(()=>board.children[row].classList.remove("shake"),650); msg.textContent="Complete as 5 letras."; return; }
       const g=grid[row].map(t=>t.textContent).join("");
-      if(!SECRET5.includes(g)){ board.children[row].classList.add("shake");
+      if(!palavraExiste(g.toLowerCase())){ board.children[row].classList.add("shake");
         setTimeout(()=>board.children[row].classList.remove("shake"),650);
         msg.textContent="❌ \""+g+"\" não é uma palavra que existe. Tenta outra!"; return; }
       const st=scoreWord(g,secret);
@@ -280,7 +280,7 @@ function conexo(root,end){
 }
 
 /* LETROSO: tamanho secreto, quadradinhos crescem */
-const LETROSO = ["borboleta","computador","chocolate","biblioteca","girassol","abacaxi","elefante","montanha","cachoeira","bicicleta","sorvete","pipoca","tesoura","helicoptero","dinossauro","astronauta","pirulito","carrossel","violoncelo","paralelepipedo","otorrinolaringologista".slice(0,14),"inconstitucional","eletrodomestico","desenvolvimento","responsabilidade".slice(0,14),"extraordinario","circunstancia","conhecimento","experimentacao".slice(0,14)];
+const LETROSO = ["borboleta","computador","chocolate","biblioteca","girassol","abacaxi","elefante","montanha","cachoeira","bicicleta","sorvete","pipoca","tesoura","helicoptero","dinossauro","astronauta","pirulito","carrossel","violoncelo","paralelepipedo","extraordinario","circunstancia","conhecimento","desenvolvimento".slice(0,14)];
 function letroso(root,end){
   const sh=shell(root,"LETROSO","Descubra a palavra secreta. Escreva nos quadradinhos — eles crescem conforme você digita.");
   function start(daily){

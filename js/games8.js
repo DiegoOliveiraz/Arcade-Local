@@ -166,7 +166,7 @@ const sMove = (S, from, to) => {
   S.score += to.t === "f" ? 10 : from.t === "w" ? 5 : from.t === "f" ? -15 : 0; S.score = Math.max(0, S.score); S.moves++; return true;
 };
 const sLegal = S => {
-  const out = [], tryM = (from, to) => { const cards = sCards(S, from); if (!cards.length) return; const c0 = cards[0]; if (to.t === "f") { if (cards.length === 1 && to.f === c0.s && sCanFound(S, c0)) out.push({ from, to }); } else { if (from.t === "t" && from.c === to.c) return; const top = S.tab[to.c][S.tab[to.c].length - 1]; if (sCanTab(c0, top) && !(c0.r === 13 && !top && from.t === "t" && from.i === 0)) out.push({ from, to }); } };
+  const out = [], tryM = (from, to) => { const cards = sCards(S, from); if (!cards.length) return; const c0 = cards[0]; if (to.t === "f") { if (from.t === "f") return; if (cards.length === 1 && to.f === c0.s && sCanFound(S, c0)) out.push({ from, to }); } else { if (from.t === "t" && from.c === to.c) return; const top = S.tab[to.c][S.tab[to.c].length - 1]; if (sCanTab(c0, top) && !(c0.r === 13 && !top && from.t === "t" && from.i === 0)) out.push({ from, to }); } };
   const srcs = []; if (S.waste.length) srcs.push({ t: "w" }); for (let f = 0; f < 4; f++) if (S.found[f].length) srcs.push({ t: "f", f }); for (let c = 0; c < 7; c++) S.tab[c].forEach((k, i) => { if (k.up) srcs.push({ t: "t", c, i }); });
   for (const from of srcs) { for (let f = 0; f < 4; f++) tryM(from, { t: "f", f }); for (let c = 0; c < 7; c++) tryM(from, { t: "t", c }); }
   return out;

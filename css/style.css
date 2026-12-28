@@ -260,7 +260,7 @@ body{background:#0b1220}
 .dle-pool{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 
 /* Termo/Daydash visual */
-.dle{max-width:760px;margin:0 auto;text-align:center}
+.dle{text-align:center}
 .dle-head h3{font-size:34px;letter-spacing:2px;margin:6px 0 2px}
 .dle-sub{color:#94a3b8;margin:0 0 12px}
 .dle-modes{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
@@ -307,3 +307,7 @@ body{background:#0b1220}
 
 .dle-tile.first{border-radius:50%}
 .dle-tile.last{border-radius:4px 22px 22px 4px;clip-path:polygon(0 0,82% 0,100% 50%,82% 100%,0 100%)}
+
+.dle-key.purple{background:#9333ea;color:#fff}
+.dle-kb-row .dle-key{flex:1;min-width:0}
+.dle-tile{width:clamp(34px,8vw,56px);height:clamp(34px,8vw,56px)}

@@ -71,6 +71,7 @@ const RSONGS = [
   { name: "Roses (estilo FNF)", dbpm: 18, hue: 350, wave: "sawtooth", seed: 2020, scale: [329.63,392,440,523.25,659.25,783.99,880,1046.5], roots: [164.81,130.81,110,146.83] },
   { name: "Thorns (estilo FNF)", dbpm: 22, hue: 270, wave: "sawtooth", seed: 2121, scale: [246.94,293.66,349.23,392,493.88,587.33,698.46,783.99], roots: [123.47,98,82.41,110] },
 ];
+const RSTAGES=[["Palco Neon","🎤","🌃"],["Cidade","🎧","🏙️"],["Fogo","🔥","🌋"],["Neon","💜","🌆"],["Madrugada","🌙","🌃"],["Coração","💖","✨"],["Palco do Pai","😈","🎭"],["Palco do Pai","😈","🎭"],["Batalha do Pai","👹","🔥"],["Mansão Assombrada","🎃","🏚️"],["Mansão","👻","🌕"],["Beco do Pico","🔫","🏙️"],["Trem","🚂","🌆"],["Trem","🚂","💥"],["Limousine","💋","🚗"],["Limousine","💄","🌇"],["Limousine","👩","🚗"],["Shopping de Natal","🎄","🛍️"],["Shopping de Natal","🎅","🎁"],["Escola Pixel","🌸","🏫"],["Escola Pixel","💢","🏫"],["Escola Sombria","👁️","🌑"]];
 const rhythm = arcade({
   id: "rhythm", title: "Ritmo", W: 480, H: 640, def: "Normal",
   hud: [["COMBO", "0"], ["PRECISÃO", "100%"], ["PONTOS", "0"]],
@@ -147,6 +148,10 @@ const rhythm = arcade({
         // personagens
         const bob = Math.sin(T / BEAT * PI * 2) * 3 * (T > 0 ? 1 : 0);
         const fig = (cx, col, dir, up) => { x.save(); x.translate(cx, 120 + bob); x.strokeStyle = col; x.lineWidth = 5; x.lineCap = "round"; x.shadowColor = col; x.shadowBlur = 10; x.beginPath(); x.arc(0, -36, 14, 0, 7); x.moveTo(0, -22); x.lineTo(0, 14); x.moveTo(0, 14); x.lineTo(-12, 40); x.moveTo(0, 14); x.lineTo(12, 40); const ax = dir === 0 ? -26 : dir === 3 ? 26 : 0, ay = dir === 2 ? -30 : dir === 1 ? 22 : -4; x.moveTo(0, -12); x.lineTo(up ? ax : -22, up ? ay - 6 : 2); x.moveTo(0, -12); x.lineTo(22, 2); x.stroke(); x.restore(); };
+        const ST=RSTAGES[api.song||0]||RSTAGES[0];
+        x.font="90px sans-serif";x.textAlign="center";x.globalAlpha=.28;x.fillText(ST[2],240,300);x.globalAlpha=1;
+        x.font="44px sans-serif";x.fillText(ST[1],120,110+bob);x.fillText("🧢",360,110-bob);
+        x.fillStyle="rgba(255,255,255,.85)";x.font="800 15px sans-serif";x.fillText("FASE: "+ST[0],240,52);
         fig(120, "#e879f9", -1, false); fig(360, "#22d3ee", dirT > 0 ? lastDir : -1, dirT > 0);
         // progresso
         x.fillStyle = "rgba(255,255,255,.15)"; x.fillRect(0, 0, W, 5); x.fillStyle = "#e879f9"; x.fillRect(0, 0, W * clamp(T / C.end, 0, 1), 5);
