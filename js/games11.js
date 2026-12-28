@@ -22,7 +22,7 @@ const SECRET5 = [...new Set(PAL5.map(w=>norm(w).toUpperCase()).filter(w=>w.lengt
 
 
 const DIC = new Set(("casa carro livro mesa cadeira porta janela escola aluno professor aula prova turma nota recreio mochila biblioteca diretor praia mar areia onda sol verao surf barco ilha sal vento peixe concha mergulho futebol gol bola campo jogador time camisa chute goleiro torcida estadio arbitro penalti drible cozinha fogao panela receita tempero forno faca prato colher geladeira bolo arroz feijao salada sopa musica violao piano bateria canto ritmo melodia show banda guitarra baixo teclado microfone palco album refrao inverno frio neve gelo casaco cachecol luvas chuva geada cobertor cha neblina tempestade jardim flor planta terra semente agua folha arvore grama rosa vaso borboleta abelha hospital medico enfermeiro paciente remedio cirurgia exame doenca cura ambulancia vacina sangue fazenda vaca cavalo galinha porco milho trator plantacao leite ovo celeiro cerca colheita boi pasto cidade rua predio onibus transito praca loja ponte semaforo bairro mercado metro avenida shopping parque cinema filme pipoca tela ator diretor sessao ingresso cena roteiro camera estreia montanha pico trilha rocha escalada vale cume floresta rio acampamento vista serra caverna computador teclado mouse internet programa arquivo senha rede jogo site email dados memoria aplicativo roupa camisa calca vestido sapato chapeu meia saia blusa cinto luva tenis pijama terno animal cachorro gato passaro leao elefante macaco cobra formiga lobo urso tigre fruta maca banana laranja uva morango abacaxi manga limao pera melancia kiwi pessego ameixa caju goiaba esporte corrida natacao ciclismo boxe judo tenis volei basquete atletismo ginastica surfe skate esqui golfe remo viagem aviao hotel mala passaporte mapa turista aeroporto voo destino foto guia reserva estrada ferias livro pagina autor historia capitulo leitura romance poesia capa editora personagem texto dinheiro banco moeda nota cartao preco conta salario investimento juros compra venda bolsa credito debito familia mae pai filho filha irmao irma avo tio primo bebe casamento amor geracao sobrinho trabalho escritorio reuniao chefe equipe projeto prazo empresa cliente relatorio carreira contrato meta tarefa ceu nuvem lua estrela trovao relampago azul festa danca convidado presente balao decoracao aniversario comida bebida alegria vela brinde confete transporte trem bicicleta moto metro caminhao helicoptero taxi estacao porto corpo cabeca mao pe olho boca nariz orelha braco perna coracao osso pele cabelo dedo quarto sala banheiro telhado parede sofa cama garagem escada natureza pedra lago carta dado tabuleiro vitoria derrota pontos regra campeonato premio desafio nivel recorde beijo abraco namoro paixao carinho romance saudade companhia afeto alianca marca altura carta porta letra palavra tempo vida mundo homem mulher crianca pessoa coisa lugar forma parte grupo ponto nivel sistema processo programa governo estado cidade pais guerra historia arte musica ciencia educacao saude trabalho dinheiro familia amigo amor morte corpo agua terra fogo vento luz som cor nome numero dia noite ano mes semana hora minuto segundo").split(" "));
-function palavraExiste(w){ return DIC.has(w) || SECRET5.includes(w.toUpperCase()) || LETROSO.includes(w) || CTX.some(t=>t.w===w||t.g.includes(w)); }
+function palavraExiste(w){ return (window.DIC_PT&&window.DIC_PT.has(w)) || DIC.has(w) || SECRET5.includes(w.toUpperCase()) || LETROSO.includes(w) || CTX.some(t=>t.w===w||t.g.includes(w)); }
 
 function shell(root, title, sub){
   root.innerHTML="";
@@ -303,9 +303,10 @@ function letroso(root,end){
       else if(/^[a-zA-Z]$/.test(e.key)&&cur.length<14){cur+=norm(e.key);drawCur()} };
     document.addEventListener("keydown",onKey);
     const hint=el("button","dle-btn","💡 Dica"); let hints=0;
-    hint.onclick=()=>{hints++;msg.textContent=hints===1?"💡 Começa com "+secret[0].toUpperCase()
-      :hints===2?"💡 Termina com "+secret[secret.length-1].toUpperCase()
-      :"💡 Tem "+secret.length+" letras";};
+    hint.onclick=()=>{hints++;
+      msg.textContent = hints===1 ? "💡 Começa com "+secret[0].toUpperCase()+" e termina com "+secret[secret.length-1].toUpperCase()
+        : hints===2 ? "💡 Tem "+secret.length+" letras: "+secret[0].toUpperCase()+"_" .repeat(secret.length-2)+secret[secret.length-1].toUpperCase()
+        : "💡 Letras do meio: "+secret.slice(1,-1).toUpperCase();};
     sh.body.append(board,msg,hint,kb); drawCur();
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
