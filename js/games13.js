@@ -5,9 +5,9 @@ const A=window.ArcadeGames;
 const CAMS=["Palco","Bastidores","Salão","Banheiros","Cozinha","Corredor Oeste","Corredor Leste","Despensa","Arrecadação","Pirata"];
 const BOTS=[
  {n:"Eduardo",icon:"🐻",col:"#92400e",path:[0,2,6,6],side:"R"},
- {n:"Bento",icon:"🐰",col:"#7c3aed",path:[0,1,5,5],side:"L"},
- {n:"Cacau",icon:"🐥",col:"#eab308",path:[0,3,6,6],side:"R"},
- {n:"Raposo",icon:"🦊",col:"#ea580c",path:[9,9,5,5],side:"L"},
+ {n:"Severino",icon:"🐰",col:"#7c3aed",path:[0,1,5,5],side:"L"},
+ {n:"Maria Bonita",icon:"🐥",col:"#eab308",path:[0,3,6,6],side:"R"},
+ {n:"Lampião",icon:"🦊",col:"#ea580c",path:[9,9,5,5],side:"L"},
 ];
 function eduardo(root,end){
  root.innerHTML="";
@@ -46,12 +46,12 @@ function eduardo(root,end){
   x.fillStyle=g;x.beginPath();x.ellipse(0,0,R,R*.92,0,0,7);x.fill();
   // orelhas
   x.fillStyle=b.col;
-  if(b.n==="Bento"){[-.45,.45].forEach(o=>{x.beginPath();x.ellipse(o*R,-R*1.25,R*.22,R*.75,o*.2,0,7);x.fill();
+  if(b.n==="Severino"){[-.45,.45].forEach(o=>{x.beginPath();x.ellipse(o*R,-R*1.25,R*.22,R*.75,o*.2,0,7);x.fill();
     x.fillStyle="#f9a8d4";x.beginPath();x.ellipse(o*R,-R*1.25,R*.1,R*.5,o*.2,0,7);x.fill();x.fillStyle=b.col})}
   else{[-.75,.75].forEach(o=>{x.beginPath();x.arc(o*R,-R*.75,R*.34,0,7);x.fill();
     x.fillStyle="#0008";x.beginPath();x.arc(o*R,-R*.75,R*.17,0,7);x.fill();x.fillStyle=b.col})}
-  if(b.n==="Cacau"){x.fillStyle="#f97316";x.beginPath();x.moveTo(-R*.35,R*.05);x.lineTo(R*.35,R*.05);x.lineTo(0,R*.55);x.closePath();x.fill()}
-  if(b.n==="Raposo"){x.fillStyle="#fff7ed";x.beginPath();x.ellipse(0,R*.45,R*.55,R*.4,0,0,7);x.fill()}
+  if(b.n==="Maria Bonita"){x.fillStyle="#f97316";x.beginPath();x.moveTo(-R*.35,R*.05);x.lineTo(R*.35,R*.05);x.lineTo(0,R*.55);x.closePath();x.fill()}
+  if(b.n==="Lampião"){x.fillStyle="#fff7ed";x.beginPath();x.ellipse(0,R*.45,R*.55,R*.4,0,0,7);x.fill()}
   // olhos pretos com brilho
   [-.38,.38].forEach(o=>{x.fillStyle="#000";x.beginPath();x.ellipse(o*R,-R*.18,R*.2,R*.26,0,0,7);x.fill();
     x.fillStyle="#fff";x.beginPath();x.arc(o*R,-R*.18,R*.055,0,7);x.fill()});
@@ -90,8 +90,18 @@ function eduardo(root,end){
    const here=bots.filter(b=>b.path[b.pos]===cam);
    here.forEach((b,i)=>{face(b,300+i*280,300,85);x.textAlign="center";
      x.fillStyle=b.col;x.font="900 26px sans-serif";x.fillText(b.n,300+i*280,410)});
-   const SCENE=["🎭🎤🎸","📦🧸🔧","🍕🪑🎈","🚻🪞","🍳🔪🍕","🚪🌑","🌑🚪","🧹📦","🎁🧸","🏴‍☠️🦊⛵"][cam];
-   x.font="64px sans-serif";x.textAlign="center";x.globalAlpha=.5;x.fillText(SCENE,460,220);x.globalAlpha=1;
+   // cenario desenhado a mao por sala
+   x.save();
+   if(cam===0){x.fillStyle="#7f1d1d";x.fillRect(60,90,130,360);x.fillRect(730,90,130,360);
+     x.fillStyle="#991b1b";for(let i=0;i<5;i++){x.fillRect(80+i*24,90,10,360);x.fillRect(750+i*24,90,10,360)}
+     x.fillStyle="#451a03";x.fillRect(60,420,800,30)}
+   else if(cam===2){x.fillStyle="#1f2937";for(let i=0;i<4;i++){x.fillRect(120+i*190,350,130,16);x.fillRect(140+i*190,366,12,60);x.fillRect(220+i*190,366,12,60);
+     x.fillStyle="#f59e0b";x.beginPath();x.arc(185+i*190,340,26,0,7);x.fill();x.fillStyle="#1f2937"}}
+   else if(cam===9){x.fillStyle="#7f1d1d";x.fillRect(300,110,320,300);
+     x.fillStyle="#fbbf24";x.font="900 34px sans-serif";x.textAlign="center";x.fillText("★ FORA DE SERVIÇO ★",460,260)}
+   else{x.fillStyle="#1f2937";x.fillRect(100,380,720,14);
+     x.strokeStyle="#374151";for(let i=0;i<6;i++){x.strokeRect(120+i*120,180,90,200)}}
+   x.restore();
    if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,330)}
    // mapa igual ao original (canto inferior direito)
    const MP=[[660,300],[660,350],[590,350],[590,440],[660,440],[730,440],[730,390],[800,350],[590,300],[800,300]];
@@ -106,7 +116,17 @@ function eduardo(root,end){
    const g=x.createLinearGradient(0,0,0,560);g.addColorStop(0,"#1c1917");g.addColorStop(1,"#0c0a09");
    x.fillStyle=g;x.fillRect(200,60,520,420);
    x.fillStyle="#292524";x.fillRect(230,110,150,220);x.fillRect(540,110,150,220);
-   x.font="70px sans-serif";x.textAlign="center";x.fillText("🐻",460,210);
+   // mesa + ventilador girando + monitor + telefone
+   x.fillStyle="#3f2d1d";x.fillRect(300,380,320,22);x.fillRect(330,402,18,80);x.fillRect(572,402,18,80);
+   x.fillStyle="#111827";x.fillRect(520,300,110,80);x.fillStyle="#14532d";x.fillRect(528,308,94,64);
+   x.fillStyle="#000";x.fillRect(320,350,60,30);
+   const fa=performance.now()/28;
+   x.strokeStyle="#9ca3af";x.lineWidth=5;x.beginPath();x.moveTo(400,380);x.lineTo(400,330);x.stroke();
+   x.save();x.translate(400,305);x.strokeStyle="#d1d5db";x.lineWidth=3;x.beginPath();x.arc(0,0,42,0,7);x.stroke();
+   x.fillStyle="rgba(209,213,219,.75)";
+   for(let i=0;i<3;i++){x.save();x.rotate(fa+i*2.09);x.beginPath();x.ellipse(22,0,24,10,.5,0,7);x.fill();x.restore()}
+   x.fillStyle="#374151";x.beginPath();x.arc(0,0,8,0,7);x.fill();x.restore();
+   x.font="46px sans-serif";x.textAlign="center";x.fillText("🐻",460,210);
    x.fillStyle="#fbbf24";x.font="900 22px sans-serif";x.fillText("PIZZARIA DO EDUARDO",460,260);
    // portas laterais
    [[40,doorL,lightL,"L"],[730,doorR,lightR,"R"]].forEach(([dx,closed,lit,side])=>{
@@ -123,7 +143,7 @@ function eduardo(root,end){
   x.textAlign="left";x.fillStyle=power<20?"#ef4444":"#4ade80";
   x.fillText("⚡ "+Math.ceil(power)+"%",24,50);
   x.fillStyle="#fde047";x.font="800 20px sans-serif";x.textAlign="center";x.fillText(msg,460,478);
-  btns.forEach(b=>{x.fillStyle="#1e293b";x.strokeStyle="#f59e0b";x.lineWidth=2;
+  btns.forEach(b=>{if(cam>=0&&!b[0].includes("Câmeras"))return;x.fillStyle="#1e293b";x.strokeStyle="#f59e0b";x.lineWidth=2;
     x.beginPath();x.roundRect(b[1],b[2],b[3],b[4],12);x.fill();x.stroke();
     x.fillStyle="#fff";x.font="800 19px sans-serif";x.textAlign="center";x.fillText(b[0],b[1]+b[3]/2,b[2]+36)});
   if(doorL){x.fillStyle="#ef4444";x.fillText("FECHADA",115,465)}
