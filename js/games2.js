@@ -113,6 +113,14 @@ function arcade(cfg) {
 
     bar.append(btn("▶ Começar", () => { if (api.state === "pause") resume(); else begin(); }), btn("Ⅱ Pausar", () => { api.state === "pause" ? resume() : pause(); }), btn("↻ Reiniciar", begin));
     const dpBar = diffPick(true); if (dpBar) { dpBar.classList.add("diff-bar"); bar.append($("div", "g2-sub", "DIFICULDADE"), dpBar); }
+    if (cfg.songs) {
+      const sel = document.createElement("select"); sel.className = "song-select";
+      sel.style.cssText = "width:100%;padding:10px;border-radius:10px;background:#1e293b;color:#fff;font-weight:700;border:2px solid #334155";
+      cfg.songs.forEach((sg, i) => { const op = document.createElement("option"); op.value = i; op.textContent = "🎵 " + (sg.name || sg); sel.append(op); });
+      sel.value = api.song || 0;
+      sel.onchange = () => { api.song = +sel.value; if (api.state === "run" || api.state === "pause") begin(); };
+      bar.append($("div", "g2-sub", "MÚSICA"), sel);
+    }
     const startB = bar.children[0], pauseB = bar.children[1];
 
     // entrada: ponteiro (mouse/toque) e teclado
