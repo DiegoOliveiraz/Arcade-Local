@@ -53,7 +53,23 @@ const RSONGS = [
   { name: "Overdrive", dbpm: 6, hue: 350, wave: "sawtooth", seed: 202, scale: [293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 783.99], roots: [146.83, 116.54, 87.31, 130.81] },
   { name: "Cidade Neon", dbpm: -2, hue: 150, wave: "triangle", seed: 303, scale: [329.63, 392, 440, 493.88, 587.33, 659.25, 783.99, 880], roots: [82.41, 130.81, 98, 146.83] },
   { name: "Funk da Madrugada", dbpm: 2, hue: 45, wave: "square", seed: 404, scale: [392, 466.16, 523.25, 587.33, 698.46, 783.99, 932.33, 1046.5], roots: [98, 77.78, 116.54, 87.31] },
-  { name: "Pixel Heart", dbpm: -12, hue: 320, wave: "triangle", seed: 505, scale: [349.23, 392, 440, 523.25, 587.33, 698.46, 783.99, 880], roots: [87.31, 130.81, 146.83, 116.54] }
+  { name: "Pixel Heart", dbpm: -12, hue: 320, wave: "triangle", seed: 505, scale: [349.23, 392, 440, 523.25, 587.33, 698.46, 783.99, 880], roots: [87.31, 130.81, 146.83, 116.54] },
+  { name: "Bopeebo (estilo FNF)", dbpm: -20, hue: 280, wave: "square", seed: 606, scale: [261.63,311.13,349.23,392,466.16,523.25,622.25,698.46], roots: [130.81,103.83,87.31,98] },
+  { name: "Fresh (estilo FNF)", dbpm: -10, hue: 200, wave: "square", seed: 707, scale: [293.66,349.23,392,440,523.25,587.33,698.46,783.99], roots: [146.83,116.54,98,110] },
+  { name: "Dadbattle (estilo FNF)", dbpm: 0, hue: 0, wave: "sawtooth", seed: 808, scale: [246.94,293.66,329.63,392,493.88,587.33,659.25,783.99], roots: [123.47,98,82.41,110] },
+  { name: "Spookeez (estilo FNF)", dbpm: 10, hue: 120, wave: "triangle", seed: 909, scale: [220,261.63,311.13,349.23,440,523.25,622.25,698.46], roots: [110,87.31,73.42,98] },
+  { name: "South (estilo FNF)", dbpm: 8, hue: 160, wave: "square", seed: 1010, scale: [233.08,277.18,311.13,370,466.16,554.37,622.25,740], roots: [116.54,92.5,77.78,103.83] },
+  { name: "Pico (estilo FNF)", dbpm: 18, hue: 90, wave: "sawtooth", seed: 1111, scale: [329.63,392,440,493.88,659.25,783.99,880,987.77], roots: [164.81,130.81,110,123.47] },
+  { name: "Philly (estilo FNF)", dbpm: 12, hue: 320, wave: "square", seed: 1212, scale: [261.63,293.66,349.23,392,523.25,587.33,698.46,783.99], roots: [130.81,98,116.54,87.31] },
+  { name: "Blammed (estilo FNF)", dbpm: 16, hue: 260, wave: "sawtooth", seed: 1313, scale: [277.18,329.63,370,440,554.37,659.25,740,880], roots: [138.59,110,92.5,123.47] },
+  { name: "Satin Panties (estilo FNF)", dbpm: 4, hue: 340, wave: "triangle", seed: 1414, scale: [311.13,370,415.3,466.16,622.25,740,830.61,932.33], roots: [155.56,123.47,103.83,116.54] },
+  { name: "High (estilo FNF)", dbpm: 6, hue: 180, wave: "square", seed: 1515, scale: [329.63,370,440,493.88,659.25,740,880,987.77], roots: [164.81,123.47,110,146.83] },
+  { name: "M.I.L.F (estilo FNF)", dbpm: 24, hue: 30, wave: "sawtooth", seed: 1616, scale: [349.23,415.3,466.16,523.25,698.46,830.61,932.33,1046.5], roots: [174.61,138.59,116.54,130.81] },
+  { name: "Cocoa (estilo FNF)", dbpm: 2, hue: 20, wave: "triangle", seed: 1717, scale: [261.63,311.13,349.23,415.3,523.25,622.25,698.46,830.61], roots: [130.81,103.83,87.31,98] },
+  { name: "Eggnog (estilo FNF)", dbpm: 4, hue: 140, wave: "square", seed: 1818, scale: [293.66,349.23,392,466.16,587.33,698.46,783.99,932.33], roots: [146.83,116.54,98,110] },
+  { name: "Senpai (estilo FNF)", dbpm: 14, hue: 300, wave: "triangle", seed: 1919, scale: [392,440,493.88,587.33,783.99,880,987.77,1174.66], roots: [196,146.83,123.47,164.81] },
+  { name: "Roses (estilo FNF)", dbpm: 18, hue: 350, wave: "sawtooth", seed: 2020, scale: [329.63,392,440,523.25,659.25,783.99,880,1046.5], roots: [164.81,130.81,110,146.83] },
+  { name: "Thorns (estilo FNF)", dbpm: 22, hue: 270, wave: "sawtooth", seed: 2121, scale: [246.94,293.66,349.23,392,493.88,587.33,698.46,783.99], roots: [123.47,98,82.41,110] },
 ];
 const rhythm = arcade({
   id: "rhythm", title: "Ritmo", W: 480, H: 640, def: "Normal",
@@ -66,7 +82,7 @@ const rhythm = arcade({
   },
   instr: ["As setas descem pelas 4 pistas: aperte a tecla da pista no instante em que a seta chega na linha de baixo. Cada acerto toca uma nota da música; errar deixa a melodia falhada. Notas longas (com cauda) pedem que você segure até o fim.",
     "Perfeito, Ótimo ou Bom conforme o tempo do acerto. Combos aumentam a pontuação (até ×4). Cada erro tira vida da barra de baixo: se ela zerar, a música termina. Chegue ao fim da música para vencer!",
-    "Escolha a música na tela inicial (são 6, cada uma com seu ritmo e melodia) e troque quando quiser pelo PAUSADO. Teclado: D F J K ou as setas ← ↓ ↑ → (uma tecla por pista). Mouse/toque: toque diretamente na pista (dá para tocar várias ao mesmo tempo no celular). A música e as pistas param quando você pausa."],
+    "Escolha a música na tela inicial (são 22, cada uma com seu ritmo e melodia) e troque quando quiser pelo PAUSADO. Teclado: D F J K ou as setas ← ↓ ↑ → (uma tecla por pista). Mouse/toque: toque diretamente na pista (dá para tocar várias ao mesmo tempo no celular). A música e as pistas param quando você pausa."],
   create(api) {
     const x = api.ctx, W = 480, H = 640, D = api.D, SONG = RSONGS[api.song || 0], BPM = D.bpm + SONG.dbpm, LX = [90, 190, 290, 390], HY = 520, C = rhChart(D.k, BPM, D.bars, D.seed + SONG.seed, SONG.scale), BEAT = C.beat;
     let notes, songT, perfT, health, score, combo, maxCombo, cnt, judged, accSum, keys, flash, pops, lastE, shake, lastDir, dirT, endT, over, tm, ptrLanes;
