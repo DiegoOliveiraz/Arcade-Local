@@ -168,7 +168,7 @@ function conexo(root,end){
     sh.body.innerHTML=""; const groups=pick(CONEXO,daily);
     let words=groups.flatMap(g=>g[1]).sort(()=>Math.random()-.5);
     const sel=new Set(); let errors=0, solved=0;
-    const grid=el("div","dle-grid4"); const msg=el("p","dle-msg","Erros: 0");
+    const grid=el("div","dle-grid4"); const msg=el("p","dle-msg","Tentativas restantes: 3");
     const btn=el("button","dle-go","Confirmar grupo");
     function draw(){
       grid.innerHTML="";
@@ -180,9 +180,13 @@ function conexo(root,end){
       const g=groups.find(g=>g[1].every(w=>sel.has(w)));
       if(g){ solved++; words=words.filter(w=>!sel.has(w)); sel.clear();
         const done=el("div","dle-solved",g[0]+": "+g[1].join(", ")); sh.body.insertBefore(done,grid);
-        msg.textContent="Grupo encontrado! Erros: "+errors; draw();
-        if(solved===4){msg.textContent="🎉 Resolveu com "+errors+" erros!";btn.disabled=true;end(Math.max(100,1000-errors*100),"win",0)}
-      } else { errors++; msg.textContent="Não é um grupo. Erros: "+errors; }
+        msg.textContent="Grupo encontrado! Tentativas restantes: "+(3-errors); draw();
+        if(solved===4){msg.textContent="🎉 Resolveu! Pontos: "+(1000-errors*200);btn.disabled=true;end(Math.max(100,1000-errors*200),"win",0)}
+      } else { errors++; const left=3-errors;
+        msg.textContent="❌ Não é um grupo! Tentativas restantes: "+left;
+        grid.classList.add("shake"); setTimeout(()=>grid.classList.remove("shake"),650);
+        if(left<=0){ msg.textContent="💀 Acabaram as 3 tentativas! Recomeçando com outro desafio...";
+          setTimeout(()=>start(daily),1600); } }
     };
     sh.body.append(grid,btn,msg); draw();
   }
@@ -242,15 +246,19 @@ function ordeno(root,end){
     const sorted=[...item.itens].sort((a,b)=>a[1]-b[1]);
     let pool=[...item.itens].sort(()=>Math.random()-.5);
     const placed=Array(8).fill(null); let selected=null, errors=0;
-    const msg=el("p","dle-msg",item.criterio+" · Erros: 0");
+    const msg=el("p","dle-msg",item.criterio+" · Tentativas restantes: 3");
     const line=el("div","dle-line"), poolEl=el("div","dle-pool");
     function draw(){
       line.innerHTML=""; poolEl.innerHTML="";
       placed.forEach((p,i)=>{ const b=el("button","dle-slot"+(p?" ok":""),p?p[0]:"?");
         b.onclick=()=>{ if(!selected||p)return;
           if(sorted[i][0]===selected){ placed[i]=item.itens.find(x=>x[0]===selected); pool=pool.filter(x=>x[0]!==selected); selected=null;
-            if(pool.length===0){msg.textContent="🎉 Ordenou tudo com "+errors+" erros!";end(Math.max(100,1000-errors*50),"win",0)} }
-          else { errors++; msg.textContent=item.criterio+" · Erros: "+errors; }
+            if(pool.length===0){msg.textContent="🎉 Ordenou tudo! Pontos: "+(1000-errors*200);end(Math.max(100,1000-errors*200),"win",0)} }
+          else { errors++; const left=3-errors;
+            msg.textContent="❌ Posição errada! Tentativas restantes: "+left;
+            line.classList.add("shake"); setTimeout(()=>line.classList.remove("shake"),650);
+            if(left<=0){ msg.textContent="💀 Acabaram as 3 tentativas! Recomeçando com outro desafio...";
+              setTimeout(()=>start(daily),1600); } }
           draw(); };
         line.append(b); });
       pool.forEach(([name])=>{ const b=el("button","dle-word"+(selected===name?" on":""),name);
