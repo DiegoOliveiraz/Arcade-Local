@@ -17,7 +17,7 @@ const pick = (arr, daily, key) => {
 };
 const el = (tag, cls, txt) => { const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; };
 
-const PAL5 = ["TERMO", "PRAIA", "LIVRO", "BANCO", "CAMPO", "CARRO", "CARTA", "CASAS", "CEBRA", "CHAVE", "COBRA", "CORDA", "COSTA", "COURO", "CRAVO", "CREME", "CUBOS", "DADOS", "DEDOS", "DELTA", "DENSO", "DENTE", "DIETA", "DISCO", "DOIDO", "DORSO", "DUPLA", "EIXOS", "ELITE", "EMOJI", "EPOCA", "ERROS", "FAROL", "FESTA", "FICHA", "FILHO", "FILME", "FIRME", "FLORA", "FOCOS", "FOLHA", "FORCA", "FORMA", "FORNO", "FORTE", "FOSCO", "FOTOS", "FRACO", "FRASE", "FREIO", "FRIOS", "FRUTA", "FUGIR", "FUMOS", "FUNDO", "FURIA", "GALHO", "GANHO", "GARRA", "GASTO", "GATOS", "GEADA", "GEMAS", "GENIO", "GENTE", "GESTO", "GIRAR", "GLOBO", "GOLPE", "GOMAS", "GORDO", "GOSTO", "GOTAS", "GRAMA", "GRATO", "GRAVE", "GREVE", "GRITO", "GRUPO", "GUIAS", "HASTE", "HERDA", "HEROI", "HINOS", "HIPER", "HONRA", "HORAS", "HORTA", "HOTEL", "HUMOR", "IDEIA", "IDADE", "IDOLO", "IGUAL", "ILHAS", "IMUNE", "INATO", "INDIO", "INFER", "INOVA", "IRADO", "IRMAO", "JAMBO", "JANTA", "JAPAO", "JARRA", "JARRO", "JASPE", "JAULA", "JEANS", "JEITO", "JEJUM", "JESUS", "JINGA", "JOVEM", "JUIZO", "JULHO", "JUNHO", "JUNTA", "JUROS", "JUSTO", "JUVEN"];
+const PAL5 = ["TERMO", "PRAIA", "LIVRO", "BANCO", "CAMPO", "CARRO", "CARTA", "CASAS", "CEBRA", "CHAVE", "COBRA", "CORDA", "COSTA", "COURO", "CRAVO", "CREME", "CUBOS", "DADOS", "DEDOS", "DELTA", "DENSO", "DENTE", "DIETA", "DISCO", "DOIDO", "DORSO", "DUPLA", "EIXOS", "ELITE", "EMOJI", "EPOCA", "ERROS", "FAROL", "FESTA", "FICHA", "FILHO", "FILME", "FIRME", "FLORA", "FOCOS", "FOLHA", "FORCA", "FORMA", "FORNO", "FORTE", "FOSCO", "FOTOS", "FRACO", "FRASE", "FREIO", "FRIOS", "FRUTA", "FUGIR", "FUMOS", "FUNDO", "FURIA", "GALHO", "GANHO", "GARRA", "GASTO", "GATOS", "GEADA", "GEMAS", "GENIO", "GENTE", "GESTO", "GIRAR", "GLOBO", "GOLPE", "GOMAS", "GORDO", "GOSTO", "GOTAS", "GRAMA", "GRATO", "GRAVE", "GREVE", "GRITO", "GRUPO", "GUIAS", "HASTE", "HERDA", "HEROI", "HINOS", "HIPER", "HONRA", "HORAS", "HORTA", "HOTEL", "HUMOR", "IDEIA", "IDADE", "IDOLO", "IGUAL", "ILHAS", "IMUNE", "INATO", "INDIO", "INFER", "INOVA", "IRADO", "IRMAO", "JAMBO", "JANTA", "JAPAO", "JARRA", "JARRO", "JASPE", "JAULA", "JEANS", "JEITO", "JEJUM", "JESUS", "JINGA", "JOVEM", "JUIZO", "JULHO", "JUNHO", "JUNTA", "JUROS", "JUSTO", "JUVEN","ZUMBI","XENON","QUASE","VEXAME".slice(0,5),"FUGIU","JUROS","HIFEN","OXIDO","VODKA","WAFER","YOGUR".slice(0,5),"ZEBRA","JIBOIA".slice(0,5),"QUOTA","VEXAR","XINGU","ZANGA","JURAR","VIGOR","HEROI","ZINCO","XEROX","QUILO","VAPOR","JUNTA"];
 const SECRET5 = [...new Set(PAL5.map(w=>norm(w).toUpperCase()).filter(w=>w.length===5))];
 
 function shell(root, title, sub){
@@ -197,7 +197,7 @@ function contexto(root,end){
       if(seen.has(g)){msg.textContent="Você já chutou essa.";return} seen.add(g); tries++;
       let rank;
       if(g===item.w) rank=1;
-      else { const i=item.g.indexOf(g); rank=i>=0? i+2 : 500+(([...g].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%4500); }
+      else { const i=item.g.indexOf(g); rank=i>=0? i+2 : 2000+(([...g].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%8000); }
       const row=el("div","dle-rank"+(rank===1?" ok":rank<20?" mid":"")); row.style.setProperty("--fill",Math.max(4,100-Math.log10(rank)*28)+"%"); row.append(el("span","",g),el("strong","",String(rank)));
       list.append(row); row.scrollIntoView({behavior:"smooth",block:"nearest"});
       if(rank===1){over=true;msg.textContent="🎉 Acertou em "+tries+" tentativas!";end(Math.max(100,1100-tries*20),"win",0)}
@@ -218,6 +218,8 @@ const CONEXO = [
  [["Frutas",["maca","banana","uva","pera"]],["Cores",["azul","verde","rosa","preto"]],["Animais",["gato","cachorro","cavalo","pato"]],["Instrumentos",["violao","piano","flauta","tambor"]]],
  [["Planetas",["marte","venus","jupiter","saturno"]],["Metais",["ouro","prata","ferro","cobre"]],["Esportes",["futebol","tenis","natacao","boxe"]],["Profissões",["medico","professor","bombeiro","cozinheiro"]]],
  [["Bebidas",["cafe","suco","leite","cha"]],["Móveis",["mesa","cadeira","sofa","cama"]],["Transporte",["onibus","trem","aviao","bicicleta"]],["Roupas",["camisa","calca","vestido","sapato"]]],
+ [["Animais que voam",["morcego","aguia","abelha","borboleta"]],["Insetos",["formiga","mosca","grilo","barata"]],["Mamíferos",["baleia","cachorro","cavalo","gato"]],["Aves",["pinguim","avestruz","pato","galinha"]]],
+ [["Podem ser de ouro",["anel","medalha","dente","coracao"]],["Na cozinha",["panela","forno","faca","prato"]],["Do corpo",["olho","mao","pe","boca"]],["No céu",["sol","lua","estrela","nuvem"]]],
 ];
 function conexo(root,end){
   const sh=shell(root,"Conexo","16 palavras, 4 grupos escondidos. Selecione 4 que têm algo em comum.");
@@ -254,7 +256,7 @@ function conexo(root,end){
 }
 
 /* LETROSO: tamanho secreto, quadradinhos crescem */
-const LETROSO = ["borboleta","computador","chocolate","biblioteca","girassol","abacaxi","elefante","montanha","cachoeira","bicicleta","sorvete","pipoca","tesoura","helicoptero","dinossauro","astronauta","pirulito","carrossel","violoncelo"];
+const LETROSO = ["borboleta","computador","chocolate","biblioteca","girassol","abacaxi","elefante","montanha","cachoeira","bicicleta","sorvete","pipoca","tesoura","helicoptero","dinossauro","astronauta","pirulito","carrossel","violoncelo","paralelepipedo","otorrinolaringologista".slice(0,14),"inconstitucional","eletrodomestico","desenvolvimento","responsabilidade".slice(0,14),"extraordinario","circunstancia","conhecimento","experimentacao".slice(0,14)];
 function letroso(root,end){
   const sh=shell(root,"LETROSO","Descubra a palavra secreta. Escreva nos quadradinhos — eles crescem conforme você digita.");
   function start(daily){
@@ -304,7 +306,7 @@ function letroso(root,end){
 }
 
 /* EXPRESSO */
-const EXPRESSO = ["pao de acucar","pe na jaca","mao na roda","olho por olho","casa de ferreiro","agua mole pedra dura","quem cala consente","devagar e sempre","antes tarde do que nunca","tempo e dinheiro","filho de peixe","de grao em grao","chutar o balde","estar lascado","mao na massa","pe no chao"];
+const EXPRESSO = ["pao de acucar","pe na jaca","mao na roda","olho por olho","casa de ferreiro","agua mole pedra dura","quem cala consente","devagar e sempre","antes tarde do que nunca","tempo e dinheiro","filho de peixe","de grao em grao","chutar o balde","estar lascado","mao na massa","pe no chao","quem nao arrisca nao petisca","cavalo dado nao se olha os dentes","em terra de cego quem tem olho e rei","a pressa e inimiga da perfeicao","quem espera sempre alcanca"];
 function expresso(root,end){
   const sh=shell(root,"EXPRESSO","Descubra a expressão secreta. Verde = lugar certo, amarelo = mesma palavra, roxo = outra palavra.");
   function start(daily){
