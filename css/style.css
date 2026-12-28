@@ -304,3 +304,6 @@ body{background:#0b1220}
 .dle-list{max-height:none;overflow:visible}
 
 .dle-ctxlist{display:flex;flex-direction:column;gap:10px;max-width:560px;margin:14px auto;width:100%}
+
+.dle-tile.first{border-radius:50%}
+.dle-tile.last{border-radius:4px 22px 22px 4px;clip-path:polygon(0 0,82% 0,100% 50%,82% 100%,0 100%)}

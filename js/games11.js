@@ -266,8 +266,8 @@ function letroso(root,end){
     function drawCur(){
       if(curRow)curRow.remove();
       curRow=el("div","dle-tiles");
-      const n=Math.max(5,cur.length+1);
-      for(let i=0;i<n;i++){ const t=el("span","dle-tile"+(i===cur.length?" sel":""),cur[i]?cur[i].toUpperCase():"");
+      const n=Math.max(1,cur.length+1);
+      for(let i=0;i<n;i++){ const t=el("span","dle-tile"+(i===cur.length?" sel":"")+(i===0?" first":"")+(i===n-1&&cur.length>0?" last":""),cur[i]?cur[i].toUpperCase():"");
         const ii=i; t.onclick=()=>{cur=cur.slice(0,ii);drawCur()};
         curRow.append(t); }
       board.append(curRow);
@@ -276,12 +276,10 @@ function letroso(root,end){
       if(over||!cur)return; tries++; const g=cur;
       const tr=el("div","dle-tiles");
       [...g].forEach((ch,i)=>{ const st = secret[i]===ch?"ok":secret.includes(ch)?"mid":"no";
-        const t=el("span","dle-tile flip "+st,ch.toUpperCase()); t.style.animationDelay=(i*0.08)+"s"; tr.append(t); });
+        const t=el("span","dle-tile flip "+st+(i===0?" first":"")+(i===g.length-1?" last":""),ch.toUpperCase()); t.style.animationDelay=(i*0.08)+"s"; tr.append(t); });
       board.insertBefore(tr,curRow); cur="";
       if(g===secret){over=true;msg.textContent="🎉 Acertou em "+tries+"! Era "+secret.toUpperCase()+".";end(Math.max(100,1100-tries*50),"win",0)}
-      else msg.textContent = g.length<secret.length ? "Tentativa "+tries+" — a secreta é MAIOR que essa."
-        : g.length>secret.length ? "Tentativa "+tries+" — a secreta é MENOR que essa."
-        : "Tentativa "+tries+" — mesmo tamanho! Continua!";
+      else msg.textContent = "Tentativa "+tries+" — continua!";
       drawCur();
     }
     const kb=el("div","dle-kb");
