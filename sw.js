@@ -1,7 +1,7 @@
 /* Arcade Local — Service Worker (funcionamento offline).
    IMPORTANTE: aumente CACHE_VERSION a cada atualização de arquivos, senão o navegador
    continua servindo a versão antiga do cache. */
-const CACHE_VERSION = "arcade-local-v106-contexto-muitas-palavras";
+const CACHE_VERSION = "arcade-local-v107-dica-todos";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./css/style.css",

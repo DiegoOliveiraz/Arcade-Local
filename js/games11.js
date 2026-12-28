@@ -125,7 +125,11 @@ function termo(root,end){
       if(e.key==="Enter")submit(); else if(e.key==="Backspace")back();
       else if(/^[a-zA-Z]$/.test(e.key))type(norm(e.key).toUpperCase()); };
     document.addEventListener("keydown",onKey);
-    sh.body.append(board,msg,kb); paintSel();
+    const hint=el("button","dle-btn","💡 Dica"); let hints=0;
+    hint.onclick=()=>{ hints++;
+      msg.textContent = hints===1 ? "💡 Começa com "+secret[0] : hints===2 ? "💡 Termina com "+secret[4]
+        : "💡 Tem a letra "+secret[2]+" no meio"; };
+    sh.body.append(board,msg,hint,kb); paintSel();
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
@@ -223,7 +227,10 @@ function conexo(root,end){
         if(left<=0){ msg.textContent="💀 Acabaram as 3 tentativas! Recomeçando com outro desafio...";
           setTimeout(()=>start(daily),1600); } }
     };
-    sh.body.append(grid,btn,msg); draw();
+    const hint=el("button","dle-btn","💡 Dica");
+    hint.onclick=()=>{ const g=groups.find(x=>x[1].some(w=>words.includes(w)));
+      msg.textContent = g ? "💡 Um grupo é: "+g[0] : "💡 Quase lá!"; };
+    sh.body.append(grid,btn,msg,hint); draw();
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
@@ -241,7 +248,12 @@ function letroso(root,end){
       if(g===secret){over=true;setTimeout(()=>{msg.textContent="🎉 Acertou em "+tries+"!";end(Math.max(100,1100-tries*50),"win",0)},800)}
       else { msg.textContent="Tentativa "+tries+" — continua!"; tt.newRow(); }
     });
-    sh.body.insertBefore(msg,tt.board.nextSibling); tt.newRow();
+    const hint=el("button","dle-btn","💡 Dica"); let hints=0;
+    hint.onclick=()=>{ hints++;
+      msg.textContent = hints===1 ? "💡 Começa com "+secret[0].toUpperCase()
+        : hints===2 ? "💡 Termina com "+secret[secret.length-1].toUpperCase()
+        : "💡 Segunda letra: "+secret[1].toUpperCase(); };
+    sh.body.insertBefore(msg,tt.board.nextSibling); msg.after(hint); tt.newRow();
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
@@ -263,7 +275,12 @@ function expresso(root,end){
       if(g===secret){over=true;setTimeout(()=>{msg.textContent="🎉 Acertou em "+tries+"!";end(Math.max(100,1100-tries*50),"win",0)},900)}
       else { msg.textContent="Tentativa "+tries+" — continua!"; tt.newRow(); }
     });
-    sh.body.insertBefore(msg,tt.board.nextSibling); tt.newRow();
+    const hint=el("button","dle-btn","💡 Dica"); let hints=0;
+    hint.onclick=()=>{ hints++; const ws=secret.split(" ");
+      msg.textContent = hints===1 ? "💡 Primeira palavra começa com "+ws[0][0].toUpperCase()
+        : hints===2 ? "💡 Última palavra: "+ws[ws.length-1]
+        : "💡 Primeira palavra: "+ws[0]; };
+    sh.body.insertBefore(msg,tt.board.nextSibling); msg.after(hint); tt.newRow();
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
@@ -302,7 +319,10 @@ function ordeno(root,end){
         b.draggable=true; b.ondragstart=e=>e.dataTransfer.setData("text/plain",name);
         b.onclick=()=>{selected=selected===name?null:name;draw()}; poolEl.append(b); });
     }
-    sh.body.append(msg,line,poolEl); draw();
+    const hint=el("button","dle-btn","💡 Dica");
+    hint.onclick=()=>{ const i=placed.findIndex(x=>!x);
+      msg.textContent = i>=0 ? "💡 Na posição "+(i+1)+" vai: "+sorted[i][0] : "💡 Completo!"; };
+    sh.body.append(msg,line,poolEl,hint); draw();
   }
   modeBtns(sh,start); start(true); return {dbg:()=>({})};
 }
