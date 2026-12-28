@@ -11,12 +11,12 @@ const BOTS=[
 ];
 function eduardo(root,end){
  root.innerHTML="";
- const wrap=document.createElement("div");wrap.style.cssText="text-align:center;max-width:960px;margin:0 auto";
+ const wrap=document.createElement("div");wrap.style.cssText="text-align:center;max-width:1600px;margin:0 auto";
  wrap.innerHTML=`<h3 style="font-size:32px;margin:6px">🐻 Cinco Noites com Eduardo</h3>
  <p style="color:#cbd5e1">Sobreviva das 12h às 6h. Feche as portas, use as luzes e olhe as câmeras. Energia acaba = sem portas!</p>
  <div style="display:flex;gap:8px;justify-content:center;margin:8px">${[1,2,3,4,5].map(n=>`<button class="dle-mode${n===1?" on":""}" data-n="${n}">Noite ${n}</button>`).join("")}</div>`;
  const cv=document.createElement("canvas");cv.width=920;cv.height=560;cv.style.width="98vw";cv.style.height="auto";
- cv.style.cssText="width:100%;max-width:920px;border-radius:16px;touch-action:none;background:#020617";
+ cv.style.cssText="width:100%;max-width:1500px;border-radius:16px;touch-action:none;background:#020617";
  wrap.append(cv);root.append(wrap);
  const x=cv.getContext("2d");
  let powerOutT=0,lastCam=0,night=1,time=0,power=100,doorL=false,doorR=false,lightL=false,lightR=false,cam=-1,over=false,bots=[],last=performance.now(),raf,msg="";
