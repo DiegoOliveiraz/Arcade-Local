@@ -36,7 +36,7 @@ function eduardo(root,end){
   if(cam>=0){
     const mi=MP.findIndex(m=>px>m[0]&&px<m[0]+52&&py>m[1]&&py<m[1]+30);if(mi>=0){cam=mi;lastCam=mi;sfx(700,.05);return}
     if(Math.hypot(px-460,py-150)<40){sfx(880,.12);setTimeout(()=>sfx(660,.15),90);msg='buzinou o nariz do Eduardo! 🤡';return}}
-  btns.forEach(b=>{if(px>b[1]&&px<b[1]+b[3]&&py>b[2]&&py<b[2]+b[4])b[5]()});});
+  btns.forEach(b=>{if(cam>=0&&!b[0].includes("Câmeras"))return;if(px>b[1]&&px<b[1]+b[3]&&py>b[2]&&py<b[2]+b[4])b[5]()});});
  let scare=null;
  function jumpscare(b){over=true;shake=40;scare=b;sfx(60,1.2,"sawtooth",.9);sfx(1200,.8,"square",.6);sfx(90,1,"square",.9);msg=b.icon+" "+b.n+" TE PEGOU! Clique numa noite pra reiniciar.";
   setTimeout(()=>end(Math.floor(time*10+night*100),"loss",Math.floor(time)),1400)}
