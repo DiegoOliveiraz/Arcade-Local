@@ -59,7 +59,7 @@ function ninjaFruta(root,end){
     } else if(o.f.n==="melancia"){
       const g=x.createRadialGradient(-18,-20,6,0,0,o.r*1.25);g.addColorStop(0,"#4ade80");g.addColorStop(.55,"#16a34a");g.addColorStop(1,"#052e16");
       x.fillStyle=g;x.beginPath();x.ellipse(0,0,o.r*1.18,o.r*.94,0,0,7);x.fill();
-      x.strokeStyle="#14532d";x.lineWidth=7;x.lineCap="round";
+      x.strokeStyle="#14532d";x.lineWidth=9;x.lineCap="round";
       for(let i=-3;i<=3;i++){x.beginPath();x.moveTo(i*o.r*.34,-o.r*.82);x.bezierCurveTo(i*o.r*.34+10,-o.r*.3,i*o.r*.34-10,o.r*.3,i*o.r*.34,o.r*.82);x.stroke()}
       x.fillStyle="rgba(255,255,255,.35)";x.beginPath();x.ellipse(-o.r*.55,-o.r*.42,o.r*.34,o.r*.13,-.5,0,7);x.fill();
     } else if(o.f.n==="morango"){

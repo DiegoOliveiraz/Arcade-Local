@@ -69,7 +69,19 @@ function eduardo(root,end){
     x.moveTo(sd*R*.62,R*1.55+i*R*.09);x.lineTo(sd*R*.92,R*1.72+i*R*.1);x.stroke()}});
   x.font=(R*.55)+"px sans-serif";x.textAlign="center";
   x.fillText(b.n==="Severino"?"🎸":b.n==="Maria Bonita"?"🧁":b.n==="Cangaceiro"?"🪝":"🎤",R*.78,R*1.35);
+  x.fillStyle="#111";[-1,1].forEach(sg=>{for(let i=0;i<3;i++){x.beginPath();x.arc(sg*R*(.18+i*.13),R*.22+(i%2)*R*.08,R*.025,0,7);x.fill()}});
+  x.strokeStyle="#111";x.lineWidth=R*.09;x.lineCap="round";
+  if(b.n!=="Severino"){x.beginPath();x.moveTo(-R*.58,-R*.52);x.lineTo(-R*.2,-R*.46);x.moveTo(R*.2,-R*.46);x.lineTo(R*.58,-R*.52);x.stroke()}
+  if(b.n==="Maria Bonita"){x.strokeStyle="#eab308";x.lineWidth=R*.1;for(let i=-1;i<=2;i++){x.beginPath();x.moveTo(i*R*.16,-R*.92);x.quadraticCurveTo(i*R*.2,-R*1.22,(i+.4)*R*.18,-R*1.3);x.stroke()}}
+  if(b.n==="Cangaceiro"){x.strokeStyle="#7f1d1d";x.lineWidth=R*.08;for(let i=-1;i<=1;i++){x.beginPath();x.moveTo(i*R*.14,-R*.95);x.lineTo(i*R*.2,-R*1.28);x.stroke()}
+    x.strokeStyle="#9ca3af";x.lineWidth=R*.05;x.beginPath();x.moveTo(-R*.75,R*.95);x.lineTo(-R*1.05,R*1.45);x.moveTo(R*.7,R*1.05);x.lineTo(R*1.02,R*1.5);x.stroke()}
   if(b.n==="Eduardo"){x.fillStyle="#111";x.beginPath();x.moveTo(-R*.16,R*.92);x.lineTo(0,R*1.08);x.lineTo(R*.16,R*.92);x.lineTo(R*.16,R*1.2);x.lineTo(0,R*1.08);x.lineTo(-R*.16,R*1.2);x.closePath();x.fill()}
+  x.fillStyle="#111";[-1,1].forEach(sg=>{for(let i=0;i<3;i++){x.beginPath();x.arc(sg*R*(.18+i*.13),R*.22+(i%2)*R*.08,R*.025,0,7);x.fill()}});
+  x.strokeStyle="#111";x.lineWidth=R*.09;x.lineCap="round";
+  if(b.n!=="Severino"){x.beginPath();x.moveTo(-R*.58,-R*.52);x.lineTo(-R*.2,-R*.46);x.moveTo(R*.2,-R*.46);x.lineTo(R*.58,-R*.52);x.stroke()}
+  if(b.n==="Maria Bonita"){x.strokeStyle="#eab308";x.lineWidth=R*.1;for(let i=-1;i<=2;i++){x.beginPath();x.moveTo(i*R*.16,-R*.92);x.quadraticCurveTo(i*R*.2,-R*1.22,(i+.4)*R*.18,-R*1.3);x.stroke()}}
+  if(b.n==="Cangaceiro"){x.strokeStyle="#7f1d1d";x.lineWidth=R*.08;for(let i=-1;i<=1;i++){x.beginPath();x.moveTo(i*R*.14,-R*.95);x.lineTo(i*R*.2,-R*1.28);x.stroke()}
+    x.strokeStyle="#9ca3af";x.lineWidth=R*.05;x.beginPath();x.moveTo(-R*.75,R*.95);x.lineTo(-R*1.05,R*1.45);x.moveTo(R*.7,R*1.05);x.lineTo(R*1.02,R*1.5);x.stroke()}
   if(b.n==="Eduardo"){x.fillStyle="#111";x.fillRect(-R*.42,-R*1.28,R*.84,R*.16);x.fillRect(-R*.3,-R*1.72,R*.6,R*.48)}
   if(b.n==="Cangaceiro"){x.fillStyle="#111";x.beginPath();x.arc(R*.38,-R*.18,R*.24,0,7);x.fill();x.strokeStyle="#111";x.lineWidth=R*.07;x.beginPath();x.moveTo(-R*.7,-R*.62);x.lineTo(R*.62,R*.05);x.stroke()}
   if(b.n==="Maria Bonita"){x.fillStyle="#fff";x.beginPath();x.ellipse(0,R*1.28,R*.42,R*.34,0,0,7);x.fill();x.fillStyle="#7c3aed";x.font="900 "+(R*.22)+"px sans-serif";x.textAlign="center";x.fillText("LET'S EAT!",0,R*1.34)}
