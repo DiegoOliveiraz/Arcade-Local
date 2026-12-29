@@ -106,7 +106,8 @@ function eduardo(root,end){
        if(Math.random()*20<b.ai){
          if(b.pos<b.path.length-1)b.pos++;
          else { const closed=b.side==="L"?doorL:doorR;
-           if(closed){b.pos=Math.max(0,b.pos-2);sfx(200,.2,"square",.15);msg="💥 "+b.n+" bateu na porta!"}
+           if(closed){if(b.n==="Cangaceiro"){foxHits++;power-=1+foxHits*5;b.pos=0;msg="💥 Cangaceiro bateu na porta! -"+(1+foxHits*5)+"% energia"}
+             else b.pos=Math.max(0,b.pos-2);sfx(120,.35,"square",.3);if(b.n!=="Cangaceiro")msg="💥 "+b.n+" bateu na porta!"}
            else jumpscare(b); }
        } }});
   }
