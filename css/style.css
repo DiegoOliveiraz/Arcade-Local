@@ -351,3 +351,7 @@ canvas{aspect-ratio:auto}
 .game-mount:fullscreen{display:flex!important;align-items:center!important;justify-content:center!important;height:100vh!important}
 .game-mount:fullscreen .fit,.game-mount:fullscreen .tetris-fit{width:min(100vw,calc(100vh*var(--w)/var(--h)))!important;max-height:100vh!important}
 .game-mount:fullscreen canvas{max-width:100vw!important;max-height:100vh!important}
+@media(min-width:900px){
+ .fit{width:min(calc(100vw - 320px),calc((100vh - 190px)*var(--w)/var(--h)))!important}
+ .tetris-fit{width:min(calc(100vw - 320px),calc((100vh - 190px)*var(--w)/var(--h)))!important}
+}
