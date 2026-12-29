@@ -115,7 +115,7 @@ function eduardo(root,end){
    x.fillStyle="#111827";x.fillRect(60,90,800,360);
    x.strokeStyle="rgba(255,255,255,.15)";for(let i=0;i<12;i++){x.beginPath();x.moveTo(60,90+i*32+Math.random()*3);x.lineTo(860,90+i*32);x.stroke()}
    x.fillStyle="#f87171";x.font="900 24px monospace";x.textAlign="left";x.fillText("● REC  CAM "+CAM_LABEL[cam]+" — "+CAMS[cam],80,130);
-   const here=bots.filter(b=>b.path[b.pos]===cam);
+   const here=bots.filter(b=>b.path[b.pos]===cam&&!(cam===9&&b.n==="Cangaceiro"));
    here.forEach((b,i)=>{face(b,300+i*280,300,85);x.textAlign="center";
      x.fillStyle=b.col;x.font="900 26px sans-serif";x.fillText(b.n,300+i*280,410)});
    x.save();const cang=bots[3]||{pos:0};
