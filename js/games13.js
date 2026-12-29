@@ -17,7 +17,7 @@ function eduardo(root,end){
  wrap.innerHTML=`<h3 style="font-size:32px;margin:6px">🐻 Cinco Noites com Eduardo</h3>
  <p style="color:#cbd5e1">Sobreviva das 12h às 6h. Feche as portas, use as luzes e olhe as câmeras. Energia acaba = sem portas!</p>
  <div style="display:flex;gap:8px;justify-content:center;margin:8px">${[1,2,3,4,5].map(n=>`<button class="dle-mode${n===1?" on":""}" data-n="${n}">Noite ${n}</button>`).join("")}</div>`;
- const cv=document.createElement("canvas");cv.width=1840;cv.height=1120;cv.style.cssText="width:98vw;height:calc(100vh - 150px);object-fit:contain;border-radius:16px;touch-action:none;background:#020617";
+ const cv=document.createElement("canvas");cv.width=1840;cv.height=1120;cv.style.cssText="width:min(98vw,calc((100vh - 150px)*920/560));height:auto;border-radius:16px;touch-action:none;background:#020617";
  wrap.append(cv);root.append(wrap);
  const x=cv.getContext("2d");x.scale(2,2);
  let powerOutT=0,lastCam=0,night=1,time=0,power=100,doorL=false,doorR=false,lightL=false,lightR=false,cam=-1,over=false,bots=[],last=performance.now(),raf,msg="";
