@@ -111,7 +111,7 @@ function arcade(cfg) {
       const t = $("div", "game-toolbar"); t.append(btn("↻ Jogar Novamente", begin)); box.append(t); sync();
     }
 
-    bar.append(btn("▶ Começar", () => { if (api.state === "pause") resume(); else begin(); }), btn("Ⅱ Pausar", () => { api.state === "pause" ? resume() : pause(); }), btn("↻ Reiniciar", begin));
+    bar.append(btn("Ⅱ Pausar", () => { api.state === "pause" ? resume() : pause(); }), btn("↻ Reiniciar", begin));
     const dpBar = diffPick(true); if (dpBar) { dpBar.classList.add("diff-bar"); bar.append($("div", "g2-sub", "DIFICULDADE"), dpBar); }
     if (cfg.songs) {
       const sel = document.createElement("select"); sel.className = "song-select";
