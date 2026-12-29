@@ -755,7 +755,7 @@ const pool = arcade({
       else if (!wasBreak && !groups[me] && firstHit === 8) foul = "acertou a 8 com a mesa aberta";
       else if (!pottedThisTurn.length && !railAfter) foul = "nenhuma bola tocou a tabela depois do contato";
       if (wasBreak && !foul && !pottedThisTurn.length && breakRails.size < 4) foul = "saída fraca (menos de 4 bolas na tabela)";
-      const potted8 = pottedThisTurn.includes(8);
+      const potted8 = pottedThisTurn.includes(8) || !balls.find(b=>b.num===8)?.alive;
       if (potted8 && wasBreak) { // regra do Diego: 8 na saída ganha na hora
         endGame(me === "player", "Bola 8 na saída! Vitória!");
         return;
