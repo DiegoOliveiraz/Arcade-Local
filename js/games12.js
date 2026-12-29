@@ -20,7 +20,7 @@ function ninjaFruta(root,end){
    <button class="dle-mode" data-m="zen">Zen 90s</button>
    <button class="dle-mode" data-m="arcade">Arcade 60s</button><button class="dle-mode" id="ninjaRestart">↻ Jogar de novo</button></div>`;
   const cv=document.createElement("canvas"); cv.width=1760; cv.height=1120;
-  cv.style.cssText="width:min(98vw,calc((100vh - 150px)*880/560));height:auto;border-radius:16px;touch-action:none;cursor:crosshair;background:linear-gradient(#451a03,#78350f 60%,#451a03)";
+  cv.style.cssText="width:min(98vw,calc((100vh - 150px)*880/560));height:auto;border-radius:16px;touch-action:none;cursor:crosshair;display:block;margin:0 auto;background:#2a1608";
   wrap.append(cv); root.append(wrap);
   const x=cv.getContext("2d");x.scale(2,2);
   let mode="classico", fruits=[], halves=[], parts=[], trail=[], score=0,lives=3,time=0,timer=0,spawn=0,over=false,combo=0,comboT=0,shake=0,freeze=0,doubleT=0,frenzy=0,last=performance.now(),raf;
@@ -90,7 +90,8 @@ function ninjaFruta(root,end){
     if(px==null)return; const [nx,ny]=pos(e); trail.push({x:nx,y:ny,l:1}); if(trail.length>18)trail.shift();
     const ang=Math.atan2(ny-py,nx-px);
     fruits.forEach(o=>{ if(o.cut)return;
-      const d=Math.hypot(o.x-nx,o.y-ny); if(d<o.r+8&&Math.hypot(nx-px,ny-py)>6)slice(o,ang); });
+      const vx=nx-px,vy=ny-py,L2=vx*vx+vy*vy,t=L2?Math.max(0,Math.min(1,((o.x-px)*vx+(o.y-py)*vy)/L2)):0;
+      const d=Math.hypot(o.x-(px+t*vx),o.y-(py+t*vy)); if(d<o.r+8&&Math.hypot(vx,vy)>6)slice(o,ang); });
     px=nx;py=ny;
   });
   addEventListener("pointerup",()=>{px=py=null;
@@ -105,9 +106,10 @@ function ninjaFruta(root,end){
       if(spawn<=0){spawn=rate;const n=frenzy>0?3:1+Math.floor(Math.random()*(time>40?4:3));for(let i=0;i<n;i++)launch()}
     }
     x.save(); if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85}
-    const bg=x.createLinearGradient(0,0,0,560);bg.addColorStop(0,"#451a03");bg.addColorStop(.6,"#92400e");bg.addColorStop(1,"#451a03");
+    const bg=x.createLinearGradient(0,0,880,560);bg.addColorStop(0,"#3b2412");bg.addColorStop(.5,"#5b3a1e");bg.addColorStop(1,"#2a1608");
     x.fillStyle=bg;x.fillRect(-20,-20,920,600);
-    x.strokeStyle="rgba(0,0,0,.25)";for(let i=0;i<9;i++){x.beginPath();x.moveTo(0,i*70);x.lineTo(880,i*70);x.stroke()}
+    for(let i=0;i<8;i++){x.fillStyle=i%2?"rgba(255,220,170,.05)":"rgba(0,0,0,.12)";x.fillRect(0,i*70,880,70);x.strokeStyle="rgba(0,0,0,.45)";x.beginPath();x.moveTo(0,i*70);x.lineTo(880,i*70);x.stroke();
+      x.strokeStyle="rgba(120,72,30,.35)";for(let j=0;j<5;j++){x.beginPath();x.moveTo(0,i*70+12+j*13);x.bezierCurveTo(220,i*70+8+j*13,660,i*70+18+j*13,880,i*70+12+j*13);x.stroke()}}
     fruits=fruits.filter(o=>{ if(o.cut)return false;
       o.vy+=980*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=o.vr*dt;
       if(o.y>640){ if(mode==="classico"&&!o.bomb){lives--;sfx(160,.3,"sawtooth",.2);
