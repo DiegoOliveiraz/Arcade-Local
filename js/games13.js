@@ -133,11 +133,12 @@ function eduardo(root,end){
    else if(cam===1){x.fillStyle="#292524";x.fillRect(100,120,720,300);
      BOTS.forEach((b,i)=>face(b,220+i*160,250,52));
      x.fillStyle="#a8a29e";x.font="700 18px sans-serif";x.textAlign="center";x.fillText("Cabeças reserva — Bastidores",460,140)}
-   else if(cam===3||cam===4){x.fillStyle="#e7e5e4";for(let i=0;i<3;i++){x.fillRect(180+i*220,180,120,200);
+   else if(cam===4){x.fillStyle="#000";x.fillRect(40,80,840,380);x.fillStyle="#a8a29e";x.font="900 30px sans-serif";x.textAlign="center";x.fillText("🔊 COZINHA — SÓ ÁUDIO",460,290)}
+   else if(cam===3){x.fillStyle="#e7e5e4";for(let i=0;i<3;i++){x.fillRect(180+i*220,180,120,200);
        x.strokeStyle="#a8a29e";x.strokeRect(180+i*220,180,120,200)}
-     x.fillStyle="#44403c";x.font="900 22px sans-serif";x.textAlign="center";x.fillText(cam===4?"COZINHA (só áudio 🔊)":"BANHEIROS",460,140)}
+     x.fillStyle="#44403c";x.font="900 22px sans-serif";x.textAlign="center";x.fillText("BANHEIROS",460,140)}
    x.restore();
-   if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,330)}
+   
    // mapa igual ao original (canto inferior direito)
    x.fillStyle="rgba(0,0,0,.55)";x.fillRect(625,275,300,250);x.strokeStyle="#fff";x.lineWidth=2;x.strokeRect(625,275,300,250);
    x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="left";x.fillText("MAPA",635,293);
