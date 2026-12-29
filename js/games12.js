@@ -12,17 +12,17 @@ const FRUITS=[
 ];
 function ninjaFruta(root,end){
   root.innerHTML="";
-  const wrap=document.createElement("div"); wrap.style.cssText="text-align:center;max-width:900px;margin:0 auto";
+  const wrap=document.createElement("div"); wrap.style.cssText="text-align:center;width:98vw;max-width:none;margin:0 auto";
   wrap.innerHTML=`<h3 style="font-size:34px;margin:6px">🥷 Ninja Fruta</h3>
   <p style="color:#cbd5e1">Arraste o mouse ou o dedo pra cortar as frutas. Não corte a bomba! 3 frutas caídas = fim.</p>
   <div style="display:flex;gap:8px;justify-content:center;margin:8px">
    <button class="dle-mode on" data-m="classico">Clássico</button>
    <button class="dle-mode" data-m="zen">Zen 90s</button>
-   <button class="dle-mode" data-m="arcade">Arcade 60s</button></div>`;
-  const cv=document.createElement("canvas"); cv.width=880; cv.height=560;
-  cv.style.cssText="width:100%;max-width:880px;border-radius:16px;touch-action:none;cursor:crosshair;background:linear-gradient(#451a03,#78350f 60%,#451a03)";
+   <button class="dle-mode" data-m="arcade">Arcade 60s</button><button class="dle-mode" id="ninjaRestart">↻ Jogar de novo</button></div>`;
+  const cv=document.createElement("canvas"); cv.width=1760; cv.height=1120;
+  cv.style.cssText="width:98vw;height:calc(100vh - 150px);object-fit:contain;border-radius:16px;touch-action:none;cursor:crosshair;background:linear-gradient(#451a03,#78350f 60%,#451a03)";
   wrap.append(cv); root.append(wrap);
-  const x=cv.getContext("2d");
+  const x=cv.getContext("2d");x.scale(2,2);
   let mode="classico", fruits=[], halves=[], parts=[], trail=[], score=0,lives=3,time=0,timer=0,spawn=0,over=false,combo=0,comboT=0,shake=0,freeze=0,doubleT=0,frenzy=0,last=performance.now(),raf;
   const AC=window.AudioContext?new AudioContext():null;
   function sfx(f,d,type="sine",v=.15){ if(!AC)return; const o=AC.createOscillator(),g=AC.createGain();
@@ -31,7 +31,8 @@ function ninjaFruta(root,end){
     o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d); }
   function reset(m){ mode=m; fruits=[];halves=[];parts=[];score=0;lives=3;time=0;over=false;combo=0;
     timer=m==="zen"?90:m==="arcade"?60:0; freeze=doubleT=frenzy=0; }
-  wrap.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{wrap.querySelectorAll("[data-m]").forEach(q=>q.classList.remove("on"));b.classList.add("on");reset(b.dataset.m)});
+  wrap.querySelector("#ninjaRestart").onclick=()=>reset(mode);
+  wrap.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{  wrap.querySelectorAll("[data-m]").forEach(q=>q.classList.remove("on"));b.classList.add("on");reset(b.dataset.m)});
   function launch(){
     const bomb=mode!=="zen"&&Math.random()<.16;
     const special=mode==="arcade"&&Math.random()<.08;
@@ -61,6 +62,8 @@ function ninjaFruta(root,end){
       if(o.f.n==="kiwi"){x.strokeStyle="rgba(69,26,3,.5)";for(let i=0;i<40;i++){const a=i*1.7;x.beginPath();x.moveTo(Math.cos(a)*o.r*.92,Math.sin(a)*o.r*.85);x.lineTo(Math.cos(a)*o.r*1.02,Math.sin(a)*o.r*.94);x.stroke()}}
       if(o.f.n==="banana"){x.strokeStyle="rgba(161,98,7,.6)";x.lineWidth=3;x.beginPath();x.arc(0,-o.r*.2,o.r*.75,.4,2.7);x.stroke()}
       x.fillStyle="rgba(0,0,0,.16)";x.beginPath();x.ellipse(o.r*.3,o.r*.55,o.r*.55,o.r*.3,-.5,0,7);x.fill();
+      for(let i=0;i<46;i++){const a=i*2.399,d=o.r*Math.sqrt((i%17)/17)*.88;x.fillStyle=i%3?"rgba(255,255,255,.13)":"rgba(0,0,0,.14)";x.beginPath();x.arc(Math.cos(a)*d,Math.sin(a)*d*.92,1.4+(i%3),0,7);x.fill()}
+      x.strokeStyle="rgba(0,0,0,.22)";x.lineWidth=2;x.beginPath();x.ellipse(0,0,o.r-1,o.r*.92-1,0,0,7);x.stroke();
     }
     x.restore();
   }
@@ -124,7 +127,7 @@ function ninjaFruta(root,end){
     if(freeze>0||doubleT>0||frenzy>0){x.textAlign="center";x.fillStyle="#bae6fd";x.font="800 22px sans-serif";
       x.fillText([freeze>0?"❄️ CONGELADO":"",doubleT>0?"✖️2 PONTOS":"",frenzy>0?"🔥 FRENESI":""].filter(Boolean).join("  "),440,530)}
     if(over){x.fillStyle="rgba(0,0,0,.55)";x.fillRect(0,0,880,560);x.fillStyle="#fff";x.textAlign="center";
-      x.font="900 54px sans-serif";x.fillText("FIM DE JOGO",440,270);x.font="700 30px sans-serif";x.fillText(score+" pontos",440,325)}
+      x.font="900 54px sans-serif";x.fillText("FIM DE JOGO",440,270);x.font="700 30px sans-serif";x.fillText(score+" pontos — clique em Jogar de novo",440,325)}
     x.restore(); raf=requestAnimationFrame(frame);
   }
   reset("classico"); raf=requestAnimationFrame(frame);
@@ -135,3 +138,26 @@ if(!A.catalog.some(q=>q.id===G.id))A.catalog.push(G);
 const prev=A.launch;
 A.launch=(id,root,end)=>id===G.id?(A.stop&&A.stop(),window.__ninja=G.fn(root,end)):prev(id,root,end);
 })();
+
+(() => {"use strict";const A=window.ArcadeGames;
+function bate(root,end){root.innerHTML="";const wrap=document.createElement("div");wrap.style.cssText="text-align:center;width:98vw;margin:0 auto";
+wrap.innerHTML=`<h3 style="font-size:34px;margin:6px">👊 Bate no Muse</h3><p style="color:#cbd5e1">Clique no Muse pra meter a porrada. Combo rápido dá mais dano!</p><button class="dle-mode" id="bateReset">↻ Jogar de novo</button>`;
+const cv=document.createElement("canvas");cv.width=1760;cv.height=1120;cv.style.cssText="width:98vw;height:calc(100vh - 150px);object-fit:contain;border-radius:16px;background:#111827;cursor:pointer";wrap.append(cv);root.append(wrap);
+const x=cv.getContext("2d");x.scale(2,2);let hp=1000,hits=0,combo=0,lastHit=0,shake=0,over=false,raf,last=performance.now(),parts=[];
+function reset(){hp=1000;hits=0;combo=0;over=false;parts=[]}
+wrap.querySelector("#bateReset").onclick=reset;
+cv.addEventListener("pointerdown",e=>{if(over)return;const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*880/r.width,py=(e.clientY-r.top)*560/r.height;
+ if(Math.hypot(px-440,py-290)<170){const now=performance.now();combo=now-lastHit<700?combo+1:1;lastHit=now;const dmg=8+combo*2;hp=Math.max(0,hp-dmg);hits++;shake=14;
+  for(let i=0;i<16;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*420,vy:-Math.random()*320,l:1});
+  if(hp<=0){over=true;end(hits,"win",hits)}}});
+function frame(now){if(!document.body.contains(cv)){cancelAnimationFrame(raf);return}const dt=Math.min(.033,(now-last)/1000);last=now;
+ x.save();if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85}
+ x.fillStyle="#111827";x.fillRect(-20,-20,920,600);x.fillStyle="#fff";x.font="900 34px sans-serif";x.textAlign="left";x.fillText("👊 "+hits+" porradas",24,46);
+ x.fillStyle="#374151";x.fillRect(240,70,400,24);x.fillStyle=hp>300?"#22c55e":"#ef4444";x.fillRect(240,70,400*hp/1000,24);
+ x.fillStyle="#fff";x.font="800 18px sans-serif";x.textAlign="center";x.fillText("MUSE "+hp+"/1000",440,88);
+ const bob=Math.sin(now/280)*8;x.font="230px sans-serif";x.fillText(over?"😵":"🤖",440,390+bob);
+ x.font="900 30px sans-serif";x.fillText(over?"MUSE NOCAUTEADO! Clique em Jogar de novo":"COMBO x"+combo,440,500);
+ parts=parts.filter(p=>{p.l-=dt*1.5;p.vy+=700*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;x.globalAlpha=Math.max(0,p.l);x.fillStyle="#fde047";x.beginPath();x.arc(p.x,p.y,5,0,7);x.fill();x.globalAlpha=1;return p.l>0});
+ x.restore();raf=requestAnimationFrame(frame)}reset();raf=requestAnimationFrame(frame);return{dbg:()=>({hp,hits})}}
+const G={id:"bate-no-Muse",name:"Bate no Muse",desc:"Mete a porrada no Muse!",icon:"👊",color:"#ef4444",tint:"#ef444420",cat:"Ação",fn:bate};
+if(!A.catalog.some(q=>q.id===G.id))A.catalog.push(G);const prev=A.launch;A.launch=(id,root,end)=>id===G.id?(A.stop&&A.stop(),G.fn(root,end)):prev(id,root,end);})();

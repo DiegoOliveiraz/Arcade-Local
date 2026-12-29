@@ -340,3 +340,5 @@ canvas{object-fit:contain}
 canvas{aspect-ratio:auto}
 
 :fullscreen canvas{max-height:100vh!important;width:auto!important}
+
+@media(min-width:900px){.game-mount{width:99vw!important;max-width:99vw!important}main{max-width:99vw!important}}

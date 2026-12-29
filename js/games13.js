@@ -2,23 +2,24 @@
 (() => {
 "use strict";
 const A=window.ArcadeGames;
-const CAMS=["Palco","Bastidores","Salão","Banheiros","Cozinha","Corredor Oeste","Corredor Leste","Despensa","Arrecadação","Pirata"];
+const CAMS=["Palco","Bastidores","Salão","Banheiros","Cozinha","Corredor Oeste","Corredor Leste","Despensa","Canto Leste","Pirata"];
+const CAM_LABEL=["1A","5","1B","7","6","2A","4A","3","4B","1C"];
+const MP=[[735,300],[650,300],[735,350],[835,300],[835,350],[650,450],[800,400],[650,400],[800,450],[650,350]];;
 const BOTS=[
- {n:"Eduardo",icon:"🐻",col:"#92400e",path:[0,2,6,6],side:"R"},
- {n:"Severino",icon:"🐰",col:"#7c3aed",path:[0,1,5,5],side:"L"},
- {n:"Maria Bonita",icon:"🐥",col:"#eab308",path:[0,3,6,6],side:"R"},
+ {n:"Eduardo",icon:"🐻",col:"#92400e",path:[0,2,6,8],side:"R"},
+ {n:"Severino",icon:"🐰",col:"#7c3aed",path:[0,1,2,5],side:"L"},
+ {n:"Maria Bonita",icon:"🐥",col:"#eab308",path:[0,2,3,6],side:"R"},
  {n:"Cangaceiro",icon:"🦊",col:"#ea580c",path:[9,9,5,5],side:"L"},
 ];
 function eduardo(root,end){
  root.innerHTML="";
- const wrap=document.createElement("div");wrap.style.cssText="text-align:center;max-width:1600px;margin:0 auto";
+ const wrap=document.createElement("div");wrap.style.cssText="text-align:center;width:98vw;max-width:none;margin:0 auto";
  wrap.innerHTML=`<h3 style="font-size:32px;margin:6px">🐻 Cinco Noites com Eduardo</h3>
  <p style="color:#cbd5e1">Sobreviva das 12h às 6h. Feche as portas, use as luzes e olhe as câmeras. Energia acaba = sem portas!</p>
  <div style="display:flex;gap:8px;justify-content:center;margin:8px">${[1,2,3,4,5].map(n=>`<button class="dle-mode${n===1?" on":""}" data-n="${n}">Noite ${n}</button>`).join("")}</div>`;
- const cv=document.createElement("canvas");cv.width=920;cv.height=560;cv.style.width="98vw";cv.style.height="auto";
- cv.style.cssText="width:100%;max-width:1500px;border-radius:16px;touch-action:none;background:#020617";
+ const cv=document.createElement("canvas");cv.width=1840;cv.height=1120;cv.style.cssText="width:98vw;height:calc(100vh - 150px);object-fit:contain;border-radius:16px;touch-action:none;background:#020617";
  wrap.append(cv);root.append(wrap);
- const x=cv.getContext("2d");
+ const x=cv.getContext("2d");x.scale(2,2);
  let powerOutT=0,lastCam=0,night=1,time=0,power=100,doorL=false,doorR=false,lightL=false,lightR=false,cam=-1,over=false,bots=[],last=performance.now(),raf,msg="";
  const AC=window.AudioContext?new AudioContext():null;
  function sfx(f,d,type="sine",v=.15){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
@@ -32,8 +33,8 @@ function eduardo(root,end){
   ["📷 Câmeras",385,486,150,56,()=>{cam=cam<0?lastCam:-1;sfx(600,.08)}]];
  cv.addEventListener("pointerdown",e=>{AC&&AC.resume();const r=cv.getBoundingClientRect();
   const px=(e.clientX-r.left)*920/r.width,py=(e.clientY-r.top)*560/r.height;
-  if(cam>=0){const MP=[[735,320],[655,320],[735,365],[875,320],[875,365],[655,460],[815,410],[655,410],[815,460],[655,365]];
-    const mi=MP.findIndex(m=>px>m[0]&&px<m[0]+48&&py>m[1]&&py<m[1]+28);if(mi>=0){cam=mi;lastCam=mi;sfx(700,.05);return}
+  if(cam>=0){
+    const mi=MP.findIndex(m=>px>m[0]&&px<m[0]+52&&py>m[1]&&py<m[1]+30);if(mi>=0){cam=mi;lastCam=mi;sfx(700,.05);return}
     if(Math.hypot(px-460,py-150)<40){sfx(880,.12);setTimeout(()=>sfx(660,.15),90);msg='buzinou o nariz do Eduardo! 🤡';return}}
   btns.forEach(b=>{if(px>b[1]&&px<b[1]+b[3]&&py>b[2]&&py<b[2]+b[4])b[5]()});});
  let scare=null;
@@ -98,7 +99,7 @@ function eduardo(root,end){
   if(cam>=0){
    x.fillStyle="#111827";x.fillRect(60,90,800,360);
    x.strokeStyle="rgba(255,255,255,.15)";for(let i=0;i<12;i++){x.beginPath();x.moveTo(60,90+i*32+Math.random()*3);x.lineTo(860,90+i*32);x.stroke()}
-   x.fillStyle="#f87171";x.font="900 24px monospace";x.textAlign="left";x.fillText("● REC  CAM "+(cam+1)+" — "+CAMS[cam],80,130);
+   x.fillStyle="#f87171";x.font="900 24px monospace";x.textAlign="left";x.fillText("● REC  CAM "+CAM_LABEL[cam]+" — "+CAMS[cam],80,130);
    const here=bots.filter(b=>b.path[b.pos]===cam);
    here.forEach((b,i)=>{face(b,300+i*280,300,85);x.textAlign="center";
      x.fillStyle=b.col;x.font="900 26px sans-serif";x.fillText(b.n,300+i*280,410)});
@@ -107,46 +108,45 @@ function eduardo(root,end){
    if(cam===0){x.fillStyle="#7f1d1d";x.fillRect(40,80,150,380);x.fillRect(730,80,150,380);
      x.fillStyle="#991b1b";for(let i=0;i<6;i++){x.fillRect(60+i*22,80,9,380);x.fillRect(750+i*22,80,9,380)}
      x.fillStyle="#451a03";x.fillRect(40,430,840,26);x.fillStyle="#fbbf24";x.font="900 20px sans-serif";x.textAlign="center";x.fillText("★ PALCO ★",460,120)}
-   else if(cam===1){for(let r=0;r<2;r++)for(let i=0;i<4;i++){const tx=110+i*200,ty=300+r*110;
+   else if(cam===2){for(let r=0;r<2;r++)for(let i=0;i<4;i++){const tx=110+i*200,ty=300+r*110;
        x.fillStyle="#e7e5e4";x.beginPath();x.ellipse(tx+60,ty,70,20,0,0,7);x.fill();
        x.fillStyle="#44403c";x.fillRect(tx+52,ty,16,60);
        x.fillStyle="#dc2626";x.beginPath();x.arc(tx+60,ty-14,16,0,7);x.fill()}}
-   else if(cam===2){x.fillStyle="#7f1d1d";x.fillRect(280,90,360,360);
+   else if(cam===9){x.fillStyle="#7f1d1d";x.fillRect(280,90,360,360);
      x.fillStyle="#991b1b";for(let i=0;i<8;i++)x.fillRect(300+i*42,90,16,360);
      x.fillStyle="#fef3c7";x.fillRect(360,220,200,70);x.fillStyle="#000";x.font="900 22px sans-serif";x.textAlign="center";
      x.fillText(cang.pos>=3?"NÃO HÁ NINGUÉM AQUI":"FORA DE SERVIÇO",460,260);
      const ab=Math.min(1,cang.pos/2);x.fillStyle="#450a0a";x.fillRect(280,90,180*ab,360);x.fillRect(640-180*ab,90,180*ab,360)}
-   else if(cam===3||cam===6){x.fillStyle="#292524";x.fillRect(330,60,260,420);
+   else if(cam===5||cam===6){x.fillStyle="#292524";x.fillRect(330,60,260,420);
      x.strokeStyle="#57534e";x.lineWidth=6;x.strokeRect(330,60,260,420);
      x.fillStyle="#1c1917";x.fillRect(410,140,100,340);
-     x.fillStyle="#fbbf24";x.font="900 18px sans-serif";x.textAlign="center";x.fillText(cam===3?"CORREDOR OESTE":"CORREDOR LESTE",460,110);
-     if(cam===3&&cang.pos>=2){const run=(performance.now()/6)%700;face(cang,120+run,330,54);
+     x.fillStyle="#fbbf24";x.font="900 18px sans-serif";x.textAlign="center";x.fillText(cam===5?"CORREDOR OESTE":"CORREDOR LESTE",460,110);
+     if(cam===5&&cang.pos>=2){const run=(performance.now()/6)%700;face(cang,120+run,330,54);
        x.fillStyle="#ef4444";x.font="900 24px sans-serif";x.fillText("O CANGACEIRO ESTÁ CORRENDO! FECHA A PORTA!",460,470)}}
-   else if(cam===4||cam===7){x.fillStyle="#1c1917";x.fillRect(120,90,300,330);
+   else if(cam===8){x.fillStyle="#1c1917";x.fillRect(120,90,300,330);
      x.fillStyle="#fde68a";x.font="900 44px sans-serif";x.textAlign="center";x.fillText("★",270,240);
-     x.fillStyle="#a8a29e";x.font="700 18px sans-serif";x.fillText("Canto "+(cam===4?"Oeste":"Leste"),460,120)}
-   else if(cam===5){x.strokeStyle="#78716c";x.lineWidth=5;
+     x.fillStyle="#a8a29e";x.font="700 18px sans-serif";x.fillText("Canto Leste",460,120)}
+   else if(cam===7){x.strokeStyle="#78716c";x.lineWidth=5;
      for(let i=0;i<3;i++){x.strokeRect(140,140+i*110,640,90)}
      x.fillStyle="#d6d3d1";x.font="700 20px sans-serif";x.textAlign="left";
      x.fillText("🧹 vassouras   📦 caixas   🧴 produtos",170,195);x.fillText("🍕 ingredientes",170,305);x.fillText("🔧 ferramentas",170,415)}
-   else if(cam===8){x.fillStyle="#292524";x.fillRect(100,120,720,300);
+   else if(cam===1){x.fillStyle="#292524";x.fillRect(100,120,720,300);
      BOTS.forEach((b,i)=>face(b,220+i*160,250,52));
      x.fillStyle="#a8a29e";x.font="700 18px sans-serif";x.textAlign="center";x.fillText("Cabeças reserva — Bastidores",460,140)}
-   else if(cam===9){x.fillStyle="#e7e5e4";for(let i=0;i<3;i++){x.fillRect(180+i*220,180,120,200);
+   else if(cam===3||cam===4){x.fillStyle="#e7e5e4";for(let i=0;i<3;i++){x.fillRect(180+i*220,180,120,200);
        x.strokeStyle="#a8a29e";x.strokeRect(180+i*220,180,120,200)}
-     x.fillStyle="#44403c";x.font="900 22px sans-serif";x.textAlign="center";x.fillText("BANHEIROS / COZINHA (só áudio 🔊)",460,140)}
+     x.fillStyle="#44403c";x.font="900 22px sans-serif";x.textAlign="center";x.fillText(cam===4?"COZINHA (só áudio 🔊)":"BANHEIROS",460,140)}
    x.restore();
    if(!here.length){x.fillStyle="#64748b";x.font="700 24px sans-serif";x.textAlign="center";x.fillText("...nada aqui...",460,330)}
    // mapa igual ao original (canto inferior direito)
-   const MP=[[735,320],[655,320],[735,365],[875,320],[875,365],[655,460],[815,410],[655,410],[815,460],[655,365]];
-   x.fillStyle="rgba(0,0,0,.72)";x.fillRect(630,295,290,215);x.strokeStyle="#64748b";x.strokeRect(630,295,290,215);
-   x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="left";x.fillText("MAPA",640,313);
+   x.fillStyle="rgba(0,0,0,.55)";x.fillRect(625,275,300,250);x.strokeStyle="#fff";x.lineWidth=2;x.strokeRect(625,275,300,250);
+   x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="left";x.fillText("MAPA",635,293);
    x.strokeStyle="rgba(255,255,255,.8)";x.lineWidth=3;
-   [[8,0],[0,1],[1,2],[1,6],[2,3],[6,5],[3,4],[5,4],[9,1],[3,4]].forEach(([a,b])=>{
+   [[1,0],[0,2],[2,3],[2,9],[9,5],[2,6],[6,8],[3,4],[7,5]].forEach(([a,b])=>{
      x.beginPath();x.moveTo(MP[a][0]+24,MP[a][1]+14);x.lineTo(MP[b][0]+24,MP[b][1]+14);x.stroke()});
-   MP.forEach((m,i)=>{x.fillStyle=i===cam?"#dc2626":"#334155";x.fillRect(m[0],m[1],48,28);
-     x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="center";x.fillText(["1A","5","1B","7","6","2A","4A","3","4B","1C"][i],m[0]+24,m[1]+19)});
-   x.fillStyle="#f59e0b";x.fillRect(720,492,80,20);x.fillStyle="#000";x.font="900 12px sans-serif";x.textAlign="center";x.fillText("VOCÊ",760,506);
+   MP.forEach((m,i)=>{x.fillStyle=i===cam?"#dc2626":"rgba(15,23,42,.85)";x.fillRect(m[0],m[1],52,30);x.strokeStyle="#fff";x.lineWidth=2;x.strokeRect(m[0],m[1],52,30);
+     x.fillStyle="#fff";x.font="800 13px sans-serif";x.textAlign="center";x.fillText(CAM_LABEL[i],m[0]+26,m[1]+20)});
+   x.strokeStyle="#fff";x.beginPath();x.moveTo(676,480);x.lineTo(735,500);x.moveTo(826,480);x.lineTo(785,500);x.stroke();x.fillStyle="#f59e0b";x.fillRect(720,492,80,22);x.strokeRect(720,492,80,22);x.fillStyle="#000";x.font="900 12px sans-serif";x.textAlign="center";x.fillText("VOCÊ",760,506);
   } else {
    const g=x.createLinearGradient(0,0,0,560);g.addColorStop(0,"#1c1917");g.addColorStop(1,"#0c0a09");
    x.fillStyle=g;x.fillRect(200,60,520,420);
