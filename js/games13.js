@@ -55,7 +55,7 @@ function eduardo(root,end){
   if(b.n==="Cangaceiro"){x.fillStyle="#fff7ed";x.beginPath();x.ellipse(0,R*.45,R*.55,R*.4,0,0,7);x.fill()}
   // olhos pretos com brilho
   [-.38,.38].forEach(o=>{x.fillStyle="#000";x.beginPath();x.ellipse(o*R,-R*.18,R*.2,R*.26,0,0,7);x.fill();
-    x.fillStyle="#ef4444";x.shadowColor="#ef4444";x.shadowBlur=18;x.beginPath();x.arc(o*R,-R*.18,R*.07,0,7);x.fill();x.shadowBlur=0});
+    const ec=b.n==="Eduardo"?"#38bdf8":b.n==="Cangaceiro"?"#facc15":"#e879f9";x.fillStyle=ec;x.shadowColor=ec;x.shadowBlur=18;x.beginPath();x.arc(o*R,-R*.18,R*.07,0,7);x.fill();x.shadowBlur=0});
   // boca com dentes
   x.fillStyle="#1a0505";x.beginPath();x.ellipse(0,R*.48,R*.52,R*.3,0,0,7);x.fill();
   x.fillStyle="#fefce8";
@@ -63,7 +63,7 @@ function eduardo(root,end){
     x.beginPath();x.moveTo(i*R*.11-R*.045,R*.68);x.lineTo(i*R*.11+R*.045,R*.68);x.lineTo(i*R*.11,R*.55);x.closePath();x.fill()}}
   else{for(let i=-3;i<=3;i++)x.fillRect(i*R*.13-R*.055,R*.55,R*.11,R*.16)}
   // corpo despedaçado com garras e item
-  x.fillStyle=b.col;x.beginPath();x.ellipse(0,R*1.45,R*.62,R*.55,0,0,7);x.fill();
+  x.fillStyle=b.col;x.beginPath();x.ellipse(0,R*1.45,R*.62,R*.55,0,0,7);x.fill();x.fillStyle="rgba(254,243,199,.55)";x.beginPath();x.ellipse(0,R*1.5,R*.36,R*.4,0,0,7);x.fill();
   x.fillStyle="#0007";x.beginPath();x.ellipse(R*.25,R*1.4,R*.2,R*.3,.4,0,7);x.fill();
   x.strokeStyle="#e5e7eb";x.lineWidth=Math.max(2,R*.035);
   [-1,1].forEach(sd=>{for(let i=0;i<3;i++){x.beginPath();
