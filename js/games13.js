@@ -9,7 +9,7 @@ const BOTS=[
  {n:"Eduardo",icon:"🐻",col:"#92400e",path:[0,2,6,8],side:"R"},
  {n:"Severino",icon:"🐰",col:"#7c3aed",path:[0,1,2,5],side:"L"},
  {n:"Maria Bonita",icon:"🐥",col:"#eab308",path:[0,2,3,6],side:"R"},
- {n:"Cangaceiro",icon:"🦊",col:"#ea580c",path:[9,9,5,5],side:"L"},
+ {n:"Cangaceiro",icon:"🦊",col:"#b91c1c",path:[9,9,5,5],side:"L"},
 ];
 function eduardo(root,end){
  root.innerHTML="";
@@ -70,6 +70,9 @@ function eduardo(root,end){
   x.font=(R*.55)+"px sans-serif";x.textAlign="center";
   x.fillText(b.n==="Severino"?"🎸":b.n==="Maria Bonita"?"🧁":b.n==="Cangaceiro"?"🪝":"🎤",R*.78,R*1.35);
   if(b.n==="Eduardo"){x.fillStyle="#111";x.beginPath();x.moveTo(-R*.16,R*.92);x.lineTo(0,R*1.08);x.lineTo(R*.16,R*.92);x.lineTo(R*.16,R*1.2);x.lineTo(0,R*1.08);x.lineTo(-R*.16,R*1.2);x.closePath();x.fill()}
+  if(b.n==="Eduardo"){x.fillStyle="#111";x.fillRect(-R*.42,-R*1.28,R*.84,R*.16);x.fillRect(-R*.3,-R*1.72,R*.6,R*.48)}
+  if(b.n==="Cangaceiro"){x.fillStyle="#111";x.beginPath();x.arc(R*.38,-R*.18,R*.24,0,7);x.fill();x.strokeStyle="#111";x.lineWidth=R*.07;x.beginPath();x.moveTo(-R*.7,-R*.62);x.lineTo(R*.62,R*.05);x.stroke()}
+  if(b.n==="Maria Bonita"){x.fillStyle="#fff";x.beginPath();x.ellipse(0,R*1.28,R*.42,R*.34,0,0,7);x.fill();x.fillStyle="#7c3aed";x.font="900 "+(R*.22)+"px sans-serif";x.textAlign="center";x.fillText("LET'S EAT!",0,R*1.34)}
   x.restore();
  }
  let shake=0;
@@ -116,7 +119,10 @@ function eduardo(root,end){
      x.fillStyle="#991b1b";for(let i=0;i<8;i++)x.fillRect(300+i*42,90,16,360);
      x.fillStyle="#fef3c7";x.fillRect(360,220,200,70);x.fillStyle="#000";x.font="900 22px sans-serif";x.textAlign="center";
      x.fillText(cang.pos>=3?"NÃO HÁ NINGUÉM AQUI":"FORA DE SERVIÇO",460,260);
-     const ab=Math.min(1,cang.pos/2);x.fillStyle="#450a0a";x.fillRect(280,90,180*ab,360);x.fillRect(640-180*ab,90,180*ab,360)}
+     const ab=cang.pos===0?.18:cang.pos===1?.5:cang.pos===2?.82:1;
+     if(cang.pos<3)face(cang,460,300,78);
+     x.fillStyle="#450a0a";x.fillRect(280,90,180*(1-ab)+40,360);x.fillRect(600-40,90,180*(1-ab)+40,360);
+     x.fillStyle="#7f1d1d";for(let i=0;i<5;i++){x.fillRect(292+i*34,90,12,360);x.fillRect(612+i*34,90,12,360)}}
    else if(cam===5||cam===6){x.fillStyle="#292524";x.fillRect(330,60,260,420);
      x.strokeStyle="#57534e";x.lineWidth=6;x.strokeRect(330,60,260,420);
      x.fillStyle="#1c1917";x.fillRect(410,140,100,340);
