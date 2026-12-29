@@ -58,15 +58,16 @@ function eduardo(root,end){
     x.fillStyle="#ef4444";x.shadowColor="#ef4444";x.shadowBlur=18;x.beginPath();x.arc(o*R,-R*.18,R*.07,0,7);x.fill();x.shadowBlur=0});
   // boca com dentes
   x.fillStyle="#1a0505";x.beginPath();x.ellipse(0,R*.48,R*.52,R*.3,0,0,7);x.fill();
-  x.fillStyle="#fefce8";for(let i=-4;i<=4;i++){
-    x.beginPath();x.moveTo(i*R*.11-R*.05,R*.3);x.lineTo(i*R*.11+R*.05,R*.3);x.lineTo(i*R*.11,R*.52);x.closePath();x.fill();
-    x.beginPath();x.moveTo(i*R*.11-R*.05,R*.72);x.lineTo(i*R*.11+R*.05,R*.72);x.lineTo(i*R*.11,R*.55);x.closePath();x.fill()}
+  x.fillStyle="#fefce8";
+  if(b.n==="Cangaceiro"){for(let i=-4;i<=4;i++){x.beginPath();x.moveTo(i*R*.11-R*.045,R*.34);x.lineTo(i*R*.11+R*.045,R*.34);x.lineTo(i*R*.11,R*.5);x.closePath();x.fill();
+    x.beginPath();x.moveTo(i*R*.11-R*.045,R*.68);x.lineTo(i*R*.11+R*.045,R*.68);x.lineTo(i*R*.11,R*.55);x.closePath();x.fill()}}
+  else{for(let i=-3;i<=3;i++)x.fillRect(i*R*.13-R*.055,R*.55,R*.11,R*.16)}
   // corpo despedaçado com garras e item
   x.fillStyle=b.col;x.beginPath();x.ellipse(0,R*1.45,R*.62,R*.55,0,0,7);x.fill();
   x.fillStyle="#0007";x.beginPath();x.ellipse(R*.25,R*1.4,R*.2,R*.3,.4,0,7);x.fill();
   x.strokeStyle="#e5e7eb";x.lineWidth=Math.max(2,R*.035);
   [-1,1].forEach(sd=>{for(let i=0;i<3;i++){x.beginPath();
-    x.moveTo(sd*R*.62,R*1.55+i*R*.09);x.lineTo(sd*R*.92,R*1.72+i*R*.1);x.stroke()}});
+    x.moveTo(sd*R*.62,R*1.55+i*R*.09);x.lineTo(sd*R*.8,R*1.66+i*R*.1);x.stroke()}});
   x.font=(R*.55)+"px sans-serif";x.textAlign="center";
   x.fillText(b.n==="Severino"?"🎸":b.n==="Maria Bonita"?"🧁":b.n==="Cangaceiro"?"🪝":"🎤",R*.78,R*1.35);
   x.fillStyle="#111";[-1,1].forEach(sg=>{for(let i=0;i<3;i++){x.beginPath();x.arc(sg*R*(.18+i*.13),R*.22+(i%2)*R*.08,R*.025,0,7);x.fill()}});
