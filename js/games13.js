@@ -103,7 +103,7 @@ function eduardo(root,end){
      setTimeout(()=>end(1000+night*500+Math.floor(power*5),"win",Math.floor(time)),1200)}
    bots.forEach(b=>{ b.timer-=dt;
      if(b.timer<=0){ b.timer=3.5+Math.random()*4;
-       if(Math.random()*20<b.ai){
+       if(Math.random()*20<b.ai&&!(b.n==="Cangaceiro"&&cam===9)){
          if(b.pos<b.path.length-1)b.pos++;
          else { const closed=b.side==="L"?doorL:doorR;
            if(closed){if(b.n==="Cangaceiro"){foxHits++;power-=1+foxHits*5;b.pos=0;msg="💥 Cangaceiro bateu na porta! -"+(1+foxHits*5)+"% energia"}
@@ -132,7 +132,7 @@ function eduardo(root,end){
    else if(cam===9){x.fillStyle="#7f1d1d";x.fillRect(280,90,360,360);
      x.fillStyle="#991b1b";for(let i=0;i<8;i++)x.fillRect(300+i*42,90,16,360);
      x.fillStyle="#fef3c7";x.fillRect(360,220,200,70);x.fillStyle="#000";x.font="900 22px sans-serif";x.textAlign="center";
-     x.fillText(cang.pos>=3?"NÃO HÁ NINGUÉM AQUI":"FORA DE SERVIÇO",460,260);
+     x.fillStyle="#fef3c7";x.fillRect(370,225,180,54);x.strokeStyle="#92400e";x.strokeRect(370,225,180,54);x.fillStyle="#451a03";x.font="900 20px sans-serif";x.textAlign="center";x.fillText(cang.pos>=3?"ELE SAIU!":"FORA DE SERVIÇO",460,260);
      const ab=cang.pos===0?.18:cang.pos===1?.5:cang.pos===2?.82:1;
      if(cang.pos<3)face(cang,460,300,78);
      x.fillStyle="#450a0a";x.fillRect(280,90,180*(1-ab)+40,360);x.fillRect(600-40,90,180*(1-ab)+40,360);
